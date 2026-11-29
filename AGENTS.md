@@ -12,3 +12,10 @@ This repository collects public market observations. Broker access is quote-only
 8. For work handoff record revision, checks run, actual run/artifact links, unresolved failures and next action. Keep scheduled acceptance separate from current-time preview. Platform delivery acknowledgment remains UNKNOWN without independent evidence.
 
 Workflow references and upstream revision: `docs/ECC_ADOPTION.md`. No runtime plugin or self-learning hook installation is implied by these project rules.
+
+## Multi-Agent Supervision & Guardrails
+
+- **禁止隱匿錯誤**：任何工具失敗、檔案遺失、API 斷網或權限不足，立即停止並如實回報。保留工具錯誤與實際上下文，嚴禁用假資料、腦補數值或推測的測試結果繞過。若原始輸出含敏感資料，遮蔽該部分並明示。
+- **唯讀紅線**：禁止修改既有正式帳本歷史紀錄、原始晨夜報存檔與排程時間。所有 Agent 變更必須從獨立分支以 Draft PR 交付。經審核合併後，Actions 摘要同步只可自動發布 `logs/latest_run_summary.md`。
+- **交接證據鏈**：每次修改或排查結束，列出最後一個成功的步驟、第一個失敗或無法驗證的步驟、實際執行的測試指令，以及原始輸出。附 Commit SHA、Run ID 和檔案路徑。外部審查者可從 `logs/latest_run_summary.md` 讀最近執行狀態，再沿連結核對。
+- 所有 PR（含 Codex 產出）必須完整填寫 `.github/pull_request_template.md`。將未執行的測試、未驗證事項和限制留在指定欄位。
