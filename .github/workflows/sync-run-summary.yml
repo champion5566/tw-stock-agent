@@ -1,0 +1,144 @@
+name: Sync Actions run summary
+
+on:
+  workflow_run:
+    workflows:
+      - Cross Market Source Verification
+      - Market Data Snapshots
+      - Teacher Evidence Audit
+      - Collect fresh market report cycle
+      - Run market report checks
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: actions-run-summary-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Read Actions status and render the public summary
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          export GH_REPO="$GITHUB_REPOSITORY"
+          python - <<'PY'
+          from collections import deque
+          from datetime import datetime
+          from html import escape
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          from tempfile import TemporaryFile
+          from zoneinfo import ZoneInfo
+
+          fields = "databaseId,workflowName,headSha,conclusion,updatedAt,url"
+          poll = subprocess.check_output(
+              ["gh", "run", "list", "--limit", "5", "--branch", "main",
+               "--status", "completed", "--json", fields], text=True
+          )
+          runs = [run for run in json.loads(poll) if run["workflowName"] != "Sync Actions run summary"]
+          upstream = os.environ["UPSTREAM_RUN_ID"]
+          if upstream and all(str(run["databaseId"]) != upstream for run in runs):
+              details = subprocess.check_output(
+                  ["gh", "run", "view", str(int(upstream)), "--json", fields], text=True
+              )
+              runs.append(json.loads(details))
+          runs.sort(key=lambda run: (run["updatedAt"], run["databaseId"]), reverse=True)
+          runs = runs[:5]
+
+          def public_diagnostic(raw):
+              # Upstream log content is untrusted and may contain public masking
+              # gaps. Only allow these fixed labels and numeric exit codes across
+              # the boundary into the repository.
+              code = re.search(r"Process completed with exit code ([0-9]{1,4})\.", raw)
+              if code:
+                  return f"Process completed with exit code {code[1]}."
+              line = raw.casefold()
+              for pattern, label in (
+                  ("permission denied", "Permission denied"),
+                  ("resource not accessible", "Resource not accessible"),
+                  ("timed out", "Operation timed out"),
+                  ("no such file", "Required file not found"),
+                  ("command not found", "Required command not found"),
+                  ("rate limit", "Rate limit"),
+                  ("assertionerror", "Assertion failed"),
+                  ("traceback", "Python traceback"),
+                  ("##[error]", "GitHub Actions error annotation"),
+              ):
+                  if pattern in line:
+                      return label
+              return "[upstream line withheld]"
+
+          lines = [
+              "# Latest Actions run summary",
+              "",
+              "Last five completed main-branch runs (sync runs excluded).",
+              "Times use Asia/Taipei. Full logs are available from the linked run.",
+              "",
+              "| 台北時間 | Workflow | Run ID | 結論 | Commit SHA |",
+              "| --- | --- | --- | --- | --- |",
+          ]
+          logs = []
+          for run in runs:
+              run_id = int(run["databaseId"])
+              sha = run["headSha"]
+              if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                  raise ValueError(f"Invalid commit SHA for run {run_id}")
+              timestamp = datetime.fromisoformat(run["updatedAt"]).astimezone(ZoneInfo("Asia/Taipei"))
+              workflow = escape(" ".join(run["workflowName"].split())).replace("|", "&#124;")
+              conclusion = escape(" ".join(run["conclusion"].split())).replace("|", "&#124;")
+              url = f'https://github.com/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{run_id}'
+              lines.append(f"| {timestamp.isoformat(timespec='seconds')} | {workflow} | "
+                           f"[{run_id}]({url}) | {conclusion} | `{sha}` |")
+              if run["conclusion"] != "failure":
+                  continue
+              with TemporaryFile() as raw:
+                  subprocess.run(["gh", "run", "view", str(run_id), "--log-failed"], stdout=raw, check=True)
+                  raw.seek(0)
+                  last = deque((line.decode("utf-8", errors="replace") for line in raw), maxlen=50)
+              logs.extend(["", f"### Run {run_id}", ""])
+              logs.extend(f"- {public_diagnostic(line)}" for line in last)
+              if not last:
+                  logs.append("- No failed-step log lines returned.")
+          if not runs:
+              lines.extend(["", "No eligible completed runs returned."])
+          lines.extend(["", "## Failure log summary", "",
+                        "Up to the last 50 failed-step lines per failed run, shown as safe diagnostic categories."])
+          lines.extend(logs or ["", "No failed runs in this summary."])
+          path = Path("logs/latest_run_summary.md")
+          path.parent.mkdir(exist_ok=True)
+          path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+      - name: Publish summary on main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          git add -- logs/latest_run_summary.md
+          if git diff --cached --quiet; then
+            echo "Summary unchanged."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m '[skip ci] chore: update latest actions run summary'
+          git push origin HEAD:refs/heads/main
