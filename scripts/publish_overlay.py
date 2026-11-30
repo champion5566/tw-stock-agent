@@ -1,4 +1,4 @@
-"""Overlay snapshots while keeping timely report packages ahead of late retries.
+"""Overlay snapshots without replacing historical files; archive report retries.
 
 This records a pre-push check, not a delivery or publication acknowledgment.
 Consumers must also check the data-branch commit time against the report cutoff.
@@ -12,6 +12,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 TW = ZoneInfo('Asia/Taipei')
+LATEST = {Path('evaluations/daily-audit-latest.json'), Path('ledger/model_scoreboard.json')}
 
 
 def timestamp(value):
@@ -47,8 +48,24 @@ def overlay(source, target, now=None):
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         canonical = len(relative.parts) == 3 and relative.parts[0] == 'reports' and relative.name in ('morning.json', 'evening.json')
+        if relative in LATEST:
+            incoming = json.loads(path.read_text())
+            existing = json.loads(destination.read_text()) if destination.exists() else {}
+            generated = timestamp(incoming.get('generated_at_taipei'))
+            previous = timestamp(existing.get('generated_at_taipei'))
+            if generated is None:
+                raise ValueError(f'{relative}: missing generation timestamp')
+            if previous is None or generated > previous:
+                shutil.copyfile(path, destination)
+            continue
         if not canonical:
-            shutil.copyfile(path, destination)
+            if destination.exists():
+                print('SNAPSHOT_PRESERVED', relative)
+            elif relative.parts[:2] != ('ledger', 'opening') or (
+                now.astimezone(TW).date().isoformat() == relative.stem
+                and now.astimezone(TW).time() <= time(8, 38)
+            ):
+                shutil.copyfile(path, destination)
             continue
         incoming = json.loads(path.read_text())
         incoming['publication_check_at_taipei'] = now.isoformat()
@@ -60,12 +77,11 @@ def overlay(source, target, now=None):
         archive = destination.parent / 'publication-observations' / destination.stem
         archive.mkdir(parents=True, exist_ok=True)
         (archive / (uuid4().hex + '.json')).write_text(body)
-        existing = json.loads(destination.read_text()) if destination.exists() else None
-        if existing is None or rank(incoming) >= rank(existing):
+        if not destination.exists():
             destination.write_text(body)
             print('REPORT_SELECTED', relative, 'timely=', rank(incoming)[0])
         else:
-            print('REPORT_PRESERVED', relative, 'late/weaker retry archived')
+            print('REPORT_PRESERVED', relative, 'retry archived')
 
 
 if __name__ == '__main__':

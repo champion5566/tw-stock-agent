@@ -9,10 +9,12 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from instruments import STOCKS
 from report_output_quality import canonical_closes
 
 SYMBOLS = ("006208", "00631L")
 ALL_URL = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
+TPEX_URL = "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock"
 MONTH_URL = "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY"
 
 
@@ -99,6 +101,18 @@ def read_json(url):
                 raise
 
 
+def tpex_monthly_rows(code, payload):
+    if str(payload.get("code")) != code:
+        return []
+    tables = payload.get("tables") or []
+    return [row for table in tables for row in monthly_rows(code, {
+        "stat": "OK",
+        "fields": ["收盤價" if "".join(field.split()) == "收盤" else "".join(field.split())
+                   for field in table.get("fields", [])],
+        "data": table.get("data"),
+    })]
+
+
 def load_official_closes(day, symbols=SYMBOLS):
     """Return normalized official rows, endpoint attribution and transport errors."""
     if not day or source_date(day) != day:
@@ -112,6 +126,18 @@ def load_official_closes(day, symbols=SYMBOLS):
         errors[ALL_URL] = str(exc)
         rows = []
     for code in symbols:
+        if STOCKS.get(code) == "otc":
+            url = TPEX_URL + "?" + urlencode({"code": code, "date": day.replace("-", "/"), "response": "json"})
+            rows = [row for row in rows if not isinstance(row, dict) or str(row.get("Code", "")).strip() != code]
+            try:
+                otc = tpex_monthly_rows(code, read_json(url))
+                if not otc:
+                    raise ValueError("No usable TPEx rows")
+                rows.extend(otc)
+                sources[code] = url
+            except (OSError, ValueError, AttributeError, TypeError) as exc:
+                errors[url] = str(exc)
+            continue
         primary = official_prices(rows, code)
         if day in primary:
             sources[code] = ALL_URL
@@ -134,12 +160,12 @@ def load_official_closes(day, symbols=SYMBOLS):
     return rows, sources, errors
 
 
-def audit_closes(bundle, loader):
+def audit_closes(bundle, loader, symbols=SYMBOLS):
     try:
         rows, sources, errors = loader(bundle.get("target_session_date"))
     except (OSError, ValueError) as exc:
         rows, sources, errors = [], {}, {"loader": str(exc)}
-    result = verify_official_closes(bundle, rows)
+    result = verify_official_closes(bundle, rows, symbols)
     return {**result, "sources": sources, "source_errors": errors}
 
 

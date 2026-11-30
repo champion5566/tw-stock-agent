@@ -37,3 +37,12 @@ class WorkflowContracts(unittest.TestCase):
         self.assertIn('--data-ref FETCH_HEAD',commands)
         self.assertIn('$REVIEW_RUN_ID.json',commands)
         self.assertIn('publish_snapshots.sh',commands)
+
+    def test_teacher_daily_schedule_and_guarded_publication(self):
+        workflow = yaml.safe_load((ROOT / '.github/workflows/teacher-audit.yml').read_text())
+        triggers = workflow.get('on', workflow.get(True))
+        self.assertEqual(triggers['schedule'], [{'cron': '5 11 * * 1-5'}])
+        self.assertIn('workflow_dispatch', triggers)
+        publish = workflow['jobs']['audit']['steps'][-1]
+        self.assertIn("github.ref == 'refs/heads/main'", publish['if'])
+        self.assertIn('scripts/publish_snapshots.sh', publish['run'])
