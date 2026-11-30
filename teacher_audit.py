@@ -31,6 +31,10 @@ def fetch_official_month(day):
     url = DATED_URL.format(day[:7].replace("-", "") + "01")
     with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=15) as response:
         payload = json.load(response)
+    return official_month_rows(payload)
+
+
+def official_month_rows(payload):
     if payload.get("stat") != "OK" or not isinstance(payload.get("data"), list):
         raise ValueError("TWSE did not return the requested monthly index history")
     fields = [str(field).strip() for field in payload.get("fields", [])]

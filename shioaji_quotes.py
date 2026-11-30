@@ -115,7 +115,10 @@ def collect_quotes(stock_codes=(), wait_seconds=25, *, sdk=None, clock=None, wai
                     snap = snaps[-1]
                     stamp = shioaji_snapshot_time(getattr(snap, "ts", None))
                     price = positive_price(getattr(snap, "close", None))
-                    result.update({"source":"Shioaji_futures_snapshot", "data_kind":"snapshot", "price":price,
+                    # Resolve the rolling symbol to the exchange's monthly contract.
+                    delivery_month = getattr(contract, "delivery_month", None)
+                    result.update({"delivery_month": str(delivery_month) if delivery_month else None,
+                                   "source":"Shioaji_futures_snapshot", "data_kind":"snapshot", "price":price,
                                    "trade_time":stamp.isoformat() if stamp else None,
                                    "status":quote_status(price, stamp, clock()), "is_live":False,
                                    "units":{"price":"index_points"},

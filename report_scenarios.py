@@ -9,6 +9,7 @@ import os
 from datetime import datetime, time
 from pathlib import Path
 
+from futures_settlement import reference as tx_settlement_reference
 from instruments import STOCKS, REPORT_STOCKS, WATCH_STOCKS
 from quote_quality import TW, quote_status
 from session_calendar import completed_session
@@ -87,7 +88,7 @@ def build_report(mode, market=None, intraday=None, cross=None, *, checked_at=Non
                     "price", "status", "source", "latest_bar_at_taipei", "trade_time", "source_date", "source_url", "change_pct", "provider_time_text", "provider_delay_minutes", "timestamp_basis", "source_date_inferred", "regional_selection", "data_kind", "is_formal_close")}
     future = (cross.get("taifex", {}).get("shioaji_session_tx") if mode == "morning" else None) or intraday.get("futures", {}).get("TXFR1") or cross.get("taifex", {}).get("shioaji_live_tx") or {}
     if future:
-        obs = {k: future.get(k) for k in ("price", "trade_time", "source", "contract_code", "data_kind")}
+        obs = {k: future.get(k) for k in ("price", "trade_time", "source", "contract_code", "data_kind", "delivery_month")}
         try:
             stamp = datetime.fromisoformat(obs["trade_time"])
         except (ValueError, TypeError):
@@ -118,7 +119,11 @@ def build_report(mode, market=None, intraday=None, cross=None, *, checked_at=Non
     report["readiness"] = evaluate(report, market, cross, checked, experiment)
     report["status"] = report["readiness"]["data_readiness"]
     if mode == "morning" and report["readiness"]["sections"].get("tx_completed_night", {}).get("status") == "PASS":
-        report["futures"]["TXFR1"].update({"price":future.get("price"), "status":"COMPLETED_NIGHT_LAST_OBSERVATION", "is_live":False})
+        tx = report["futures"]["TXFR1"]
+        tx.update({"price": future.get("price"), "status": "COMPLETED_NIGHT_LAST_OBSERVATION", "is_live": False})
+        official = cross.get("taifex", {}).get("official_daily_market_futures", {})
+        if official.get("status") == "PASS":
+            tx["settlement_reference"] = tx_settlement_reference(official.get("data"), target, today, tx)
     report["delivery_status"] = "NOT_ACKNOWLEDGED"
     report["required_stocks"] = list(REPORT_STOCKS)
     report["watch_stocks"] = list(WATCH_STOCKS)
