@@ -66,10 +66,18 @@
   },
   {
     "id": "stock-close-regression",
-    "stage": "OPEN",
+    "stage": "PR",
     "priority": 1,
-    "evidence": {},
-    "detail": "PR36: verify 006208/00631L against same-session official daily close"
+    "evidence": {
+      "PR": "https://github.com/champion5566/tw-stock-agent/pull/72"
+    },
+    "detail": "PR36: verify 006208/00631L against same-session TWSE closes. Upgrade to VERIFIED only after merge and production teacher-audit artifact readback for an actual trading day.",
+    "checkpoint": {
+      "updated_at": "2026-11-30",
+      "last_action": "Opened draft PR #72 and matched both TWSE official daily closes for 2026-11-30",
+      "blocker": null,
+      "next_step": "Check exact-head CI, then read back the post-merge teacher-audit artifact for a completed trading session"
+    }
   },
   {
     "id": "nikkei-fresh-fallback",
@@ -105,7 +113,22 @@
     "id": "private-draft-validation",
     "stage": "OPEN",
     "priority": 3,
-    "evidence": {},
-    "detail": "PR39: verify actual draft access or document limitation"
+    "evidence": {
+      "BLOCKED": {
+        "documents": [
+          "docs/REVIEW_AGENT.md",
+          "docs/REPORT_CONTRACT.md"
+        ],
+        "boundary": "Private report quality checks stay in ChatGPT. GitHub Actions must not access private drafts and validates only publishable predictions/**/*.md and reports/**/*.json."
+      }
+    },
+    "detail": "PR39: private report-consumer checks belong to ChatGPT; public evidence only in GitHub Actions.",
+    "blocked": "GitHub Actions has no access to private ChatGPT drafts",
+    "checkpoint": {
+      "updated_at": "2026-11-30",
+      "last_action": "Confirmed public/private boundary from repository contracts",
+      "blocker": "GitHub Actions has no access to private ChatGPT drafts",
+      "next_step": "Keep private draft verification in ChatGPT"
+    }
   }
 ]

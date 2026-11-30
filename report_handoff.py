@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, time
 import json
+import os
 from math import isfinite
 from pathlib import Path
 import re
@@ -313,7 +314,7 @@ def settlement_summary(formal, replay_rows):
     }
 
 
-def audit(ref, as_of, observed=None, missing_probe_status=None, replay_rows=None):
+def audit(ref, as_of, observed=None, missing_probe_status=None, replay_rows=None, stock_close_evidence=None):
     observed = observed or datetime.now(TW)
 
     paths = sorted(path for path in git("ls-tree", "-r", "--name-only", ref, "--", "predictions").splitlines()
@@ -387,8 +388,9 @@ def audit(ref, as_of, observed=None, missing_probe_status=None, replay_rows=None
             "stock-close-regression": "reports",
             "nikkei-fresh-fallback": "cross_market",
             "evening-publication-gap": {"current": publication_check, "incident_2026_11_16": incident},
-            "private-draft-validation": "PRIVATE_DRAFT_REQUIRES_CONSUMER_EVIDENCE",
         }.get(issue)
+        if issue == "stock-close-regression" and stock_close_evidence:
+            evidence = stock_close_evidence
         if evidence in ("reports", "cross_market"):
             try:
                 _, bundle = publication(ref, f"reports/{as_of}/morning.json")
@@ -436,6 +438,20 @@ def audit(ref, as_of, observed=None, missing_probe_status=None, replay_rows=None
         attempts.append({"id": issue, "action": pending["next"], "outcome": outcome,
                          "evidence": evidence, "data_revision": ref})
     gate = stop_gate(queue, attempts)
+    by_id = {attempt["id"]: attempt for attempt in attempts}
+    checkpoints = {}
+    for item in queue:
+        if item["stage"] == "VERIFIED":
+            continue
+        attempt = by_id.get(item["id"], {})
+        saved = item.get("checkpoint") or {}
+        checkpoints[item["id"]] = {
+            "updated_at": observed.isoformat(),
+            "last_action": attempt.get("action", saved.get("last_action")),
+            "blocker": item.get("blocked") or saved.get("blocker"),
+            "next_step": attempt.get("action", saved.get("next_step")),
+            "evidence": attempt.get("evidence", item.get("evidence", {}).get("BLOCKED")),
+        }
     probe = None
     if missing_probe_status is not None:
         missing_path = "docs/__teacher_acceptance_nonexistent__.md"
@@ -448,7 +464,24 @@ def audit(ref, as_of, observed=None, missing_probe_status=None, replay_rows=None
             "paper_research": paper_review(ref, paths, as_of),
             "documentation": documents, "missing_document_probe": probe,
             "evening_publication": publication_check, "correction_handoffs": handoffs,
-            "attempts": attempts, "repair_gate_before": gate_before, "repair_gate": gate}
+            "attempts": attempts, "checkpoints": checkpoints, "repair_gate_before": gate_before, "repair_gate": gate}
+
+
+def repair_summary(result):
+    gate = result["repair_gate"]
+    next_item = gate["next"]
+    lines = ["## Codex repair handoff", "",
+             f"Next: {next_item['id']} — {next_item['next']}" if next_item else f"Queue: {gate['status']}", ""]
+    for issue, checkpoint in result["checkpoints"].items():
+        evidence = json.dumps(checkpoint["evidence"], ensure_ascii=False).replace("`", "'")
+        if len(evidence) > 400:
+            evidence = evidence[:400] + "… (full evidence in report-handoff JSON)"
+        step = checkpoint["next_step"] or "Await evidence"
+        if issue in gate["waiting"]:
+            step = "Waiting — " + step
+        blocker = f" — {checkpoint['blocker']}" if checkpoint["blocker"] else ""
+        lines.append(f"- **{issue}** — {step}{blocker}. Evidence: `{evidence}`")
+    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -460,14 +493,21 @@ def main():
     parser.add_argument("--replay-evidence", type=Path)
     args = parser.parse_args()
     ref = git("rev-parse", "--verify", "--end-of-options", args.data_ref + "^{commit}")
-    replay_rows = json.loads(args.replay_evidence.read_text())["replays"] if args.replay_evidence else None
-    result = audit(ref, args.as_of, missing_probe_status=args.missing_probe_status, replay_rows=replay_rows)
+    teacher = json.loads(args.replay_evidence.read_text()) if args.replay_evidence else {}
+    result = audit(ref, args.as_of, missing_probe_status=args.missing_probe_status,
+                   replay_rows=teacher.get("replays"),
+                   stock_close_evidence=teacher.get("stock_close_regression"))
     path = Path(args.output)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
     print(json.dumps({key: result[key] for key in ("repair_gate_before", "attempts", "repair_gate",
                                                    "missing_document_probe", "correction_handoffs", "opening_settlement_counts")},
                      ensure_ascii=False))
+    summary = repair_summary(result)
+    print(summary)
+    if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with Path(summary_path).open("a", encoding="utf-8") as stream:
+            stream.write(summary)
 
 
 if __name__ == "__main__":

@@ -8,10 +8,10 @@ import re
 from instruments import REPORT_STOCKS
 
 
-def canonical_closes(bundle):
+def canonical_closes(bundle, symbols=REPORT_STOCKS):
     output = {}
     target = bundle.get('target_session_date')
-    for code in REPORT_STOCKS:
+    for code in symbols:
         section = bundle.get('stocks', {}).get(code, {}).get('daily_ohlcv', {})
         row = section.get('data') or {}
         if section.get('status') != 'PASS' or section.get('source_date') != target or row.get('date') != target:
