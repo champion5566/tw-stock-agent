@@ -148,12 +148,24 @@ def score(formal, replay, actual_loader):
     return groups
 
 
-def official_open_loader(errors):
+def official_open_loader(errors, handoff):
+    # The same pinned handoff run already verified these exact TWSE sessions.
+    verified = {}
+    replay = handoff.get("opening_settlement_counts", {}).get("replay", {}).get("by_date", {})
+    records = [(day, row["actual"], row["actual_ref"]) for day, row in replay.items()]
+    records.extend((row["date"], row["actual"], row["actual_ref"])
+                   for row in handoff.get("chain", []) if row.get("settlement_status") == "OFFICIAL_SETTLED")
+    for day, value, ref in records:
+        if ref.split("?", 1)[0].split("#", 1)[0] in {OFFICIAL_URL, DATED_URL.split("?", 1)[0]}:
+            verified[day] = {"status": "PASS", "source_date": day, "open": value,
+                             "source": "TWSE MI_5MINS_HIST", "ref": ref}
     months = {}
     current = None
 
     def load(day):
         nonlocal current
+        if day in verified:
+            return verified[day]
         month = day[:7]
         if month not in months:
             try:
@@ -205,7 +217,9 @@ def published(ref, day, slot):
 
 def generate(ref, as_of, handoff, out, now):
     errors = {}
-    loader = official_open_loader(errors)
+    if handoff["data_revision"] != ref:
+        raise ValueError("Handoff and scoreboard must read the same pinned snapshot revision")
+    loader = official_open_loader(errors, handoff)
     result = score(formal_records(ref, as_of).values(), replay_records(ref, as_of), loader)
     morning_timing, _ = published(ref, as_of, "morning")
     evening_timing, evening = published(ref, as_of, "evening")

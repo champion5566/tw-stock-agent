@@ -118,3 +118,16 @@ class ScoreboardTests(unittest.TestCase):
                     (base / path).write_text(body)
             overlay(out, target, datetime(2026, 11, 30, 8, 31, tzinfo=TW))
             self.assertTrue(all((target / path).read_text() == '{"existing": true}' for path in paths))
+
+    def test_verified_handoff_reuses_only_matching_session_without_network(self):
+        from model_scoreboard import official_open_loader
+        from teacher_audit import DATED_URL
+        ref = DATED_URL.format("20261101") + "#session=" + OTHER
+        handoff = {"chain": [{"date": OTHER, "actual": 100, "actual_ref": ref,
+                              "settlement_status": "OFFICIAL_SETTLED"}]}
+        with patch("model_scoreboard.fetch_official_month", return_value=[]) as month, \
+                patch("model_scoreboard.fetch_official", return_value=[]):
+            load = official_open_loader({}, handoff)
+            self.assertEqual(load(OTHER)["open"], 100)
+            month.assert_not_called()
+            self.assertEqual(load(DAY), {})
