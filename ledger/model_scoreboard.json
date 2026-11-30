@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "generated_at_taipei": "2026-12-01T00:30:57.824223+08:00",
-  "data_revision": "d27fb04172b90cbbbd54d6688629c167eeba6963",
+  "generated_at_taipei": "2026-12-01T01:05:33.297371+08:00",
+  "data_revision": "c52f71e9d0da3d61f6805b026874e73d3304481f",
   "formal": {
     "n": 1,
     "dates": [
@@ -266,7 +266,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://openapi.twse.com.tw/v1/indicesReport/MI_5MINS_HIST#date=2026-11-24",
-        "original_ref": "d27fb04172b90cbbbd54d6688629c167eeba6963:ledger/replay/2026-11-24.json",
+        "original_ref": "c52f71e9d0da3d61f6805b026874e73d3304481f:ledger/replay/2026-11-24.json",
         "scores": {
           "V0-CARRY": {
             "signed_error": -2337.020000000004,
@@ -354,7 +354,7 @@
     "source_errors": {
       "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=0050&response=json": "No usable STOCK_DAY rows",
       "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json": "No usable STOCK_DAY rows",
-      "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json": "No usable STOCK_DAY rows",
+      "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json": "The read operation timed out",
       "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json": "No usable STOCK_DAY rows",
       "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F01&response=json": "No usable TPEx rows",
       "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F01&response=json": "No usable TPEx rows"
