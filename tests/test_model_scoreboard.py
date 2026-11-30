@@ -1,0 +1,120 @@
+from datetime import datetime
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from instruments import REPORT_STOCKS
+from model_scoreboard import BASELINE, MODELS, TW, formal_records, lock_opening, preopen, score
+from scripts.publish_overlay import overlay
+from stock_close_regression import ALL_URL, TPEX_URL, audit_closes, load_official_closes
+
+DAY = "2026-11-30"
+OTHER = "2026-11-27"
+MODEL = "V1-TX-ZERO-BASIS"
+
+
+def forecast(day=DAY, center=103):
+    return {"date": day, "previous_close": 100, "original_ref": f"original/{day}",
+            "models": {key: {"center": 100 if key == BASELINE else center} for key in MODELS}}
+
+
+def actual(day, value):
+    return {"source_date": day, "status": "PASS", "open": value,
+            "source": "TWSE MI_5MINS_HIST", "ref": f"source/{day}"}
+
+
+class ScoreboardTests(unittest.TestCase):
+    def test_lock_and_git_overlay_never_replace_original(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out, target = root / "out", root / "snapshots"
+            report = {"scenario": "morning", "execution_kind": "REPORT",
+                      "generated_at_taipei": f"{DAY}T08:30:00+08:00",
+                      "execution_evidence": {"run_id": "123"},
+                      "readiness": {"sections": {"cutoff": {"status": "PASS"}}},
+                      "opening_forecast": forecast()}
+            self.assertEqual(lock_opening(report, DAY, out), "CREATED")
+            rel = Path(f"ledger/opening/{DAY}.json")
+            original = (out / rel).read_bytes()
+            report["opening_forecast"] = forecast(center=110)
+            self.assertEqual(lock_opening(report, DAY, out), "EXISTS")
+            self.assertEqual((out / rel).read_bytes(), original)
+            now = datetime(2026, 11, 30, 8, 31, tzinfo=TW)
+            overlay(out, target, now)
+            (out / rel).write_text('{"retry":true}')
+            overlay(out, target, now)
+            self.assertEqual((target / rel).read_bytes(), original)
+            (target / rel).unlink()
+            overlay(out, target, now.replace(minute=39))
+            self.assertFalse((target / rel).exists())
+
+    def test_late_lock_and_late_git_commit_do_not_qualify(self):
+        with TemporaryDirectory() as tmp:
+            report = {"scenario": "morning", "execution_kind": "REPORT",
+                      "generated_at_taipei": f"{DAY}T08:39:00+08:00",
+                      "execution_evidence": {"run_id": "123"},
+                      "readiness": {"sections": {"cutoff": {"status": "PASS"}}},
+                      "opening_forecast": forecast()}
+            self.assertEqual(lock_opening(report, DAY, Path(tmp)), "NOT_QUALIFIED")
+        entry = {**forecast(), "run_id": "123", "generated_at_taipei": f"{DAY}T08:31:00+08:00"}
+        self.assertIsNone(preopen({"text": json.dumps(entry), "published": f"{DAY}T08:39:00+08:00"}, DAY))
+
+    def test_numeric_original_wins_over_markdown_on_same_date(self):
+        paths = f"ledger/opening/{DAY}.json\npredictions/{DAY}/morning.md"
+        entry = {**forecast(), "run_id": "123", "generated_at_taipei": f"{DAY}T08:31:00+08:00"}
+        record = {"text": json.dumps(entry), "published": f"{DAY}T08:32:00+08:00", "ref": "numeric"}
+        with patch("model_scoreboard.git", return_value=paths), patch("model_scoreboard.original", return_value=record), patch("model_scoreboard.qualify") as qualify:
+            self.assertEqual(formal_records("sha", DAY)[DAY]["original_ref"], "numeric")
+            qualify.assert_not_called()
+
+    def test_paired_mae_bias_and_direction_deduplicate_without_mixing_replay(self):
+        data = score([forecast(OTHER, 99), forecast(DAY), forecast(DAY, 110)],
+                     [forecast(DAY, 105)],
+                     lambda day: actual(day, 102 if day == DAY else 96))
+        self.assertEqual(data["formal"]["dates"], [OTHER, DAY])
+        self.assertEqual(data["formal"]["windows"]["all"]["models"][MODEL],
+                         {"n": 2, "mae": 2, "bias": 2, "direction_rate": 1, "mae_vs_v0": -1})
+        self.assertEqual(data["replay"]["n"], 1)
+        self.assertEqual(data["formal"]["leading_model"], "INSUFFICIENT_SAMPLE")
+
+    def test_stale_official_open_is_pending(self):
+        result = score([forecast()], [], lambda _: actual(OTHER, 102))
+        self.assertEqual(result["formal"]["n"], 0)
+        self.assertEqual(result["formal"]["pending_dates"], [DAY])
+
+    def test_six_stock_official_dates_and_otc_routes(self):
+        prices = dict(zip(REPORT_STOCKS, ("61.00", "217.35", "27.73", "1,005.00", "49.65", "295.00")))
+        listed = REPORT_STOCKS[:4]
+        openapi = [{"Code": code, "Date": "1151130", "ClosingPrice": prices[code]} for code in listed]
+
+        def fetch(url):
+            if url == ALL_URL:
+                return openapi
+            self.assertTrue(url.startswith(TPEX_URL))
+            code = next(code for code in REPORT_STOCKS if f"code={code}" in url)
+            return {"code": code, "tables": [{"fields": ["日 期", "收盤"], "data": [["115/11/30", prices[code]]]}]}
+
+        bundle = {"target_session_date": DAY, "stocks": {
+            code: {"daily_ohlcv": {"status": "PASS", "source_date": DAY, "data": {
+                "date": DAY, "stock_id": code, "close": value.replace(",", "")}}}
+            for code, value in prices.items()
+        }}
+        with patch("stock_close_regression.read_json", side_effect=fetch):
+            result = audit_closes(bundle, lambda day: load_official_closes(day, REPORT_STOCKS), REPORT_STOCKS)
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(set(result["symbols"]), set(REPORT_STOCKS))
+        self.assertTrue(all(row["source_date"] == DAY for row in result["symbols"].values()))
+
+    def test_previous_day_reports_and_snapshots_are_preserved(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out, target = root / "out", root / "snapshots"
+            paths = [Path(f"reports/{OTHER}/morning.json"), Path(f"{OTHER}/morning.json")]
+            for path in paths:
+                for base, body in ((out, '{"incoming": true}'), (target, '{"existing": true}')):
+                    (base / path).parent.mkdir(parents=True, exist_ok=True)
+                    (base / path).write_text(body)
+            overlay(out, target, datetime(2026, 11, 30, 8, 31, tzinfo=TW))
+            self.assertTrue(all((target / path).read_text() == '{"existing": true}' for path in paths))

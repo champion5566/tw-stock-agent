@@ -1,10 +1,17 @@
 name: Teacher Evidence Audit
 on:
+  schedule:
+    - cron: '5 11 * * 1-5'
+  workflow_dispatch:
   pull_request:
     paths:
       - report_handoff.py
       - paper_actions.py
       - opening_review.py
+      - model_scoreboard.py
+      - stock_close_regression.py
+      - scripts/publish_overlay.py
+      - scripts/publish_snapshots.sh
       - teacher_audit.py
       - execution_supervisor.py
       - docs/repair_queue.json
@@ -15,6 +22,10 @@ on:
       - report_handoff.py
       - paper_actions.py
       - opening_review.py
+      - model_scoreboard.py
+      - stock_close_regression.py
+      - scripts/publish_overlay.py
+      - scripts/publish_snapshots.sh
       - teacher_audit.py
       - execution_supervisor.py
       - docs/repair_queue.json
@@ -24,15 +35,15 @@ on:
     types: [completed]
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
           fetch-depth: 0
       - uses: actions/checkout@v4
         with:
@@ -76,3 +87,20 @@ jobs:
           name: report-handoff
           path: report-handoff.json
           if-no-files-found: error
+      - name: Generate public daily audit and scoreboards
+        run: |
+          set -euo pipefail
+          revision=$(git -C snapshots rev-parse HEAD)
+          python model_scoreboard.py score --data-ref "$revision" --handoff report-handoff.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish only the two latest audit views
+        if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        env:
+          REPORT_SLOT: daily-audit
+        run: |
+          set -euo pipefail
+          bash scripts/publish_snapshots.sh
+          git fetch origin refs/heads/data/snapshots
+          for path in evaluations/daily-audit-latest.json ledger/model_scoreboard.json; do
+            git show "FETCH_HEAD:$path" | python -m json.tool > /dev/null
+            echo "AUDIT_PUBLISHED_READBACK $(git rev-parse FETCH_HEAD):$path"
+          done
