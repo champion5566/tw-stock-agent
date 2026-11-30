@@ -8,6 +8,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from factor_scoring import factor_cards
+
 TZ = ZoneInfo("Asia/Taipei")
 WATCH = {"2330": "台積電", "0050": "元大台灣50", "5483": "中美晶",
          "3707": "漢磊", "2313": "華通", "2367": "燿華", "3491": "昇達科",
@@ -99,6 +101,7 @@ def main():
         "slot": slot, "source_snapshot": str(path.relative_to("out")),
         "trade_date": date, "coverage": coverage, "features": features,
         "hypotheses": hypotheses,
+        "factor_cards": factor_cards(market.get("stocks", {}), date),
         "methodology": "歷史收盤與20日量比，僅當同日資料PASS時發出假設；沒有假設也正常。",
         "disclaimer": "NOT_BACKTESTED; NOT_TRADING_ADVICE; no claims of alpha",
     }

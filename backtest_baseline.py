@@ -6,17 +6,20 @@ chronological holdout and a buy-and-hold comparator. Never trades live.
 import json
 import os
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 from backtesting import Backtest, Strategy
+from backtesting.backtesting import _Broker
+
+from tw_market_friction import ETF_SYMBOLS, cost_assumptions, is_limit_locked
 
 TZ = ZoneInfo("Asia/Taipei")
 MIN_BARS = 120
-COMMISSION_PER_SIDE = 0.0015  # illustrative, NOT verified broker-specific Taiwan fees
-SPREAD = 0.001  # conservative assumed spread, not measured
+SPREAD = 0.0  # Slippage is charged on both sides through commission instead.
 
 
 def sma(arr, n):
@@ -63,13 +66,44 @@ def prepare(rows):
     return frame
 
 
-def score(frame, start_date=None):
+class TaiwanCashBroker(_Broker):
+    """Fill guard and sell-only tax for the existing long-only engine."""
+
+    def __init__(self, *, sell_tax_rate, **kwargs):
+        super().__init__(**kwargs)
+        self.sell_tax_rate = sell_tax_rate
+
+    def _process_orders(self):
+        if len(self._data) > 1 and is_limit_locked(
+            {"high": self._data.High[-1], "low": self._data.Low[-1]}, self._data.Close[-2]
+        ):
+            # This baseline submits only next-open market orders. Cancel on
+            # the attempted execution bar rather than looking ahead at signal time.
+            self.orders.clear()
+            return
+        super()._process_orders()
+
+    def _close_trade(self, trade, price, time_index):
+        super()._close_trade(trade, price, time_index)
+        # backtesting calls its commission callback with the original trade
+        # size on both legs, so a signed callback can't distinguish a sale.
+        tax = abs(trade.size) * price * self.sell_tax_rate
+        self._cash -= tax
+        self.closed_trades[-1]._commissions += tax
+
+
+def make_backtest(frame, strategy, costs):
+    bt = Backtest(frame, strategy, cash=1_000_000, commission=costs["buy_cost_rate"],
+                  spread=SPREAD, trade_on_close=False, exclusive_orders=True, finalize_trades=True)
+    bt._broker = partial(TaiwanCashBroker, **bt._broker.keywords, sell_tax_rate=costs["sell_tax_rate"])
+    return bt
+
+
+def score(frame, start_date=None, costs=None):
     class DatedStrategy(SMA2060):
         pass
     DatedStrategy.start_date = start_date
-    bt = Backtest(frame, DatedStrategy, cash=1_000_000,
-                  commission=COMMISSION_PER_SIDE, spread=SPREAD,
-                  trade_on_close=False, exclusive_orders=True, finalize_trades=True)
+    bt = make_backtest(frame, DatedStrategy, costs or cost_assumptions("stock"))
     s = bt.run()
     return {
         "return_pct": round(float(s["Return [%]"]), 3),
@@ -89,17 +123,19 @@ def main():
     if not src.exists():
         raise SystemExit("Missing dated market input")
     stocks = json.loads(src.read_text(encoding="utf-8")).get("stocks", {})
+    costs_by_type = {kind: cost_assumptions(kind) for kind in ("stock", "etf")}
     output = {
         "schema_version": "backtest-baseline-v1",
         "created_at_taipei": now.isoformat(),
         "library": "backtesting.py", "strategy": "SMA20_60_LONG_ONLY",
         "execution": "signals on close, market order next bar open; no lookahead",
-        "cost_assumptions": {"commission_each_side": COMMISSION_PER_SIDE, "spread": SPREAD,
-                             "note": "Assumed research friction, not Taiwan broker fee/tax schedule"},
+        "cost_assumptions": {"commission_each_side": costs_by_type["stock"]["commission_each_side"],
+                             "spread": SPREAD, **costs_by_type,
+                             "note": "Cash swing rates; slippage charged on both sides. One-price limit bars cancel fills."},
         "minimum_bars": MIN_BARS, "holdout_fraction": 0.30,
         "status": "EXPLORATORY_ONLY", "stocks": {},
         "warnings": ["No parameter optimization or statistical significance claims.",
-                     "Corporate actions, dividends, taxes and survivorship effects not fully modeled.",
+                     "Corporate actions, dividends, minimum fees and survivorship effects not modeled.",
                      "Holdout is chronological but remains exploratory with limited history."],
     }
     for code, stock in stocks.items():
@@ -119,17 +155,15 @@ def main():
             output["stocks"][code] = {"status": "INSUFFICIENT_HOLDOUT", "bars": n}
             continue
         try:
-            in_sample = score(train)
+            costs = costs_by_type["etf" if code in ETF_SYMBOLS else "stock"]
+            in_sample = score(train, costs=costs)
             # Full-history engine allows pre-holdout indicator warmup. Its
             # return must NOT be presented as comparable holdout performance.
             # Instead evaluate holdout on its own with the same 60-bar
             # warmup, then calculate equity only over holdout timestamps.
             class HoldoutStrategy(SMA2060):
                 start_date = frame.index[cut]
-            stats = Backtest(frame, HoldoutStrategy, cash=1_000_000,
-                             commission=COMMISSION_PER_SIDE, spread=SPREAD,
-                             trade_on_close=False, exclusive_orders=True,
-                             finalize_trades=True).run()
+            stats = make_backtest(frame, HoldoutStrategy, costs).run()
             equity = stats["_equity_curve"]["Equity"]
             # No orders before holdout; cash remains unchanged until first
             # eligible next-bar fill. Holdout end/start equity is comparable.
