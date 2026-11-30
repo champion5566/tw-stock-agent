@@ -66,10 +66,18 @@
   },
   {
     "id": "stock-close-regression",
-    "stage": "OPEN",
+    "stage": "PR",
     "priority": 1,
-    "evidence": {},
-    "detail": "PR36: verify 006208/00631L against same-session TWSE closes. Upgrade to VERIFIED only after merge and production teacher-audit artifact readback for an actual trading day."
+    "evidence": {
+      "PR": "https://github.com/champion5566/tw-stock-agent/pull/72"
+    },
+    "detail": "PR36: verify 006208/00631L against same-session TWSE closes. Upgrade to VERIFIED only after merge and production teacher-audit artifact readback for an actual trading day.",
+    "checkpoint": {
+      "updated_at": "2026-11-30",
+      "last_action": "Opened draft PR #72 and matched both TWSE official daily closes for 2026-11-30",
+      "blocker": null,
+      "next_step": "Check exact-head CI, then read back the post-merge teacher-audit artifact for a completed trading session"
+    }
   },
   {
     "id": "nikkei-fresh-fallback",
