@@ -1,6 +1,6 @@
 {
   "date": "2026-12-01",
-  "generated_at_taipei": "2026-12-01T00:00:23.864185+08:00",
+  "generated_at_taipei": "2026-12-01T00:00:38.959217+08:00",
   "data_revision": "b45a44dcf91ee3a4c5ac6d7506175d3ced03839a",
   "formal": {
     "n": 1,
@@ -353,7 +353,7 @@
     },
     "source_errors": {
       "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=0050&response=json": "No usable STOCK_DAY rows",
-      "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json": "The read operation timed out",
+      "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json": "No usable STOCK_DAY rows",
       "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json": "No usable STOCK_DAY rows",
       "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json": "No usable STOCK_DAY rows",
       "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F01&response=json": "No usable TPEx rows",
