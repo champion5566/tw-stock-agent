@@ -128,7 +128,14 @@ def build_report(mode, market=None, intraday=None, cross=None, *, checked_at=Non
         if mode == "morning":
             report["us_regular_close_table_markdown"] = render_us_regular_close_table(report)
     if mode == "morning":
-        from opening_baseline import forecast
+        from opening_baseline import forecast, futures_reference
+        tx = report["futures"].get("TXFR1", {})
+        if tx.get("status") == "COMPLETED_NIGHT_LAST_OBSERVATION":
+            official = cross.get("taifex", {}).get("official_daily_market_futures", {})
+            tx["contract_month"] = future.get("contract_month")
+            if official.get("status") == "PASS":
+                tx["futures_reference"] = futures_reference(
+                    official.get("data") or [], target, tx["contract_month"])
         report["opening_forecast"] = forecast(report)
     return report
 

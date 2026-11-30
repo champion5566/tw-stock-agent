@@ -110,9 +110,26 @@ def collect_quotes(stock_codes=(), wait_seconds=25, *, sdk=None, clock=None, wai
             contract = api.Contracts.Futures.TXF.TXFR1
             result["contract_code"] = str(contract.code)
             if future_snapshot:
-                snaps = api.snapshots([contract])
+                # Resolve the SDK's continuous alias to a dated contract; do
+                # not infer expiry from quote date or assume same-contract basis.
+                snapshot_contract = contract
+                target_code = getattr(contract, "target_code", None)
+                if target_code and target_code != contract.code:
+                    for catalog in (api.Contracts.Futures, api.Contracts.Futures.TXF):
+                        try:
+                            dated = catalog[target_code]
+                        except (AttributeError, KeyError, TypeError, IndexError):
+                            continue
+                        if (getattr(dated, "code", None) == target_code
+                                and getattr(dated, "delivery_month", None)):
+                            snapshot_contract = dated
+                            break
+                snaps = api.snapshots([snapshot_contract])
                 if snaps:
                     snap = snaps[-1]
+                    if snapshot_contract is not contract and getattr(snap, "code", None) == snapshot_contract.code:
+                        result["contract_month"] = str(snapshot_contract.delivery_month).replace("/", "").replace("-", "")
+                        result["dated_contract_code"] = str(snapshot_contract.code)
                     stamp = shioaji_snapshot_time(getattr(snap, "ts", None))
                     price = positive_price(getattr(snap, "close", None))
                     result.update({"source":"Shioaji_futures_snapshot", "data_kind":"snapshot", "price":price,

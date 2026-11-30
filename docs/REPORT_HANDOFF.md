@@ -21,3 +21,16 @@
 |---|---|---|---|
 | [GitHub 排程與事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) | 漏觸發、遲到重跑 | 以現有備援、run 身分、檔案發布時間及獨立讀回核實 | Quality Gate 驗證原時程和晚到樣本拒收；Teacher Evidence Audit 驗證實際資料 |
 | [Freqtrade lookahead-analysis](https://www.freqtrade.io/en/stable/lookahead-analysis/) | 未來資料污染 | 將事前規則及原始輸入鎖在發布時點，未來資料只用於結算 | 測試拒收晚於開盤的規則、晚於截止的輸入及鎖死成交 |
+
+The V1 model key is retained for compatibility. New forecasts carry
+`forecast_version=tx-return-mapping-v1`. Use only the prior session's official
+TAIFEX TX settlement for the explicitly identified futures delivery month.
+If the reference cannot be verified, the report emits
+`v1_status=MISSING_FUTURES_REFERENCE` and omits V1. Existing published
+forecasts remain immutable.
+
+The scoreboard settles dated records chronologically through the requested
+as-of date. Formal and replay samples remain separate, and MAE is reported
+separately for each formula version. Compare V1 against V0 on identical
+settled sessions within a version. A recalculated historical forecast is
+replay evidence and cannot replace the original formal forecast.
