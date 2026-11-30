@@ -8,6 +8,7 @@ import subprocess
 
 from instruments import REPORT_STOCKS
 from opening_baseline import settle
+from opening_review import group_by_revision, model_revision
 from report_handoff import MODELS, TW, git, local_time, original, publication, qualify
 from scripts.publish_overlay import timestamp, write_opening_entry
 from stock_close_regression import audit_closes, load_official_closes
@@ -56,6 +57,7 @@ def lock_opening(report, day, out):
         write_opening_entry(out / "ledger/opening" / f"{day}.json", {
             "date": day, "generated_at_taipei": generated.isoformat(),
             "previous_close": forecast["previous_close"], "models": models, "run_id": run_id,
+            "model_revision": model_revision(forecast),
         })
     except FileExistsError:
         return "EXISTS"
@@ -141,9 +143,16 @@ def score(formal, replay, actual_loader):
             models = centers(record)
             settled.append({"date": day, "actual": actual["open"], "actual_ref": actual["ref"],
                             "original_ref": record["original_ref"],
+                            "model_revision": model_revision(record),
                             "scores": {key: settle(model["center"], actual["open"], record["previous_close"])
                                        for key, model in models.items()}})
-        groups[kind] = {**metrics(settled), "pending_dates": pending, "rows": settled}
+        versions = {revision: metrics(rows) for revision, rows in group_by_revision(settled).items()}
+        latest = settled[-1]["model_revision"] if settled else None
+        active = versions[latest] if latest else metrics([])
+        groups[kind] = {
+            **active, "active_model_revision": latest, "by_model_revision": versions,
+            "total_n": len(settled), "pending_dates": pending, "rows": settled,
+        }
     return groups
 
 
@@ -249,11 +258,13 @@ def summary(result, daily):
              "|---|---|---:|---:|---:|"]
     for kind in ("formal", "replay"):
         window = result[kind]["windows"]["20"]
+        revision = result[kind]["active_model_revision"]
+        label = f"{kind} ({revision})" if revision else kind
         for key, row in sorted(window["models"].items(),
                                key=lambda pair: (pair[1]["mae"] is None, pair[1]["mae"], pair[0])):
             values = ["—" if row[field] is None else f"{row[field]:.2f}" for field in ("mae", "mae_vs_v0")]
-            lines.append(f"| {kind} | {key} | {row['n']} | {' | '.join(values)} |")
-        lines.append(f"| {kind} | **{window['leading_model']}** | {window['leading_model_paired_n']} | — | — |")
+            lines.append(f"| {label} | {key} | {row['n']} | {' | '.join(values)} |")
+        lines.append(f"| {label} | **{window['leading_model']}** | {window['leading_model_paired_n']} | — | — |")
     lines += ["", "## 今日異常工單", "", "| 項目 | 狀態或下一步 |", "|---|---|"]
     lines.extend(f"| 收盤 {code} | {row.get('reason') or row['status']} |"
                  for code, row in daily["stock_close_regression"]["symbols"].items() if row["status"] != "PASS")

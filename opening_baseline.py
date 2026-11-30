@@ -4,6 +4,7 @@ import math
 import sys
 
 
+MODEL_REVISION = "tx-day-settlement-sp500-40-30-15-10-5"
 CANDIDATE_WEIGHTS = {"TX": .40, "SOX": .30, "KOSPI": .15, "TOPIX": .10, "SP500": .05}
 
 
@@ -61,7 +62,7 @@ def forecast(bundle):
     if (not date or row.get("source_date") != date or row.get("status") != "PASS"
             or isinstance(close, bool) or not isinstance(close, (int, float))
             or not math.isfinite(close) or close <= 0):
-        return {"status": "MISSING_VERIFIED_PREVIOUS_CLOSE", "models": {}}
+        return {"status": "MISSING_VERIFIED_PREVIOUS_CLOSE", "model_revision": MODEL_REVISION, "models": {}}
     adr = bundle.get("us_regular_close", {}).get("TSM_ADR", {})
     pct = adr.get("change_pct")
     warnings = []
@@ -103,7 +104,7 @@ def forecast(bundle):
             "formula": "0.75 * V2 return", "limitation": "Post-replay candidate; prospective evaluation required."}
     return {"warnings": warnings, "status": "UNCALIBRATED", "previous_session": date,
             "source": row.get("source"), "previous_close": close,
-            "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+            "model_revision": MODEL_REVISION,
             "models": models,
             "interval": None, "confidence": None,
             "formal_sample_eligible": False,
