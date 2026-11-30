@@ -1,0 +1,240 @@
+{
+  "date": "2026-12-01",
+  "generated_at_taipei": "2026-12-01T00:00:23.864185+08:00",
+  "data_revision": "b45a44dcf91ee3a4c5ac6d7506175d3ced03839a",
+  "stock_close_regression": {
+    "status": "PENDING",
+    "target_session_date": "2026-12-01",
+    "symbols": {
+      "0050": {
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
+        "official": "92.40",
+        "diff": null,
+        "source_date": "2026-11-27"
+      },
+      "006208": {
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
+        "official": "208.00",
+        "diff": null,
+        "source_date": "2026-11-27"
+      },
+      "00631L": {
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
+        "official": "25.40",
+        "diff": null,
+        "source_date": "2026-11-27"
+      },
+      "2330": {
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
+        "official": "2180.00",
+        "diff": null,
+        "source_date": "2026-11-27"
+      },
+      "3707": {
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
+        "official": null,
+        "diff": null,
+        "source_date": null
+      },
+      "5483": {
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
+        "official": null,
+        "diff": null,
+        "source_date": null
+      }
+    },
+    "sources": {
+      "0050": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "2330": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
+    },
+    "source_errors": {
+      "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=0050&response=json": "No usable STOCK_DAY rows",
+      "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json": "The read operation timed out",
+      "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json": "No usable STOCK_DAY rows",
+      "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json": "No usable STOCK_DAY rows",
+      "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F01&response=json": "No usable TPEx rows",
+      "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F01&response=json": "No usable TPEx rows"
+    },
+    "reason": "Awaiting same-session evening report bundle"
+  },
+  "opening_settlement": {
+    "status": "PENDING"
+  },
+  "report_timing": {
+    "morning": {
+      "status": "MISSING",
+      "report": "reports/2026-12-01/morning.json"
+    },
+    "evening": {
+      "status": "MISSING",
+      "report": "reports/2026-12-01/evening.json"
+    }
+  },
+  "repair_queue": {
+    "stop_allowed": false,
+    "next": {
+      "id": "stock-close-regression",
+      "next": "check_exact_head_ci",
+      "priority": 1,
+      "blocked": null
+    },
+    "unattempted_or_incomplete": [
+      {
+        "id": "stock-close-regression",
+        "next": "check_exact_head_ci",
+        "priority": 1,
+        "blocked": null
+      },
+      {
+        "id": "evening-publication-gap",
+        "next": "reproduce_and_patch",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "extreme-event-research",
+        "next": "verify_production",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "nikkei-fresh-fallback",
+        "next": "reproduce_and_patch",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "opening-producer",
+        "next": "verify_production",
+        "priority": 2,
+        "blocked": null
+      }
+    ],
+    "waiting": [
+      "private-draft-validation"
+    ],
+    "status": "CONTINUE"
+  },
+  "checkpoints": {
+    "opening-producer": {
+      "updated_at": "2026-12-01T00:00:20.935607+08:00",
+      "last_action": "verify_production",
+      "blocker": null,
+      "next_step": "verify_production",
+      "evidence": null
+    },
+    "extreme-event-research": {
+      "updated_at": "2026-12-01T00:00:20.935607+08:00",
+      "last_action": "verify_production",
+      "blocker": null,
+      "next_step": "verify_production",
+      "evidence": []
+    },
+    "stock-close-regression": {
+      "updated_at": "2026-12-01T00:00:20.935607+08:00",
+      "last_action": "check_exact_head_ci",
+      "blocker": null,
+      "next_step": "check_exact_head_ci",
+      "evidence": {
+        "status": "PASS",
+        "target_session_date": "2026-11-30",
+        "symbols": {
+          "006208": {
+            "status": "PASS",
+            "reason": null,
+            "reported": "217.35",
+            "official": "217.35",
+            "diff": "0.00",
+            "source_date": "2026-11-30"
+          },
+          "00631L": {
+            "status": "PASS",
+            "reason": null,
+            "reported": "27.73",
+            "official": "27.73",
+            "diff": "0.00",
+            "source_date": "2026-11-30"
+          }
+        },
+        "sources": {
+          "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&stockNo=006208&response=json",
+          "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&stockNo=00631L&response=json"
+        },
+        "source_errors": {},
+        "report": "reports/2026-11-30/evening.json"
+      }
+    },
+    "nikkei-fresh-fallback": {
+      "updated_at": "2026-12-01T00:00:20.935607+08:00",
+      "last_action": "reproduce_and_patch",
+      "blocker": null,
+      "next_step": "reproduce_and_patch",
+      "evidence": null
+    },
+    "evening-publication-gap": {
+      "updated_at": "2026-12-01T00:00:20.935607+08:00",
+      "last_action": "reproduce_and_patch",
+      "blocker": null,
+      "next_step": "reproduce_and_patch",
+      "evidence": {
+        "current": {
+          "date": "2026-12-01",
+          "report_path": "reports/2026-12-01/evening.json",
+          "ledger_path": "predictions/2026-12-01/evening.md",
+          "tracked": [],
+          "original_ref": null,
+          "timely_bundle": false,
+          "missing": [
+            "TIMELY_BUNDLE_MISSING",
+            "EVENING_ORIGINAL_MISSING"
+          ],
+          "status": "NOT_DUE",
+          "retry": "After 2026-12-01T23:00:00+08:00, repin the branch and inspect scheduled execution and both paths."
+        },
+        "incident_2026_11_16": {
+          "date": "2026-11-16",
+          "report_path": "reports/2026-11-16/evening.json",
+          "ledger_path": "predictions/2026-11-16/evening.md",
+          "tracked": [
+            "predictions/2026-11-16/evening.md"
+          ],
+          "original_ref": "f75709c88ec08faf3a92d4d4f975ce647096b8e6:predictions/2026-11-16/evening.md",
+          "timely_bundle": false,
+          "ledger_published_at": "2026-11-16T23:22:57+08:00",
+          "missing": [
+            "TIMELY_BUNDLE_MISSING"
+          ],
+          "status": "MISSING_AFTER_DEADLINE",
+          "retry": "Inspect the actual preparation and evening producer runs; retry only after the missing stage has evidence. Preserve original timestamps."
+        }
+      }
+    },
+    "private-draft-validation": {
+      "updated_at": "2026-12-01T00:00:20.935607+08:00",
+      "last_action": "Confirmed public/private boundary from repository contracts",
+      "blocker": "GitHub Actions has no access to private ChatGPT drafts",
+      "next_step": "Keep private draft verification in ChatGPT",
+      "evidence": {
+        "documents": [
+          "docs/REVIEW_AGENT.md",
+          "docs/REPORT_CONTRACT.md"
+        ],
+        "boundary": "Private report quality checks stay in ChatGPT. GitHub Actions must not access private drafts and validates only publishable predictions/**/*.md and reports/**/*.json."
+      }
+    }
+  }
+}
