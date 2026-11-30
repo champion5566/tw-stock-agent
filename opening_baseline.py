@@ -3,6 +3,57 @@ import json
 import math
 import sys
 
+
+CANDIDATE_WEIGHTS = {"TX": .40, "SOX": .30, "KOSPI": .15, "TOPIX": .10, "SP500": .05}
+
+
+def finite_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def completed_night_price(bundle):
+    tx = bundle.get("futures", {}).get("TXFR1", {})
+    ready = bundle.get("readiness", {}).get("sections", {}).get("tx_completed_night", {})
+    price = tx.get("price")
+    if (ready.get("status") == "PASS" and tx.get("status") == "COMPLETED_NIGHT_LAST_OBSERVATION"
+            and tx.get("is_live") is False and finite_number(price) and price > 0):
+        return price
+    return None
+
+
+def cross_factors(bundle, weights):
+    sections = bundle.get("readiness", {}).get("sections", {})
+    us = bundle.get("us_regular_close", {})
+    cross = bundle.get("cross_market", {})
+    factors = {}
+    for key in ("SP500", "SOX", "NASDAQ", "TSM_ADR"):
+        value = us.get(key, {})
+        pct = value.get("change_pct")
+        if (key in weights and sections.get("us_regular_close", {}).get("items", {}).get(key) == "PASS"
+                and value.get("change_status") == "PASS" and finite_number(pct)):
+            factors[key] = pct
+    for region, key in (("jp", "TOPIX"), ("kr", "KOSPI")):
+        pct = cross.get(region, {}).get(key, {}).get("change_pct")
+        if (key in weights and sections.get("asia_open", {}).get("items", {}).get(region + "/" + key) == "PASS"
+                and finite_number(pct)):
+            factors[key] = pct
+    return factors
+
+
+def blend(close, factors, weights):
+    if not factors:
+        return None
+    total = sum(weights[key] for key in factors)
+    ret = sum(weights[key] * value for key, value in factors.items()) / total
+    center = close * (1 + ret / 100)
+    if not finite_number(center) or center <= 0:
+        return None
+    return {"center": center, "delta": center - close, "return_pct": ret, "inputs": factors,
+            "weights": {key: weights[key] / total for key in factors},
+            "formula": "weighted_mean_of_available_returns",
+            "limitation": "Heuristic weights; overlapping signals; not calibrated."}
+
+
 def forecast(bundle):
     date = bundle.get("target_session_date")
     row = bundle.get("market_context", {}).get("TAIEX", {})
@@ -18,47 +69,32 @@ def forecast(bundle):
         warnings.append("ADR_EXTREME_RETURN_REQUIRES_INDEPENDENT_CHECK")
     models = {"V0-CARRY": {"center": close, "delta": 0, "return_pct": 0, "formula": "previous_close"}}
     tx = bundle.get("futures", {}).get("TXFR1", {})
-    ready = bundle.get("readiness", {}).get("sections", {}).get("tx_completed_night", {})
-    price = tx.get("price")
-    if (ready.get("status") == "PASS" and tx.get("status") == "COMPLETED_NIGHT_LAST_OBSERVATION"
-            and tx.get("is_live") is False and isinstance(price, (int, float))
-            and not isinstance(price, bool) and math.isfinite(price) and price > 0):
-        # Explicit zero-basis proxy, not a same-contract return or calibrated cash forecast.
-        models["V1-TX-ZERO-BASIS"] = {"center": price, "delta": price-close,
-            "return_pct": (price/close-1)*100, "formula": "night_last_minus_assumed_zero_basis",
-            "source": tx.get("source"), "trade_time": tx.get("trade_time"),
-            "limitation": "Unknown futures basis; experimental comparison only."}
-    sections = bundle.get("readiness", {}).get("sections", {})
-    us = bundle.get("us_regular_close", {})
-    cross = bundle.get("cross_market", {})
-    factors = {}
-    for key in ("TSM_ADR", "SOX", "NASDAQ"):
-        v = us.get(key, {})
-        p = v.get("change_pct")
-        if (sections.get("us_regular_close", {}).get("items", {}).get(key) == "PASS"
-                and v.get("change_status") == "PASS" and isinstance(p, (int, float))
-                and not isinstance(p, bool) and math.isfinite(p)):
-            factors[key] = p
-    for region, key in (("jp", "TOPIX"), ("kr", "KOSPI")):
-        p = cross.get(region, {}).get(key, {}).get("change_pct")
-        if (sections.get("asia_open", {}).get("items", {}).get(region+"/"+key) == "PASS"
-                and isinstance(p, (int, float)) and not isinstance(p, bool) and math.isfinite(p)):
-            factors[key] = p
-    # Blend overlapping signals rather than adding their full returns.
-    weights = {"TSM_ADR": .20, "SOX": .15, "NASDAQ": .05, "TOPIX": .05, "KOSPI": .10}
+    price = completed_night_price(bundle)
+    reference = tx.get("settlement_reference") or {}
+    denominator = reference.get("price")
+    if (price is not None and reference.get("status") == "PASS"
+            and reference.get("source_date") == date
+            and reference.get("delivery_month")
+            and tx.get("delivery_month") in (None, reference["delivery_month"])
+            and reference.get("night_price") == price
+            and finite_number(denominator) and denominator > 0):
+        ratio = price / denominator
+        center = close * ratio
+        if finite_number(center) and center > 0:
+            # Keep the existing result key for report consumers on this branch.
+            models["V1-TX-ZERO-BASIS"] = {"center": center, "delta": center - close,
+                "return_pct": (ratio - 1) * 100, "formula": "cash_previous_close_times_tx_night_last_over_day_settlement",
+                "night_last": price, "settlement_reference": reference,
+                "source": tx.get("source"), "trade_time": tx.get("trade_time"),
+                "limitation": "One-for-one TX return mapping; basis changes and timing gaps remain."}
+    if price is not None and "V1-TX-ZERO-BASIS" not in models:
+        warnings.append("TX_SAME_CONTRACT_DAY_SETTLEMENT_UNAVAILABLE")
+    factors = cross_factors(bundle, CANDIDATE_WEIGHTS)
     if "V1-TX-ZERO-BASIS" in models:
         factors["TX"] = models["V1-TX-ZERO-BASIS"]["return_pct"]
-        weights["TX"] = .45
-    if factors:
-        total = sum(weights[k] for k in factors)
-        ret = sum(weights[k]*v for k,v in factors.items())/total
-        center = close*(1+ret/100)
-        if center > 0:
-            models["V2-CROSS-BLEND"] = {"center": center, "delta": center-close,
-                "return_pct": ret, "inputs": factors,
-                "weights": {k: weights[k]/total for k in factors},
-                "formula": "weighted_mean_of_available_returns",
-                "limitation": "Heuristic weights; overlapping signals; not calibrated."}
+    blended = blend(close, factors, CANDIDATE_WEIGHTS)
+    if blended:
+        models["V2-CROSS-BLEND"] = blended
     if "V2-CROSS-BLEND" in models:
         raw = models["V2-CROSS-BLEND"]
         ret = raw["return_pct"] * .75
@@ -67,6 +103,7 @@ def forecast(bundle):
             "formula": "0.75 * V2 return", "limitation": "Post-replay candidate; prospective evaluation required."}
     return {"warnings": warnings, "status": "UNCALIBRATED", "previous_session": date,
             "source": row.get("source"), "previous_close": close,
+            "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
             "models": models,
             "interval": None, "confidence": None,
             "formal_sample_eligible": False,
