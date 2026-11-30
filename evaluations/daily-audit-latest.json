@@ -1,6 +1,6 @@
 {
   "date": "2026-12-01",
-  "generated_at_taipei": "2026-12-01T00:30:42.022783+08:00",
+  "generated_at_taipei": "2026-12-01T00:30:57.824223+08:00",
   "data_revision": "d27fb04172b90cbbbd54d6688629c167eeba6963",
   "stock_close_regression": {
     "status": "PENDING",
@@ -131,35 +131,35 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-01T00:30:39.012681+08:00",
+      "updated_at": "2026-12-01T00:30:54.773545+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-01T00:30:39.012681+08:00",
+      "updated_at": "2026-12-01T00:30:54.773545+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": []
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-01T00:30:39.012681+08:00",
+      "updated_at": "2026-12-01T00:30:54.773545+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
       "evidence": {
-        "status": "PASS",
+        "status": "FAIL",
         "target_session_date": "2026-11-30",
         "symbols": {
           "006208": {
-            "status": "PASS",
-            "reason": null,
+            "status": "FAIL",
+            "reason": "OFFICIAL_DATE_MISMATCH",
             "reported": "217.35",
-            "official": "217.35",
-            "diff": "0.00",
-            "source_date": "2026-11-30"
+            "official": "208.00",
+            "diff": null,
+            "source_date": "2026-11-27"
           },
           "00631L": {
             "status": "PASS",
@@ -171,22 +171,24 @@
           }
         },
         "sources": {
-          "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&stockNo=006208&response=json",
+          "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
           "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&stockNo=00631L&response=json"
         },
-        "source_errors": {},
+        "source_errors": {
+          "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&stockNo=006208&response=json": "The read operation timed out"
+        },
         "report": "reports/2026-11-30/evening.json"
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-01T00:30:39.012681+08:00",
+      "updated_at": "2026-12-01T00:30:54.773545+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
       "evidence": null
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-01T00:30:39.012681+08:00",
+      "updated_at": "2026-12-01T00:30:54.773545+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -224,7 +226,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-01T00:30:39.012681+08:00",
+      "updated_at": "2026-12-01T00:30:54.773545+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
