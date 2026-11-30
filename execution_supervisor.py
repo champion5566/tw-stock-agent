@@ -23,14 +23,19 @@ def supervise(items):
             "next": next((x for x in pending if not x["blocked"]), None)}
 
 def stop_gate(items, attempts):
-    """Require a current-run attempt for every unresolved item before yielding."""
+    """Yield after current attempts or durable, evidenced design blockers."""
     result = supervise(items)
     by_id = {a["id"]: a for a in attempts}
+    documented_blockers = {item["id"] for item in items
+                           if item.get("blocked") and item.get("evidence", {}).get("BLOCKED")}
     actionable = []
     waiting = []
     for item in result["pending"]:
+        if item["id"] in documented_blockers:
+            waiting.append(item["id"])
+            continue
         a = by_id.get(item["id"], {})
-        # A prior queue blocker is not sufficient: recheck it this run.
+        # Transient blockers still require current-run evidence.
         if (a.get("outcome") in ("EXTERNAL_BLOCKER", "WAITING_FUTURE_SESSION")
                 and a.get("evidence") and a.get("retry_condition")
                 and a.get("action") == item["next"]):

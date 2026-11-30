@@ -2,10 +2,13 @@
 import json
 import sys
 import math
+import re
+from decimal import Decimal
 from urllib.request import urlopen, Request
 from pathlib import Path
 from opening_baseline import settle
 from execution_supervisor import stop_gate
+from stock_close_regression import audit_closes, load_official_closes
 
 OFFICIAL_URL = "https://openapi.twse.com.tw/v1/indicesReport/MI_5MINS_HIST"
 DATED_URL = "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date={}&response=json"
@@ -39,9 +42,22 @@ def fetch_official_month(day):
     ]
 
 
-def audit(queue, root, official_loader=None, month_loader=None):
+def audit(queue, root, official_loader=None, month_loader=None, stock_close_loader=None):
     root = Path(root)
     result = {"gate": stop_gate(queue, []), "replays": [], "errors": []}
+    reports = [path for path in (root / "reports").glob("*/*.json")
+               if path.name in {"morning.json", "evening.json"}
+               and re.fullmatch(r"\d{4}-\d{2}-\d{2}", path.parent.name)]
+    close_check = {"status": "NOT_RUN", "reason": "No published report or official close loader"}
+    if reports and stock_close_loader:
+        path = max(reports, key=lambda p: (p.parent.name, p.name == "evening.json"))
+        report = str(path.relative_to(root))
+        try:
+            bundle = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
+            close_check = {**audit_closes(bundle, stock_close_loader), "report": report}
+        except (ValueError, TypeError, AttributeError, OSError) as exc:
+            close_check = {"status": "FAIL", "report": report, "reason": str(exc)}
+    result["stock_close_regression"] = close_check
     official_rows = None
     monthly_rows = {}
     for path in sorted((root / "ledger/replay").glob("*.json")):
@@ -83,4 +99,4 @@ def audit(queue, root, official_loader=None, month_loader=None):
     return result
 
 if __name__ == "__main__":
-    print(json.dumps(audit(json.loads(Path("docs/repair_queue.json").read_text()), sys.argv[1], fetch_official, fetch_official_month), indent=2))
+    print(json.dumps(audit(json.loads(Path("docs/repair_queue.json").read_text()), sys.argv[1], fetch_official, fetch_official_month, load_official_closes), indent=2))
