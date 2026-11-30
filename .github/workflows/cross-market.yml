@@ -134,10 +134,17 @@ jobs:
           PY
       - name: Lock the qualified morning opening forecast
         id: opening-lock
+        continue-on-error: true
         if: ${{ steps.bundle.outcome == 'success' && env.REPORT_SLOT == 'morning' && github.ref == 'refs/heads/main' }}
         run: |
           day=$(TZ=Asia/Taipei date +%F)
-          python model_scoreboard.py lock "out/reports/$day/morning.json"
+          if python model_scoreboard.py lock "out/reports/$day/morning.json"; then
+            exit 0
+          else
+            status=$?
+            echo "::error title=Opening ledger lock failed::Exit $status. The report bundle can still publish."
+            exit "$status"
+          fi
       - name: Save auditable test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -149,7 +156,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
       - name: Publish versioned data snapshot
-        if: ${{ !cancelled() && steps.preparation.outputs.collect == 'true' && github.ref == 'refs/heads/main' && env.PREPARATION_KIND != 'PREVIEW' && ((steps.bundle.outcome == 'success' && steps.opening-lock.outcome != 'failure') || (env.REPORT_SLOT == 'nightclose' && success())) }}
+        if: ${{ !cancelled() && steps.preparation.outputs.collect == 'true' && github.ref == 'refs/heads/main' && env.PREPARATION_KIND != 'PREVIEW' && (steps.bundle.outcome == 'success' || (env.REPORT_SLOT == 'nightclose' && success())) }}
         shell: bash
         run: |
           set -euo pipefail

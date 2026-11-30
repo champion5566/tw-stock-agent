@@ -67,7 +67,7 @@ def qualify(ref, day, record):
         return None, "MISSING_ORIGINAL"
     try:
         published = local_time(record["published"])
-        if published.date().isoformat() != day or not time(8, 38) <= published.time() < time(9):
+        if published.date().isoformat() != day or not time(8, 20) <= published.time() < time(9):
             return None, "OUTSIDE_PREOPEN_WINDOW"
         text = record["text"]
         if f"OPEN-{day.replace('-', '')}-AM" not in text:
@@ -78,7 +78,10 @@ def qualify(ref, day, record):
         ).returncode:
             return None, "UNVERIFIED_SOURCE_REF"
         timestamp, source = publication(match[1], f"reports/{day}/morning.json")
-        clocks = [local_time(source["generated_at_taipei"]), local_time(timestamp)]
+        source_published = local_time(timestamp)
+        if published < source_published:
+            return None, "ORIGINAL_BEFORE_SOURCE_PUBLICATION"
+        clocks = [local_time(source["generated_at_taipei"]), source_published]
         fetched = source["source_fetched_at"]
         clocks.extend(local_time(fetched[key]) for key in ("market", "cross"))
         if any(stamp.date().isoformat() != day or not time(8, 20) <= stamp.time() <= time(8, 38)
