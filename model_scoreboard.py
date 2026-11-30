@@ -9,7 +9,7 @@ import subprocess
 from instruments import REPORT_STOCKS
 from opening_baseline import settle
 from report_handoff import MODELS, TW, git, local_time, original, publication, qualify
-from scripts.publish_overlay import timestamp
+from scripts.publish_overlay import timestamp, write_opening_entry
 from stock_close_regression import audit_closes, load_official_closes
 from teacher_audit import DATED_URL, OFFICIAL_URL, fetch_official, fetch_official_month, official_open
 
@@ -20,11 +20,10 @@ MORNING_START = time(8, 20)
 MORNING_CUTOFF = time(8, 38)
 
 
-def write_json(path, record, mode="w"):
+def write_json(path, record):
     path.parent.mkdir(parents=True, exist_ok=True)
     body = json.dumps(record, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
-    with path.open(mode, encoding="utf-8") as stream:
-        stream.write(body)
+    path.write_text(body, encoding="utf-8")
 
 
 def centers(forecast, *, require_all=False):
@@ -54,10 +53,10 @@ def lock_opening(report, day, out):
     except (ValueError, TypeError, KeyError):
         return "MISSING_VALID_FOUR_MODELS"
     try:
-        write_json(out / "ledger/opening" / f"{day}.json", {
+        write_opening_entry(out / "ledger/opening" / f"{day}.json", {
             "date": day, "generated_at_taipei": generated.isoformat(),
             "previous_close": forecast["previous_close"], "models": models, "run_id": run_id,
-        }, mode="x")
+        })
     except FileExistsError:
         return "EXISTS"
     return "CREATED"

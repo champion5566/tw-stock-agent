@@ -1,9 +1,12 @@
 from datetime import datetime
 import json
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+
+import yaml
 
 from instruments import REPORT_STOCKS
 from model_scoreboard import BASELINE, MODELS, TW, formal_records, lock_opening, preopen, score
@@ -131,3 +134,55 @@ class ScoreboardTests(unittest.TestCase):
             self.assertEqual(load(OTHER)["open"], 100)
             month.assert_not_called()
             self.assertEqual(load(DAY), {})
+
+    def test_opening_failure_keeps_report_publishable_and_excludes_bad_ledger(self):
+        workflow = Path(__file__).resolve().parents[1] / ".github/workflows/cross-market.yml"
+        steps = next(job["steps"] for job in yaml.safe_load(workflow.read_text())["jobs"].values()
+                     if any(step.get("id") == "opening-lock" for step in job["steps"]))
+        lock = next(step for step in steps if step.get("id") == "opening-lock")
+        publish = next(step for step in steps if step.get("name") == "Publish versioned data snapshot")
+        self.assertTrue(lock["continue-on-error"])
+        self.assertEqual(
+            publish["if"],
+            "${{ !cancelled() && steps.preparation.outputs.collect == 'true' && "
+            "github.ref == 'refs/heads/main' && env.PREPARATION_KIND != 'PREVIEW' && "
+            "(steps.bundle.outcome == 'success' || (env.REPORT_SLOT == 'nightclose' && success())) }}",
+        )
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Exercise the workflow error path without accessing any external service.
+            (root / "model_scoreboard.py").write_text("raise OSError('injected lock failure')\n")
+            failed = subprocess.run(["bash", "-e", "-c", lock["run"]], cwd=root,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn("injected lock failure", failed.stderr)
+            self.assertIn("::error title=Opening ledger lock failed::", failed.stdout)
+
+            out, target = root / "out", root / "snapshots"
+            report_path = Path(f"reports/{DAY}/morning.json")
+            ledger_path = Path(f"ledger/opening/{DAY}.json")
+            report = {"scenario": "morning", "execution_kind": "REPORT",
+                      "generated_at_taipei": f"{DAY}T08:30:00+08:00",
+                      "readiness": {"cutoff_taipei": f"{DAY}T08:38:00+08:00",
+                                    "sections": {"cutoff": {"status": "PASS"}}},
+                      "execution_evidence": {"run_id": "123"},
+                      "opening_forecast": forecast()}
+            with patch("scripts.publish_overlay.json.dump") as dump:
+                def fail_after_partial_write(entry, stream, **kwargs):
+                    stream.write('{"models":')
+                    raise OSError("injected partial write")
+                dump.side_effect = fail_after_partial_write
+                with self.assertRaisesRegex(OSError, "injected partial write"):
+                    lock_opening(report, DAY, out)
+            self.assertEqual(list((out / ledger_path.parent).iterdir()), [])
+
+            (out / report_path.parent).mkdir(parents=True)
+            (out / report_path).write_text(json.dumps(report))
+            now = datetime(2026, 11, 30, 8, 31, tzinfo=TW)
+            for bad in ('{"models":', '{"models":{}}'):
+                with self.subTest(bad=bad):
+                    (out / ledger_path).write_text(bad)
+                    overlay(out, target, now)
+                    self.assertTrue(json.loads((target / report_path).read_text())["timing_eligible_at_publish_check"])
+                    self.assertFalse((target / ledger_path).exists())

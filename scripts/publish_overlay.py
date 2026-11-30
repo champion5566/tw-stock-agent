@@ -4,10 +4,12 @@ This records a pre-push check, not a delivery or publication acknowledgment.
 Consumers must also check the data-branch commit time against the report cutoff.
 """
 import json
+import os
 import shutil
 import sys
 from datetime import datetime, time
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -21,6 +23,38 @@ def timestamp(value):
         return stamp if stamp.tzinfo else None
     except (TypeError, ValueError):
         return None
+
+
+def write_opening_entry(path, entry):
+    """Validate and atomically create an opening ledger without replacing a file."""
+    from opening_baseline import settle
+    from report_handoff import MODELS
+
+    stamp = timestamp(entry["generated_at_taipei"])
+    if stamp is None:
+        raise ValueError("Missing timezone-aware opening generation time")
+    local = stamp.astimezone(TW)
+    if (entry.get("date") != path.stem or local.date().isoformat() != path.stem
+            or not time(8, 20) <= local.time() <= time(8, 38)):
+        raise ValueError("Opening ledger date or generation time does not qualify")
+    if not str(entry.get("run_id", "")).isdigit() or set(entry["models"]) != MODELS:
+        raise ValueError("Missing run ID or complete model set")
+    previous = entry["previous_close"]
+    for model in entry["models"].values():
+        settle(model["center"], previous, previous)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".tmp",
+                                dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(entry, stream, ensure_ascii=False, indent=2, allow_nan=False)
+            stream.write("\n")
+        os.link(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def rank(report):
@@ -46,6 +80,16 @@ def overlay(source, target, now=None):
     for path in sorted(source.rglob('*.json')):
         relative = path.relative_to(source)
         destination = target / relative
+        if relative.parts[:2] == ("ledger", "opening"):
+            local = now.astimezone(TW)
+            if (len(relative.parts) != 3 or local.date().isoformat() != relative.stem
+                    or local.time() > time(8, 38) or destination.exists()):
+                continue
+            try:
+                write_opening_entry(destination, json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:
+                print(f"::warning title=Opening ledger skipped::{relative}: {exc}")
+            continue
         destination.parent.mkdir(parents=True, exist_ok=True)
         canonical = len(relative.parts) == 3 and relative.parts[0] == 'reports' and relative.name in ('morning.json', 'evening.json')
         if relative in LATEST:
@@ -61,10 +105,7 @@ def overlay(source, target, now=None):
         if not canonical:
             if destination.exists():
                 print('SNAPSHOT_PRESERVED', relative)
-            elif relative.parts[:2] != ('ledger', 'opening') or (
-                now.astimezone(TW).date().isoformat() == relative.stem
-                and now.astimezone(TW).time() <= time(8, 38)
-            ):
+            else:
                 shutil.copyfile(path, destination)
             continue
         incoming = json.loads(path.read_text())

@@ -15,7 +15,7 @@ for attempt in 1 2 3 4 5; do
   else
     git -C "$workspace" worktree add --detach "$temporary/tree" "$base_sha"
   fi
-  python "$script_directory/publish_overlay.py" "$workspace/out" "$temporary/tree"
+  (cd "$script_directory/.." && python -m scripts.publish_overlay "$workspace/out" "$temporary/tree")
   git -C "$temporary/tree" add -- '*.json'
   if git -C "$temporary/tree" diff --cached --quiet; then
     echo 'No snapshot changes'; exit 0

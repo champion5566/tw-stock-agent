@@ -73,6 +73,33 @@ class ReportHandoffTest(unittest.TestCase):
                     record["published"] = f"{day}T{clock}+08:00"
                     self.assertEqual(qualify("ref", day, record)[1], expected)
 
+    def test_unknown_and_nonancestor_source_refs_are_rejected(self):
+        day = "2026-11-25"
+        sha = "a" * 40
+        record = {"published": day + "T08:37:45+08:00",
+                  "text": f"OPEN-20261125-AM Source ref {sha}"}
+        with patch("report_handoff.subprocess.run") as git, patch("report_handoff.publication") as read:
+            for code in (1, 128):
+                with self.subTest(git_exit=code):
+                    git.return_value.returncode = code
+                    self.assertEqual(qualify("data", day, record)[1], "UNVERIFIED_SOURCE_REF")
+                    git.assert_called_with(["git", "merge-base", "--is-ancestor", sha, "data"],
+                                           capture_output=True)
+            read.assert_not_called()
+
+    def test_cross_day_source_bundle_is_rejected(self):
+        day = "2026-11-25"
+        record = {"published": day + "T08:37:45+08:00",
+                  "text": "OPEN-20261125-AM Source ref " + "a" * 40}
+        source = {"generated_at_taipei": "2026-11-24T08:28:00+08:00",
+                  "source_fetched_at": {"market": day + "T08:21:00+08:00",
+                                        "cross": day + "T08:27:00+08:00"}}
+        with patch("report_handoff.subprocess.run") as git, patch(
+            "report_handoff.publication", return_value=(day + "T08:28:24+08:00", source)
+        ):
+            git.return_value.returncode = 0
+            self.assertEqual(qualify("data", day, record)[1], "SOURCE_OUTSIDE_CUTOFF")
+
     def test_original_evening_handoff_and_next_morning_readback(self):
         day = "2026-11-25"
         previous_path = "predictions/2026-11-24/evening.md"
