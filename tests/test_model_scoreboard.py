@@ -186,3 +186,52 @@ class ScoreboardTests(unittest.TestCase):
                     overlay(out, target, now)
                     self.assertTrue(json.loads((target / report_path).read_text())["timing_eligible_at_publish_check"])
                     self.assertFalse((target / ledger_path).exists())
+
+    def test_nov25_return_mapping_reproduces_actual_error_without_retuning(self):
+        from opening_baseline import RETURN_MAPPING_VERSION, forecast as opening_forecast
+
+        previous, reference, night, observed = 40122.35, 40324, 38482, 39983.91
+        day, prior = "2026-11-25", "2026-11-24"
+        payload = opening_forecast({
+            "target_session_date": prior,
+            "market_context": {"TAIEX": {"status": "PASS", "source_date": prior, "close": previous}},
+            "futures": {"TXFR1": {"price": night, "is_live": False, "contract_month": "202612",
+                        "status": "COMPLETED_NIGHT_LAST_OBSERVATION",
+                        "futures_reference": {"price": reference, "source_date": prior,
+                                              "contract_month": "202612", "kind": "prior_settlement"}}},
+            "readiness": {"sections": {"tx_completed_night": {"status": "PASS"}}},
+        })
+        self.assertEqual(payload["forecast_version"], RETURN_MAPPING_VERSION)
+        self.assertAlmostEqual(payload["models"][MODEL]["center"], 38289.5613704, places=6)
+        self.assertAlmostEqual(payload["models"][MODEL]["return_pct"], -4.567999206, places=8)
+        mapped = {**payload, "date": day, "original_ref": "counterfactual-replay"}
+        legacy = {**mapped, "forecast_version": "tx-absolute-level-v0", "original_ref": "historical-formal",
+                  "models": {**mapped["models"], MODEL: {"center": night}}}
+        result = score([legacy], [mapped], lambda date: actual(date, observed), as_of=day)
+        old = result["formal"]["windows"]["all"]["models"][MODEL]
+        new = result["replay"]["windows"]["all"]["models"][MODEL]
+        self.assertAlmostEqual(old["mae"], 1501.91)
+        self.assertAlmostEqual(new["mae"], 1694.3486296, places=6)
+        self.assertAlmostEqual(new["mae"] - old["mae"], 192.4386296, places=6)
+        self.assertAlmostEqual(new["mae_vs_v0"], new["mae"] - 138.44)
+
+    def test_walk_forward_is_chronological_and_excludes_future_and_other_versions(self):
+        from opening_baseline import LEGACY_VERSION, RETURN_MAPPING_VERSION
+
+        future = "2026-12-01"
+        calls = []
+        def loader(day):
+            calls.append(day)
+            self.assertLessEqual(day, DAY)
+            return actual(day, 104)
+
+        mapped = {**forecast(DAY, 103), "forecast_version": RETURN_MAPPING_VERSION}
+        prior = forecast(OTHER, 107)
+        result = score([forecast(future, 999), mapped, prior], [mapped, prior], loader, as_of=DAY)
+        self.assertEqual(calls, [OTHER, DAY, OTHER, DAY])
+        for kind in ("formal", "replay"):
+            group = result[kind]
+            self.assertEqual([row["date"] for row in group["rows"]], [OTHER, DAY])
+            self.assertEqual(group["dates"], [DAY])
+            self.assertEqual(group["by_forecast_version"][LEGACY_VERSION]["dates"], [OTHER])
+            self.assertEqual(group["windows"]["all"]["models"][MODEL]["mae_vs_v0"], -3)

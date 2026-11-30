@@ -7,7 +7,7 @@ from statistics import mean
 import subprocess
 
 from instruments import REPORT_STOCKS
-from opening_baseline import settle
+from opening_baseline import LEGACY_VERSION, RETURN_MAPPING_VERSION, settle
 from report_handoff import MODELS, TW, git, local_time, original, publication, qualify
 from scripts.publish_overlay import timestamp, write_opening_entry
 from stock_close_regression import audit_closes, load_official_closes
@@ -56,6 +56,7 @@ def lock_opening(report, day, out):
         write_opening_entry(out / "ledger/opening" / f"{day}.json", {
             "date": day, "generated_at_taipei": generated.isoformat(),
             "previous_close": forecast["previous_close"], "models": models, "run_id": run_id,
+            "forecast_version": forecast.get("forecast_version", LEGACY_VERSION),
         })
     except FileExistsError:
         return "EXISTS"
@@ -123,14 +124,14 @@ def metrics(rows):
             "leading_model": windows["20"]["leading_model"]}
 
 
-def score(formal, replay, actual_loader):
+def score(formal, replay, actual_loader, *, as_of=None):
     groups = {}
     for kind, records in (("formal", formal), ("replay", replay)):
         settled, pending = [], []
         seen = set()
         for record in sorted(records, key=lambda row: row["date"]):
             day = record["date"]
-            if day in seen:
+            if day in seen or (as_of is not None and day > as_of):
                 continue
             seen.add(day)
             actual = actual_loader(day)
@@ -141,9 +142,14 @@ def score(formal, replay, actual_loader):
             models = centers(record)
             settled.append({"date": day, "actual": actual["open"], "actual_ref": actual["ref"],
                             "original_ref": record["original_ref"],
+                            "forecast_version": record.get("forecast_version", LEGACY_VERSION),
                             "scores": {key: settle(model["center"], actual["open"], record["previous_close"])
                                        for key, model in models.items()}})
-        groups[kind] = {**metrics(settled), "pending_dates": pending, "rows": settled}
+        cohorts = {version: metrics([row for row in settled if row["forecast_version"] == version])
+                   for version in sorted({row["forecast_version"] for row in settled})}
+        active = RETURN_MAPPING_VERSION if RETURN_MAPPING_VERSION in cohorts else LEGACY_VERSION
+        groups[kind] = {**cohorts.get(active, metrics([])), "pending_dates": pending, "rows": settled,
+                        "active_forecast_version": active, "by_forecast_version": cohorts}
     return groups
 
 
@@ -219,7 +225,7 @@ def generate(ref, as_of, handoff, out, now):
     if handoff["data_revision"] != ref:
         raise ValueError("Handoff and scoreboard must read the same pinned snapshot revision")
     loader = official_open_loader(errors, handoff)
-    result = score(formal_records(ref, as_of).values(), replay_records(ref, as_of), loader)
+    result = score(formal_records(ref, as_of).values(), replay_records(ref, as_of), loader, as_of=as_of)
     morning_timing, _ = published(ref, as_of, "morning")
     evening_timing, evening = published(ref, as_of, "evening")
     actual = loader(as_of)
@@ -249,11 +255,12 @@ def summary(result, daily):
              "|---|---|---:|---:|---:|"]
     for kind in ("formal", "replay"):
         window = result[kind]["windows"]["20"]
+        label = f"{kind} ({result[kind]['active_forecast_version']})"
         for key, row in sorted(window["models"].items(),
                                key=lambda pair: (pair[1]["mae"] is None, pair[1]["mae"], pair[0])):
             values = ["—" if row[field] is None else f"{row[field]:.2f}" for field in ("mae", "mae_vs_v0")]
-            lines.append(f"| {kind} | {key} | {row['n']} | {' | '.join(values)} |")
-        lines.append(f"| {kind} | **{window['leading_model']}** | {window['leading_model_paired_n']} | — | — |")
+            lines.append(f"| {label} | {key} | {row['n']} | {' | '.join(values)} |")
+        lines.append(f"| {label} | **{window['leading_model']}** | {window['leading_model_paired_n']} | — | — |")
     lines += ["", "## 今日異常工單", "", "| 項目 | 狀態或下一步 |", "|---|---|"]
     lines.extend(f"| 收盤 {code} | {row.get('reason') or row['status']} |"
                  for code, row in daily["stock_close_regression"]["symbols"].items() if row["status"] != "PASS")

@@ -100,7 +100,8 @@ def qualify(ref, day, record):
             return None, "INVALID_MODEL_VALUES"
         return {"date": day, "original_ref": record["ref"], "published_at": record["published"],
                 "source_ref": match[1], "models": data["models"],
-                "previous_close": data["previous_close"]}, "VERIFIED_PREOPEN_ORIGINAL"
+                "previous_close": data["previous_close"],
+                **({"forecast_version": data["forecast_version"]} if "forecast_version" in data else {})}, "VERIFIED_PREOPEN_ORIGINAL"
     except (AttributeError, KeyError, TypeError, ValueError, subprocess.CalledProcessError):
         return None, "INVALID_OR_UNAVAILABLE_EVIDENCE"
 

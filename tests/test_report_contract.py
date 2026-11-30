@@ -211,6 +211,41 @@ class ReadinessTests(unittest.TestCase):
         self.assertTrue(flows(row)['dealer_components_conflict'])
         self.assertIsNone(flows(row)['total_net_shares'])
 
+    def test_completed_night_uses_exact_official_settlement(self):
+        checked, market, cross = fixture()
+        baseline = report_scenarios.build_report('morning', market, cross=cross, checked_at=checked)
+        day = baseline["target_session_date"]
+        market.setdefault("market_context", {})["TAIEX"] = {
+            "status": "PASS", "source_date": day, "close": 40122.35}
+        cross["taifex"]["shioaji_session_tx"]["contract_month"] = "202612"
+        cross["taifex"]["official_daily_market_futures"] = {
+            "status": "PASS", "data": [{"Date": day.replace("-", ""), "Contract": "TX",
+                                      "ContractMonth(Week)": "202612", "TradingSession": "一般",
+                                      "SettlementPrice": "40324"}]}
+        report = report_scenarios.build_report('morning', market, cross=cross, checked_at=checked)
+        self.assertEqual(report["opening_forecast"]["v1_status"], "PASS")
+        self.assertAlmostEqual(report["opening_forecast"]["models"]["V1-TX-ZERO-BASIS"]["center"],
+                               40122.35 * 40000 / 40324)
+
+    def test_snapshot_uses_sdk_resolved_dated_contract(self):
+        dated = NS(code="TXFL6", delivery_month="202612")
+        alias = NS(code="TXFR1", target_code="TXFL6")
+        class Futures(dict):
+            TXF = NS(TXFR1=alias)
+        calls = []
+        def snapshots(contracts):
+            calls.extend(contracts)
+            return [NS(code="TXFL6", close=38482, ts=0)]
+        api = NS(login=lambda **kwargs: None, logout=lambda: None, snapshots=snapshots,
+                 Contracts=NS(Futures=Futures(TXFL6=dated)))
+        sdk = NS(Shioaji=lambda **kwargs: api,
+                 constant=NS(QuoteType=NS(Tick="Tick"), QuoteVersion=NS(v1="v1")))
+        with patch.dict(os.environ, {"SHIOAJI_API_KEY": "test", "SHIOAJI_SECRET_KEY": "test"}):
+            result = collect_quotes(future_snapshot=True, stream=False, sdk=sdk)
+        self.assertEqual(calls, [dated])
+        self.assertEqual(result["contract_month"], "202612")
+        self.assertEqual(result["price"], 38482)
+
     def test_aftermarket_single_snapshot_requires_no_subscription_or_wait(self):
         snap=NS(ts=datetime(2026,10,22,4,59,59,tzinfo=timezone.utc).timestamp()*1e9, close=40000)
         api=NS(login=lambda **kwargs:None, logout=lambda:None, snapshots=lambda contracts:[snap],
