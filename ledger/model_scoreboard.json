@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "generated_at_taipei": "2026-12-01T00:00:38.959217+08:00",
-  "data_revision": "b45a44dcf91ee3a4c5ac6d7506175d3ced03839a",
+  "generated_at_taipei": "2026-12-01T00:30:42.022783+08:00",
+  "data_revision": "d27fb04172b90cbbbd54d6688629c167eeba6963",
   "formal": {
     "n": 1,
     "dates": [
@@ -266,7 +266,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://openapi.twse.com.tw/v1/indicesReport/MI_5MINS_HIST#date=2026-11-24",
-        "original_ref": "b45a44dcf91ee3a4c5ac6d7506175d3ced03839a:ledger/replay/2026-11-24.json",
+        "original_ref": "d27fb04172b90cbbbd54d6688629c167eeba6963:ledger/replay/2026-11-24.json",
         "scores": {
           "V0-CARRY": {
             "signed_error": -2337.020000000004,
@@ -362,6 +362,6 @@
     "reason": "Awaiting same-session evening report bundle"
   },
   "opening_source_errors": {
-    "2026-12": "The read operation timed out"
+    "2026-12": "TWSE did not return the requested monthly index history"
   }
 }
