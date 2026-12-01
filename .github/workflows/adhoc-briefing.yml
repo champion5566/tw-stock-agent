@@ -1,0 +1,40 @@
+name: Market Briefing On Demand
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: data/snapshots
+          path: snapshots
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing market data dependencies
+        run: python -m pip install 'yfinance>=0.2.60,<2' 'exchange_calendars>=4.5,<5' 'shioaji>=1.2,<2'
+      - name: Generate briefing
+        env:
+          SHIOAJI_API_KEY: ${{ secrets.SHIOAJI_API_KEY }}
+          SHIOAJI_SECRET_KEY: ${{ secrets.SHIOAJI_SECRET_KEY }}
+          ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: |
+          python adhoc_briefing.py --snapshot-root snapshots
+          cat out/adhoc/briefing-latest.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adhoc-briefing
+          path: |
+            out/adhoc/briefing-latest.md
+            out/adhoc/briefing-latest.json
+          if-no-files-found: error
