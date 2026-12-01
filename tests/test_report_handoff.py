@@ -47,7 +47,8 @@ class ReportHandoffTest(unittest.TestCase):
 
     def test_preopen_original_cannot_precede_source_publication(self):
         day = "2026-11-25"
-        forecast = {"previous_close": 100, "models": {"V0-CARRY": {"center": 100}}}
+        forecast = {"previous_close": 100, "models": {"V0-CARRY": {"center": 100}},
+                    "model_revision": "settlement-test-v2"}
         source = {
             "generated_at_taipei": day + "T08:28:00+08:00",
             "source_fetched_at": {"market": day + "T08:21:00+08:00",
@@ -71,7 +72,10 @@ class ReportHandoffTest(unittest.TestCase):
             ):
                 with self.subTest(clock=clock):
                     record["published"] = f"{day}T{clock}+08:00"
-                    self.assertEqual(qualify("ref", day, record)[1], expected)
+                    qualified, status = qualify("ref", day, record)
+                    self.assertEqual(status, expected)
+                    if qualified:
+                        self.assertEqual(qualified["model_revision"], forecast["model_revision"])
 
     def test_unknown_and_nonancestor_source_refs_are_rejected(self):
         day = "2026-11-25"

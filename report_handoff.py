@@ -9,7 +9,7 @@ import re
 import subprocess
 from zoneinfo import ZoneInfo
 
-from opening_review import review
+from opening_review import model_revision, review
 from execution_supervisor import stop_gate
 from paper_actions import evaluate, summarize
 from teacher_audit import DATED_URL, fetch_official_month, official_open
@@ -100,7 +100,8 @@ def qualify(ref, day, record):
             return None, "INVALID_MODEL_VALUES"
         return {"date": day, "original_ref": record["ref"], "published_at": record["published"],
                 "source_ref": match[1], "models": data["models"],
-                "previous_close": data["previous_close"]}, "VERIFIED_PREOPEN_ORIGINAL"
+                "previous_close": data["previous_close"],
+                "model_revision": model_revision(data)}, "VERIFIED_PREOPEN_ORIGINAL"
     except (AttributeError, KeyError, TypeError, ValueError, subprocess.CalledProcessError):
         return None, "INVALID_OR_UNAVAILABLE_EVIDENCE"
 

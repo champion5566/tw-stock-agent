@@ -186,3 +186,52 @@ class ScoreboardTests(unittest.TestCase):
                     overlay(out, target, now)
                     self.assertTrue(json.loads((target / report_path).read_text())["timing_eligible_at_publish_check"])
                     self.assertFalse((target / ledger_path).exists())
+
+    def test_forecast_includes_model_revision(self):
+        from opening_baseline import forecast as opening_forecast
+
+        result = opening_forecast({"target_session_date": OTHER, "market_context": {
+            "TAIEX": {"source_date": OTHER, "status": "PASS", "close": 100},
+        }})
+        self.assertRegex(result["model_revision"], r"^[A-Za-z0-9][A-Za-z0-9._-]+$")
+
+    def test_lock_opening_persists_model_revision(self):
+        report = {"scenario": "morning", "execution_kind": "REPORT",
+                  "generated_at_taipei": f"{DAY}T08:30:00+08:00",
+                  "execution_evidence": {"run_id": "123"},
+                  "readiness": {"sections": {"cutoff": {"status": "PASS"}}},
+                  "opening_forecast": {**forecast(), "model_revision": "settlement-test-v2"}}
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(lock_opening(report, DAY, root), "CREATED")
+            path = root / "ledger/opening" / f"{DAY}.json"
+            original = path.read_text()
+            report["opening_forecast"]["model_revision"] = "another-revision"
+            self.assertEqual(lock_opening(report, DAY, root), "EXISTS")
+            self.assertEqual(path.read_text(), original)
+        record = {"ref": "opening-original", "text": original, "published": f"{DAY}T08:31:00+08:00"}
+        self.assertEqual(preopen(record, DAY)["model_revision"], "settlement-test-v2")
+
+    def test_scoreboard_handles_legacy_and_groups_paired_mae_by_revision(self):
+        from opening_review import LEGACY_REVISION, review
+
+        version = "settlement-test-v2"
+        older = forecast(OTHER, center=102)
+        newer = {**forecast(DAY, center=103), "model_revision": version}
+        no_v1 = {**forecast("2026-11-26"), "model_revision": version, "models": {BASELINE: {"center": 100}}}
+        outcomes = {"2026-11-26": 120, OTHER: 108, DAY: 104}
+        records = [newer, older, no_v1]
+        result = score(records, [older], lambda day: actual(day, outcomes[day]))
+        formal = result["formal"]
+        self.assertEqual(formal["total_n"], 3)
+        self.assertEqual(formal["active_model_revision"], version)
+        self.assertEqual(formal["dates"], ["2026-11-26", DAY])
+        legacy = formal["by_model_revision"][LEGACY_REVISION]["windows"]["all"]["models"][MODEL]
+        active = formal["windows"]["all"]["models"][MODEL]
+        self.assertEqual((legacy["mae"], active["n"], active["mae"], active["mae_vs_v0"]), (6, 1, 1, -3))
+        self.assertEqual(result["replay"]["dates"], [OTHER])
+        self.assertNotIn(version, result["replay"]["by_model_revision"])
+        review_rows = [{**r, "eligible": True, "actual_ref": "TWSE", "actual": outcomes[r["date"]]} for r in records]
+        handoff = review(review_rows)
+        self.assertEqual(set(handoff["by_model_revision"]), {LEGACY_REVISION, version})
+        self.assertEqual(handoff["paired_metrics"]["5"]["models"][MODEL]["v0_mae_same_dates"], 4)

@@ -1,7 +1,25 @@
 """Review immutable forecast records; caller supplies verified actual and timing evidence."""
 import json
+import re
 import sys
 from opening_baseline import settle
+
+LEGACY_REVISION = "legacy-unversioned"
+
+
+def model_revision(record):
+    revision = record.get("model_revision")
+    if isinstance(revision, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", revision):
+        return revision
+    return LEGACY_REVISION
+
+
+def group_by_revision(rows):
+    groups = {}
+    for row in rows:
+        groups.setdefault(row["model_revision"], []).append(row)
+    return groups
+
 
 def review(records):
     rows = []
@@ -15,8 +33,16 @@ def review(records):
         seen.add(day)
         scores = {k: settle(v["center"], r["actual"], r["previous_close"])
                   for k,v in r["models"].items()}
-        rows.append({"date": day, "scores": scores})
+        rows.append({"date": day, "model_revision": model_revision(r), "scores": scores})
     rows.sort(key=lambda x:x["date"])
+    groups = {revision: paired_metrics(group) for revision, group in group_by_revision(rows).items()}
+    latest = rows[-1]["model_revision"] if rows else None
+    return {"rows": rows, "active_model_revision": latest,
+            "paired_metrics": groups[latest] if latest else paired_metrics([]),
+            "by_model_revision": groups}
+
+
+def paired_metrics(rows):
     metrics = {}
     for n in (5,20):
         window = rows[-n:]
@@ -37,7 +63,7 @@ def review(records):
                 "v0_mae_same_dates": sum(row["scores"][baseline]["absolute_error"] for row in samples) / n_common,
             }
         metrics[str(n)] = {"n": len(window), "models": paired}
-    return {"rows":rows,"paired_metrics":metrics}
+    return metrics
 
 if __name__ == "__main__":
     with open(sys.argv[1],encoding="utf-8") as f:
