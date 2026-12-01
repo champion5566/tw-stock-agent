@@ -15,6 +15,7 @@ import pandas as pd
 from backtesting import Backtest, Strategy
 from backtesting.backtesting import _Broker
 
+from snapshot_io import evening_output_slot
 from tw_market_friction import ETF_SYMBOLS, cost_assumptions, is_limit_locked
 
 TZ = ZoneInfo("Asia/Taipei")
@@ -122,11 +123,14 @@ def main():
     date = src.parent.name
     if not src.exists():
         raise SystemExit("Missing dated market input")
-    stocks = json.loads(src.read_text(encoding="utf-8")).get("stocks", {})
+    market = json.loads(src.read_text(encoding="utf-8"))
+    slot = evening_output_slot(market, date, slot, now)
+    stocks = market.get("stocks", {})
     costs_by_type = {kind: cost_assumptions(kind) for kind in ("stock", "etf")}
     output = {
         "schema_version": "backtest-baseline-v1",
         "created_at_taipei": now.isoformat(),
+        "slot": slot,
         "library": "backtesting.py", "strategy": "SMA20_60_LONG_ONLY",
         "execution": "signals on close, market order next bar open; no lookahead",
         "cost_assumptions": {"commission_each_side": costs_by_type["stock"]["commission_each_side"],

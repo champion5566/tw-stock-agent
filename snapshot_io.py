@@ -25,3 +25,26 @@ def write_snapshot(payload, collection_date, name, root="out"):
     temporary.write_text(body, encoding="utf-8")
     temporary.replace(latest)
     return latest
+
+
+def evening_output_slot(market, day, slot, now):
+    """Keep cross-midnight prior-session runs out of the formal evening slot."""
+    from datetime import datetime, time
+    from quote_quality import TW
+
+    if slot != "evening":
+        return slot
+    raw_clock = market.get("fetched_at_taipei") or market.get("collection_completed_at_taipei")
+    try:
+        clock = datetime.fromisoformat(raw_clock) if raw_clock else now
+    except (ValueError, TypeError):
+        clock = now
+    if clock.tzinfo is None:
+        clock = now
+    local = clock.astimezone(TW)
+    if local.date().isoformat() != day or local.time() >= time(8):
+        return slot
+    daily = [stock.get("daily_ohlcv", {}) for stock in market.get("stocks", {}).values()]
+    current = any(item.get("status") == "PASS" and item.get("source_date") == day
+                  and (item.get("data") or {}).get("date") == day for item in daily)
+    return slot if current else "evening-manual"

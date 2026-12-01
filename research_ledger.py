@@ -9,6 +9,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from factor_scoring import factor_cards
+from snapshot_io import evening_output_slot
 
 TZ = ZoneInfo("Asia/Taipei")
 WATCH = {"2330": "台積電", "0050": "元大台灣50", "5483": "中美晶",
@@ -65,6 +66,7 @@ def main():
     if not path.exists():
         raise SystemExit("Missing input market snapshot")
     market = json.loads(path.read_text(encoding="utf-8"))
+    slot = evening_output_slot(market, date, slot, now)
     features = {code: analyze(market.get("stocks", {}).get(code, {})) for code in WATCH}
     coverage = {
         "stocks_total": len(features),
