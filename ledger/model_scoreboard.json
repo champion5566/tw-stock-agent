@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
-  "generated_at_taipei": "2026-12-01T08:28:51.897398+08:00",
-  "data_revision": "00f2a54db87f09499d0d916d6e02fd18c7475100",
+  "generated_at_taipei": "2026-12-01T13:13:49.361301+08:00",
+  "data_revision": "deb3b5744abf088af73c10145e433ed4368361af",
   "formal": {
     "n": 1,
     "dates": [
@@ -268,7 +268,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://openapi.twse.com.tw/v1/indicesReport/MI_5MINS_HIST#date=2026-11-24",
-        "original_ref": "00f2a54db87f09499d0d916d6e02fd18c7475100:ledger/replay/2026-11-24.json",
+        "original_ref": "deb3b5744abf088af73c10145e433ed4368361af:ledger/replay/2026-11-24.json",
         "scores": {
           "V0-CARRY": {
             "signed_error": -2337.020000000004,
