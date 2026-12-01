@@ -1,0 +1,436 @@
+"""Deterministic, read-only market briefing for a manually requested snapshot."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, time, timedelta
+import json
+from pathlib import Path
+import re
+import subprocess
+from urllib.error import HTTPError
+
+from alpaca_quotes import fetch_iex_snapshots
+from calibration_tracker import track
+from collect_cross_market import ASSETS, observe, regular_close
+from factor_scoring import factor_cards
+from futures_settlement import OPENAPI_SOURCE, reference
+from instruments import REPORT_STOCKS, WATCH_STOCKS
+from intraday_verify import atomic_json, taipei
+from market_sources import http_json
+from opening_baseline import forecast
+from quote_quality import TW, positive_price, quote_status
+from session_calendar import calendar, completed_session
+from shioaji_quotes import collect_quotes
+from stock_metrics import number
+
+WATERMARK = "⚠️ AD_HOC_SANDBOX_ONLY｜非正式帳本，僅供盤前／週末戰略參考"
+US_NAMES = ("SP500", "NASDAQ", "SOX", "VIX", "TSM_ADR", "NVDA", "AMD", "AVGO",
+            "MU", "GOOG", "TSLA", "QQQ", "TLT")
+US_SYMBOLS = {name: ticker for group in ASSETS["us"].values()
+              for name, ticker in group.items() if name in US_NAMES}
+CODES = REPORT_STOCKS + WATCH_STOCKS
+TX_URL = "https://openapi.taifex.com.tw/v1/DailyMarketReportFut"
+MODEL_NAMES = ("V0-CARRY", "V1-TX-ZERO-BASIS", "V2-CROSS-BLEND", "V3-SHRINK-075")
+
+
+def call(reader, *args, **kwargs):
+    try:
+        return reader(*args, **kwargs), None
+    except Exception as exc:
+        # Some providers put request URLs/credentials in exception messages.
+        kind = f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
+        return None, kind
+
+
+def stamp(value):
+    try:
+        return taipei(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True, stderr=subprocess.DEVNULL)
+
+
+def snapshot_reader(root, ref):
+    if root:
+        root = root.resolve()
+        try:
+            anchor = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                             text=True, stderr=subprocess.DEVNULL).strip()
+        except (OSError, subprocess.CalledProcessError):
+            anchor = str(root)
+        return {str(p.relative_to(root)) for p in root.rglob("*.json") if ".git" not in p.parts}, (
+            lambda path: json.loads((root / path).read_bytes())), anchor
+    anchor = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").strip()
+    return set(git("ls-tree", "-r", "--name-only", anchor).splitlines()), (
+        lambda path: json.loads(git("show", f"{anchor}:{path}"))), anchor
+
+
+def snapshot_inputs(paths, read, now, tw_day):
+    days = sorted({p.split("/")[0] for p in paths
+                   if re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.split("/")[0])
+                   and p.split("/")[0] <= now.date().isoformat()}, reverse=True)[:5]
+    reports = []
+    for path in sorted(paths):
+        if re.fullmatch(r"reports/\d{4}-\d{2}-\d{2}/(?:morning|evening)\.json", path):
+            reports.append(path)
+    contexts = []
+    for path in reversed(reports[-12:]):
+        data = read(path)
+        row = data.get("market_context", {}).get("TAIEX", {})
+        checked = stamp(data.get("generated_at_taipei"))
+        day = row.get("source_date")
+        if (row.get("status") == "PASS" and day and day <= tw_day and checked and checked <= now
+                and positive_price(row.get("close")) is not None):
+            contexts.append((day, checked, path, row))
+    if contexts:
+        day, _, path, row = max(contexts, key=lambda item: item[:2])
+        tw = {"date": day, "close": positive_price(row["close"]) if day == tw_day else None, "source_path": path,
+              "freshness": "CLOSED_BAR" if day == tw_day else "DELAYED"}
+    else:
+        tw = {"date": None, "close": None, "source_path": None, "freshness": "UNAVAILABLE"}
+
+    tx_rows, tx_quotes, us, completed_us = [], [], {}, {}
+    for day in days:
+        for slot in ("cross-evening", "cross-nightclose", "cross-morning"):
+            path = f"{day}/{slot}.json"
+            if path not in paths:
+                continue
+            data = read(path)
+            received = stamp(data.get("collection_completed_at_taipei") or data.get("fetched_at_taipei"))
+            if not received or received > now:
+                continue
+            for name, row in data.get("assets", {}).get("us", {}).items():
+                observed = stamp(row.get("trade_time_utc") or row.get("latest_bar_at_taipei"))
+                if observed and observed <= now and (name not in us or observed > us[name][0]):
+                    us[name] = (observed, row, path)
+            for name, row in data.get("us_regular_close", {}).items():
+                closed = stamp(row.get("cash_session_closed_at"))
+                if (row.get("status") == "PASS" and row.get("session_completed") is True
+                        and closed and closed <= received and positive_price(row.get("price")) is not None):
+                    completed_us.setdefault((name, row.get("source_date")), row)
+            official = data.get("taifex", {}).get("official_daily_market_futures", {})
+            if official.get("status") == "PASS":
+                tx_rows.extend(official.get("data") or [])
+            for field in ("shioaji_live_tx", "shioaji_session_tx"):
+                row = data.get("taifex", {}).get(field, {})
+                if row:
+                    tx_quotes.append({**row, "source_path": path})
+
+    research, research_path = {}, None
+    for day in days:
+        path = f"{day}/research-evening.json"
+        if path not in paths:
+            continue
+        data = read(path)
+        created = stamp(data.get("created_at_taipei"))
+        if (data.get("trade_date") == day and day <= tw_day and created and created <= now
+                and any(f.get("daily_source_date") == day and f.get("daily_status") == "PASS"
+                        for f in data.get("features", {}).values())):
+            research, research_path = data, path
+            break
+
+    target = tw["date"]
+    cards, closes, cards_path = {}, {}, None
+    if target and research.get("trade_date") == target:
+        cards = research.get("factor_cards", {})
+        if any(card.get("source_date") == target for card in cards.values()):
+            closes = {code: positive_price(row.get("latest_close"))
+                      for code, row in research["features"].items() if row.get("daily_source_date") == target}
+            cards_path = research_path
+    if target and not cards_path:
+        # A prior-session manual file can occupy the dated raw slot. Use the
+        # archived input from the actual evening run if it carries this date.
+        candidates = [f"{target}/evening.json"] + sorted(
+            p for p in paths if p.startswith(f"{target}/observations/evening/"))
+        raw = []
+        for path in candidates:
+            if path not in paths:
+                continue
+            data = read(path)
+            checked = stamp(data.get("collection_completed_at_taipei") or data.get("fetched_at_taipei"))
+            if not checked or checked > now:
+                continue
+            stocks = data.get("stocks", {})
+            prices = {code: positive_price((item.get("data") or {}).get("close"))
+                      for code, stock in stocks.items() if (item := stock.get("daily_ohlcv", {})).get("status") == "PASS"
+                      and item.get("source_date") == target and (item.get("data") or {}).get("date") == target}
+            if any(prices.values()):
+                raw.append((checked, path, stocks, prices))
+        if raw:
+            _, cards_path, stocks, closes = max(raw, key=lambda item: item[:2])
+            cards = factor_cards(stocks, target)
+    return {"taiwan": tw, "tx_rows": tx_rows, "tx_quotes": tx_quotes, "us_snapshot": us,
+            "us_completed": completed_us, "research_path": research_path, "research": research,
+            "cards": cards, "cards_path": cards_path,
+            "closes": closes, "scoreboard": read("ledger/model_scoreboard.json") if "ledger/model_scoreboard.json" in paths else {}}
+
+
+def us_quote(active, bar, now, market_open, previous):
+    when = stamp(active.get("trade_time_utc") or active.get("latest_bar_at_taipei"))
+    price = positive_price(active.get("price"))
+    closed = stamp(bar.get("cash_session_closed_at"))
+    close = positive_price(bar.get("price"))
+    regular = (bar.get("status") == "PASS" and bar.get("source_date") == previous
+               and closed and closed <= now and close is not None)
+    completed = ({"price": close, "change_pct": number(bar.get("change_pct")) if bar.get("change_status") == "PASS" else None,
+                  "timestamp": closed.isoformat(), "source": bar.get("source")} if regular else None)
+    live = (market_open and when and when <= now and price is not None and active.get("status") == "PASS"
+            and active.get("is_live") is True and quote_status(price, when, now) == "PASS"
+            and calendar("XNYS").is_open_on_minute(when.replace(second=0, microsecond=0)))
+    if live:
+        change = (price / close - 1) * 100 if regular else None
+        return {"price": price, "change_pct": change, "freshness": "LIVE_INTRADAY",
+                "timestamp": when.isoformat(), "source": active.get("source"),
+                "change_basis": "live trade versus prior completed regular close" if change is not None else None,
+                "completed_reference": completed}
+    if not market_open and completed:
+        return {**completed, "freshness": "CLOSED_BAR", "change_basis": "completed regular close to close"}
+    return {"price": None, "change_pct": None, "freshness": "DELAYED" if when and when <= now else "UNAVAILABLE",
+            "timestamp": when.isoformat() if when and when <= now else None, "source": active.get("source"),
+            "completed_reference": completed}
+
+
+def collect_us(now, market_open, previous, archived, archived_bars):
+    iex, error = call(fetch_iex_snapshots, [ticker for ticker in US_SYMBOLS.values() if not ticker.startswith("^")]) if market_open else ({}, None)
+    iex = (iex or {}).get("quotes", {})
+
+    def fetch(name):
+        ticker = US_SYMBOLS[name]
+        active = iex.get(ticker, {})
+        issue = []
+        if market_open and active.get("status") != "PASS":
+            active, failure = call(observe, ticker)
+            active = active or {}
+            if failure:
+                issue.append(f"Yahoo 5m {failure}")
+        bar, failure = call(regular_close, ticker, now)
+        if failure:
+            issue.append(f"Yahoo 1d {failure}")
+        if not bar or bar.get("status") != "PASS":
+            bar = archived_bars.get((name, previous), {})
+        if not active and name in archived:
+            _, old, path = archived[name]
+            # Always label persisted quotes as archived, even when a provider
+            # marked its original observation live.
+            active = {**old, "is_live": False, "source": f"published snapshot {path}"}
+        result = us_quote(active, bar or {}, now, market_open, previous)
+        result["diagnostics"] = issue
+        return name, result
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        quotes = dict(pool.map(fetch, US_NAMES))
+    return quotes, error
+
+
+def tx_clock(now, trading_date):
+    clock = now.time()
+    day = now.date()
+    if clock < time(5):
+        day -= timedelta(days=1)
+    if (clock >= time(15) or clock < time(5)) and trading_date(day.isoformat()):
+        return "NIGHT_SESSION", datetime.combine(day, time(15), TW)
+    if time(8, 45) <= clock < time(13, 45) and trading_date(day.isoformat()):
+        return "DAY_SESSION", datetime.combine(day, time(8, 45), TW)
+    return "CLOSED", None
+
+
+def tx_quote(now, market, session_start, broker, archived, official, settlement_day, archived_official=()):
+    candidates = []
+    for row in [broker, *archived]:
+        observed = stamp(row.get("trade_time"))
+        price = positive_price(row.get("price"))
+        if observed and observed <= now and price is not None:
+            candidates.append((observed, row, price))
+    when, selected, observed_price = max(candidates, key=lambda item: item[0]) if candidates else (None, {}, None)
+    fresh = (session_start and when and when >= session_start and selected.get("status") == "PASS"
+             and quote_status(observed_price, when, now) == "PASS")
+    tag = "LIVE_INTRADAY" if fresh else "DELAYED" if when and market != "CLOSED" else market if when else "UNAVAILABLE"
+    price = observed_price if fresh else None
+
+    # TAIFEX may already publish a night row from a finished session. Match
+    # the same contract's regular settlement only, independent of that close.
+    def matched(rows):
+        regular = [r for r in rows if r.get("TradingSession") == "一般"]
+        return reference(regular, settlement_day, now.date().isoformat(),
+                         {**selected, "price": observed_price}) if when else None
+
+    def archive_reference(rows):
+        # Historical archives can repeat an identical exchange row.
+        unique = {json.dumps(row, sort_keys=True): row for row in rows}
+        found = matched(unique.values())
+        return {**found, "source": OPENAPI_SOURCE + " (published snapshot)"} if found else None
+
+    settlement = matched(official) or archive_reference(archived_official)
+    implied = (price / settlement["price"] - 1) * 100 if price is not None and settlement else None
+    regular = {}
+    for row in [*archived_official, *official]:
+        month = str(row.get("ContractMonth(Week)", ""))
+        raw_day = str(row.get("Date", ""))
+        if (row.get("Contract") == "TX" and row.get("TradingSession") == "一般"
+                and re.fullmatch(r"[0-9]{8}", raw_day) and raw_day <= settlement_day.replace("-", "")
+                and re.fullmatch(r"[0-9]{6}", month) and month >= raw_day[:6]):
+            value = positive_price(row.get("SettlementPrice"))
+            if value is not None:
+                regular[(raw_day, month)] = value
+    front_day, front_month = min(regular, key=lambda key: (-int(key[0]), key[1]), default=(None, None))
+    return {"freshness": tag, "price": price, "timestamp": when.isoformat() if when else None,
+            "source": selected.get("source_path") or selected.get("source"),
+            "delivery_month": selected.get("delivery_month"), "settlement": settlement, "implied_return_pct": implied,
+            "last_observation": {"price": observed_price, "timestamp": when.isoformat()} if when else None,
+            "latest_official_front_settlement": ({"price": regular[(front_day, front_month)],
+                                                   "date": datetime.strptime(front_day, "%Y%m%d").date().isoformat(),
+                                                   "delivery_month": front_month} if front_month else None),
+            "market_status": market, "broker_status": broker.get("status", "UNAVAILABLE")}
+
+
+def briefing(now, us, us_market, tx, snapshot, revision, issues):
+    tw = snapshot["taiwan"]
+    state = track(snapshot["scoreboard"], [])
+    base = {"status": "PASS", "source_date": tw["date"], "close": tw["close"]}
+    bundle = {"target_session_date": tw["date"], "market_context": {"TAIEX": base},
+              "readiness": {"sections": {"us_regular_close": {"items": {}}}}, "us_regular_close": {}}
+    for name in ("SOX", "SP500"):
+        item = us[name]
+        if item["freshness"] in ("LIVE_INTRADAY", "CLOSED_BAR") and item["change_pct"] is not None:
+            bundle["readiness"]["sections"]["us_regular_close"]["items"][name] = "PASS"
+            bundle["us_regular_close"][name] = {"change_status": "PASS", "change_pct": item["change_pct"]}
+    # The baseline's completed-night gate is reused as an in-memory what-if
+    # input. The live quote and report remain explicitly provisional.
+    if (tx["implied_return_pct"] is not None and tx["market_status"] == "NIGHT_SESSION"
+            and tx["settlement"]["source_date"] == tw["date"]):
+        settlement = tx["settlement"]
+        bundle["futures"] = {"TXFR1": {"price": tx["price"], "trade_time": tx["timestamp"],
+                  "delivery_month": tx["delivery_month"], "source": tx["source"],
+                  "settlement_reference": settlement, "status": "COMPLETED_NIGHT_LAST_OBSERVATION", "is_live": False}}
+        bundle["readiness"]["sections"]["tx_completed_night"] = {"status": "PASS"}
+    opening = forecast(bundle)
+    v2 = opening["models"].get("V2-CROSS-BLEND")
+    adaptive = None
+    if v2 and tw["close"]:
+        ret = v2["return_pct"] * state["dynamic_shrink_lambda"]
+        delta = tw["close"] * ret / 100
+        adaptive = {"return_pct": ret, "delta": delta, "center": tw["close"] + delta}
+    research = snapshot["research"]
+    hypotheses = [item for item in research.get("hypotheses", [])
+                  if item.get("status") == "UNTESTED" and item.get("observed_on") == tw["date"]]
+    return {"watermark": WATERMARK, "formal_sample_eligible": False,
+            "generated_at_taipei": now.isoformat(timespec="seconds"), "snapshot_revision": revision,
+            "market_clock": {"us": us_market, "tx": tx["market_status"], "taiwan_close_date": tw["date"]},
+            "us": us, "tx": tx, "taiwan": tw, "opening_what_if": opening,
+            "shadow_calibration": state, "shadow_adaptive_preview": adaptive,
+            "stocks": {code: {"card": snapshot["cards"].get(code, {}), "close": snapshot["closes"].get(code)}
+                       for code in CODES}, "factor_source": snapshot["cards_path"], "research_source": snapshot["research_path"],
+            "hypotheses": hypotheses, "issues": issues}
+
+
+def display(value, suffix="", decimals=2):
+    return "N/A" if value is None else f"{value:,.{decimals}f}{suffix}"
+
+
+def render(data):
+    clock, tx, tw, us = (data[k] for k in ("market_clock", "tx", "taiwan", "us"))
+    shadow = data["shadow_calibration"]
+    lines = ["# 即時市場簡報", "", f"> **{WATERMARK}**", "", f"產生時間（台北）{data['generated_at_taipei']}", "",
+             "| 市場 | 狀態 |", "|---|---|", f"| 美股現貨 | {clock['us']} |",
+             f"| 台指期 | {clock['tx']} |", f"| 台股現貨前收 | {clock['taiwan_close_date'] or 'N/A'} |",
+             "", "## 一、關鍵訊號速覽", ""]
+    lines += [f"- SOX {display(us['SOX']['change_pct'], '%')}、台積電 ADR {display(us['TSM_ADR']['change_pct'], '%')}。",
+              f"- VIX {display(us['VIX']['price'])}（{us['VIX']['freshness']}）。",
+              f"- 台指期與同月日盤結算相比 {display(tx['implied_return_pct'], '%')}（{tx['freshness']}）。"]
+    a, b = us["SOX"]["change_pct"], tx["implied_return_pct"]
+    if a is not None and b is not None and us["SOX"]["freshness"] == "LIVE_INTRADAY" and a * b < 0:
+        lines.append("- SOX 與台指期相對各自參考價的方向相反。")
+    lines += ["", "## 二、美股核心與關注清單", "",
+              "| 標的 | 最新可用價 | 漲跌幅 | 狀態／台北時戳 | 上一已完成收盤／漲跌 |", "|---|---:|---:|---|---|"]
+    for name, row in us.items():
+        previous = row.get("completed_reference") or {}
+        historical = f"{display(previous.get('price'))}／{display(previous.get('change_pct'), '%')}" if previous else "—"
+        lines.append(f"| {name} | {display(row['price'])} | {display(row['change_pct'], '%')} | "
+                     f"{row['freshness']}／{row['timestamp'] or 'N/A'} | {historical} |")
+    settlement = tx["settlement"] or {}
+    front = tx["latest_official_front_settlement"] or {}
+    archived_close = next((row["completed_reference"]["timestamp"] for row in us.values()
+                           if row.get("completed_reference")), None)
+    if archived_close:
+        lines += ["", f"上一已完成美股正常盤收盤時戳（台北）{archived_close}。"]
+    lines += ["", "## 三、台股開盤 What-If 試算（非正式帳本）", "",
+              f"- 上一已完成台股交易日 TAIEX 收盤 {display(tw['close'])}（{tw['date'] or 'N/A'}，{tw['freshness']}）。",
+              f"- 台指期 {display(tx['price'])}（{tx['freshness']}）；同月 TAIFEX 日盤結算 {display(settlement.get('price'))}（{settlement.get('source_date') or 'N/A'}）；隱含報酬 {display(tx['implied_return_pct'], '%')}。",
+              f"- TAIFEX 近月日盤結算參考 {display(front.get('price'))}（{front.get('date') or 'N/A'}，{front.get('delivery_month') or 'N/A'}）。",
+              f"- 影子 lambda {display(shadow['dynamic_shrink_lambda'], decimals=4)}；連續高估旗標 {shadow['regime_flags']['CONSECUTIVE_OVERESTIMATE_BIAS']}，午盤回吐旗標 {shadow['regime_flags']['INTRADAY_FADE_REGIME']}。",
+              "", "| 模型 | 中心價 | 較台股前收 |", "|---|---:|---:|"]
+    models = data["opening_what_if"]["models"]
+    for key in MODEL_NAMES:
+        row = models.get(key, {})
+        lines.append(f"| {key} | {display(row.get('center'))} | {display(row.get('delta'))} |")
+    adaptive = data["shadow_adaptive_preview"] or {}
+    lines += [f"| Shadow-Adaptive-Preview | {display(adaptive.get('center'))} | {display(adaptive.get('delta'))} |",
+              "", "## 四、台股九檔位階與籌碼速覽", "",
+              "| 代號 | 收盤 | 較 SMA20 | 20 日 RS | 5 日法人淨股數 | 2 ATR 參考價 | 結構 |",
+              "|---|---:|---:|---:|---:|---:|---|"]
+    for code, row in data["stocks"].items():
+        card = row["card"]
+        trend = card.get("trend", {})
+        lines.append(f"| {code} | {display(row['close'])} | {display(trend.get('close_vs_sma20_pct'), '%')} | "
+                     f"{display(card.get('relative_strength', {}).get('rs_vs_0050_20d_pct'))} | "
+                     f"{display(card.get('chip_flow', {}).get('inst_net_5d_shares'), decimals=0)} | "
+                     f"{display(card.get('volatility_risk', {}).get('stop_ref_2atr'))} | "
+                     f"{card.get('setup_regime', 'N/A')}／{trend.get('ma_alignment', 'N/A')} |")
+    lines += ["", "### 待驗證研究假設", ""]
+    lines.extend(f"- {item.get('code')} {item.get('label')}（{item.get('observed_on')}）" for item in data["hypotheses"])
+    if not data["hypotheses"]:
+        lines.append("- 目前無同日可用的 UNTESTED 項目。")
+    gaps = [f"{name} {row['freshness']}" for name, row in us.items() if row["freshness"] in ("DELAYED", "UNAVAILABLE")]
+    inputs = models.get("V2-CROSS-BLEND", {}).get("inputs", {})
+    lines += ["", "## 五、資料時效與缺件揭露", "",
+              f"- 美股延遲／缺件：{'、'.join(gaps) if gaps else '無'}。Yahoo 盤中延遲值不列為即時價。",
+              f"- 台指期：{tx['freshness']}，券商來源狀態 {tx['broker_status']}。最近可辨識的觀測時戳 {tx['timestamp'] or 'N/A'}。",
+              f"- V2 可用因子：{'、'.join(inputs) if inputs else '無'}。缺項依原模型重新正規化；V1 須有同月台指期報酬。",
+              f"- 台股因子來源：{data['factor_source'] or 'N/A'}；研究來源：{data['research_source'] or 'N/A'}。",
+              f"- 快照版本：{data['snapshot_revision'] or 'N/A'}。"]
+    lines.extend(f"- {issue}" for issue in data["issues"])
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--snapshot-root", type=Path)
+    parser.add_argument("--snapshot-ref", default="origin/data/snapshots")
+    parser.add_argument("--out", type=Path, default=Path("out/adhoc"))
+    args = parser.parse_args()
+    now = datetime.now(TW)
+    tw_day = completed_session("XTAI", now)["date"]
+    us_date = completed_session("XNYS", now)["date"]
+    us_open = calendar("XNYS").is_open_on_minute(now.replace(second=0, microsecond=0))
+    tx_market, start = tx_clock(now, calendar("XTAI").is_session)
+    issues = []
+    try:
+        paths, read, revision = snapshot_reader(args.snapshot_root, args.snapshot_ref)
+        snapshot = snapshot_inputs(paths, read, now, tw_day)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        snapshot = snapshot_inputs(set(), None, now, tw_day)
+        revision = None
+        issues.append(f"快照讀取失敗（{type(exc).__name__}）。")
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        us_task = pool.submit(collect_us, now, us_open, us_date, snapshot["us_snapshot"], snapshot["us_completed"])
+        official_task = pool.submit(call, http_json, TX_URL)
+        broker_task = pool.submit(call, collect_quotes, wait_seconds=6, future_snapshot=True, stream=True) if start else None
+        us, us_error = us_task.result()
+        official, official_error = official_task.result()
+        broker, broker_error = broker_task.result() if broker_task else ({}, None)
+    for label, error in (("Alpaca IEX", us_error), ("TAIFEX OpenAPI", official_error), ("Shioaji", broker_error)):
+        if error:
+            issues.append(f"{label} 讀取失敗（{error}）。")
+    if not isinstance(official, list):
+        official = []
+    tx = tx_quote(now, tx_market, start, broker or {}, snapshot["tx_quotes"], official, tw_day, snapshot["tx_rows"])
+    result = briefing(now, us, "OPEN" if us_open else "CLOSED", tx, snapshot, revision, issues)
+    atomic_json(args.out / "briefing-latest.json", result)
+    (args.out / "briefing-latest.md").write_text(render(result), encoding="utf-8")
+    print(args.out / "briefing-latest.md")
+
+
+if __name__ == "__main__":
+    main()
