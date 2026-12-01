@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime, timedelta
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -77,7 +77,8 @@ class AdhocBriefingTest(unittest.TestCase):
         tx = adhoc.tx_quote(LIVE, "NIGHT_SESSION", LIVE, {}, [], [], "2026-12-01")
         self.assertIsNone(tx["price"])
         self.assertIsNone(tx["implied_return_pct"])
-        self.assertIsNone(us["VIX"]["price"])
+        self.assertEqual(us["VIX"]["price"], 20)
+        self.assertIsNone(us["VIX"]["change_pct"])
         self.assertEqual(us["VIX"]["freshness"], "DELAYED")
         report = adhoc.briefing(LIVE, us, "OPEN", tx, snapshot(), "fixture", [])
         self.assertIsNone(report["shadow_adaptive_preview"])
@@ -109,4 +110,55 @@ class AdhocBriefingTest(unittest.TestCase):
         self.assertEqual(workflow["permissions"], {"contents": "read"})
         steps = workflow["jobs"]["briefing"]["steps"]
         self.assertTrue(all(not s["with"]["persist-credentials"] for s in steps if s.get("uses", "").startswith("actions/checkout")))
-        self.assertIn("GITHUB_STEP_SUMMARY", next(s["run"] for s in steps if s.get("name") == "Generate briefing"))
+        generation = next(s for s in steps if s.get("name") == "Generate briefing")
+        self.assertIn("GITHUB_STEP_SUMMARY", generation["run"])
+        intraday = yaml.safe_load(path.with_name("intraday-on-demand.yml").read_text())
+        existing = next(s["env"] for s in intraday["jobs"]["quote"]["steps"] if s.get("env"))
+        self.assertEqual({name: generation["env"][name] for name in existing}, existing)
+
+
+    def test_yahoo_delayed_return_feeds_sandbox_preview_and_tx_snapshot_is_labeled(self):
+        us = unknown_us(LIVE, True)
+        bar = {"status": "PASS", "source_date": "2026-11-30", "price": 1000,
+               "cash_session_closed_at": "2026-12-01T05:00:00+08:00"}
+        yahoo = {"status": "PASS", "is_live": False, "price": 1010,
+                 "latest_bar_at_taipei": "2026-12-02T00:30:00+08:00", "source": "Yahoo"}
+        us["SOX"] = adhoc.us_quote(yahoo, bar, LIVE, True, "2026-11-30")
+        self.assertAlmostEqual(us["SOX"]["change_pct"], 1)
+        stale = adhoc.us_quote({**yahoo, "latest_bar_at_taipei": "2026-12-02T00:20:00+08:00"},
+                               bar, LIVE, True, "2026-11-30")
+        self.assertIsNone(stale["price"])
+        market, start = adhoc.tx_clock(LIVE, lambda day: True)
+        tx = adhoc.tx_quote(LIVE, market, start, {"status": "NOT_CONFIGURED"}, [
+            {"price": 42044, "status": "PASS", "trade_time": "2026-12-01T22:52:12+08:00"}],
+            [], "2026-12-01")
+        report = adhoc.briefing(LIVE, us, "OPEN", tx, snapshot(), "fixture", [])
+        self.assertEqual(report["opening_what_if"]["delayed_us_inputs"], ["SOX"])
+        self.assertIsNone(tx["implied_return_pct"])
+        md = adhoc.render(report)
+        self.assertIn("台指期延遲快照 42,044.00", md)
+        for name in ("V2-CROSS-BLEND", "V3-SHRINK-075", "Shadow-Adaptive-Preview"):
+            self.assertIn(f"{name}（盤中延遲試算）", md)
+
+    def test_factor_source_prefers_full_prior_session_same_date(self):
+        target = "2026-12-01"
+        day = date.fromisoformat(target)
+        def raw(length, status, stamp):
+            history = [{"date": (day - timedelta(days=length - 1 - i)).isoformat(),
+                        "close": 100 + i, "max": 101 + i, "min": 99 + i,
+                        "Trading_Volume": 1000} for i in range(length)]
+            return {"fetched_at_taipei": stamp, "stocks": {
+                code: {"daily_ohlcv": {"status": status, "source_date": target,
+                                       "data": history[-1], "history": history}}
+                for code in adhoc.CODES}}
+        full = "2026-12-02/evening.json"
+        blobs = {
+            "reports/2026-12-01/evening.json": {"generated_at_taipei": "2026-12-01T22:50:00+08:00",
+                "market_context": {"TAIEX": {"status": "PASS", "source_date": target, "close": 42000}}},
+            "2026-12-01/observations/evening/short.json": raw(40, "PASS", "2026-12-01T22:52:00+08:00"),
+            full: raw(61, "PRIOR_SESSION", "2026-12-02T00:28:00+08:00"),
+        }
+        result = adhoc.snapshot_inputs(set(blobs), blobs.__getitem__, LIVE, target)
+        self.assertEqual(result["cards_path"], full)
+        self.assertTrue(all(c["bars_available"] == 61 and c["trend"]["ma_alignment"] == "BULL"
+                            for c in result["cards"].values()))

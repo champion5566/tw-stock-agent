@@ -19,3 +19,7 @@ Workflow references and upstream revision: `docs/ECC_ADOPTION.md`. No runtime pl
 - **唯讀紅線**：禁止修改既有正式帳本歷史紀錄、原始晨夜報存檔與排程時間。所有 Agent 變更必須從獨立分支以 Draft PR 交付。經審核合併後，Actions 摘要同步只可自動發布 `logs/latest_run_summary.md`。
 - **交接證據鏈**：每次修改或排查結束，列出最後一個成功的步驟、第一個失敗或無法驗證的步驟、實際執行的測試指令，以及原始輸出。附 Commit SHA、Run ID 和檔案路徑。外部審查者可從 `logs/latest_run_summary.md` 讀最近執行狀態，再沿連結核對。
 - 所有 PR（含 Codex 產出）必須完整填寫 `.github/pull_request_template.md`。將未執行的測試、未驗證事項和限制留在指定欄位。
+
+## 隨選現況報告
+
+使用者說「我要現況報告」、「現在給我一份報告」或「跑一下現況」時，直接執行 `python adhoc_briefing.py`。只用沙盒輸出，禁止寫入 `ledger/`、commit 或 push。用台灣繁體中文回覆，附上完整 `out/adhoc/briefing-latest.md`、從 `briefing-latest.json` 核對的資料時間與缺件摘要，以及 `git status --short` 的結果。

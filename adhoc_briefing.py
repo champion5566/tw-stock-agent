@@ -20,7 +20,7 @@ from opening_baseline import forecast
 from quote_quality import TW, positive_price, quote_status
 from session_calendar import calendar, completed_session
 from shioaji_quotes import collect_quotes
-from stock_metrics import number
+from stock_metrics import number, rows_to
 
 WATERMARK = "⚠️ AD_HOC_SANDBOX_ONLY｜非正式帳本，僅供盤前／週末戰略參考"
 US_NAMES = ("SP500", "NASDAQ", "SOX", "VIX", "TSM_ADR", "NVDA", "AMD", "AVGO",
@@ -139,28 +139,35 @@ def snapshot_inputs(paths, read, now, tw_day):
             closes = {code: positive_price(row.get("latest_close"))
                       for code, row in research["features"].items() if row.get("daily_source_date") == target}
             cards_path = research_path
-    if target and not cards_path:
-        # A prior-session manual file can occupy the dated raw slot. Use the
-        # archived input from the actual evening run if it carries this date.
-        candidates = [f"{target}/evening.json"] + sorted(
-            p for p in paths if p.startswith(f"{target}/observations/evening/"))
-        raw = []
+    if target:
+        # The collection partition can be a day newer than the completed
+        # trading session, especially for full-history cross-midnight runs.
+        candidates = sorted(p for p in paths if p.split("/")[0] in days and
+                            re.fullmatch(r"\d{4}-\d{2}-\d{2}/(?:observations/(?:evening|morning)/[^/]+|evening|morning)\.json", p))
+        preferred, eligible = None, sum(card.get("source_date") == target and card.get("bars_available", 0) >= 60
+                                        for card in cards.values())
         for path in candidates:
-            if path not in paths:
-                continue
             data = read(path)
             checked = stamp(data.get("collection_completed_at_taipei") or data.get("fetched_at_taipei"))
             if not checked or checked > now:
                 continue
             stocks = data.get("stocks", {})
-            prices = {code: positive_price((item.get("data") or {}).get("close"))
-                      for code, stock in stocks.items() if (item := stock.get("daily_ohlcv", {})).get("status") == "PASS"
-                      and item.get("source_date") == target and (item.get("data") or {}).get("date") == target}
-            if any(prices.values()):
-                raw.append((checked, path, stocks, prices))
-        if raw:
-            _, cards_path, stocks, closes = max(raw, key=lambda item: item[:2])
-            cards = factor_cards(stocks, target)
+            prices, complete = {}, 0
+            for code in CODES:
+                item = stocks.get(code, {}).get("daily_ohlcv", {})
+                current = item.get("data") or {}
+                if (item.get("status") in ("PASS", "PRIOR_SESSION") and item.get("source_date") == target
+                        and current.get("date") == target and (close := positive_price(current.get("close"))) is not None):
+                    prices[code] = close
+                    history = rows_to(item, target)
+                    complete += len(history) >= 60 and history[-1]["date"] == target
+            if prices:
+                rank = (complete, len(prices), "/observations/" not in path, checked, path)
+                if preferred is None or rank > preferred[0]:
+                    preferred = (rank, stocks, prices, path)
+        if preferred and (not cards_path or preferred[0][:2] >= (eligible, sum(v is not None for v in closes.values()))):
+            _, stocks, closes, cards_path = preferred
+            cards = factor_cards({code: stocks[code] for code in closes}, target)
     return {"taiwan": tw, "tx_rows": tx_rows, "tx_quotes": tx_quotes, "us_snapshot": us,
             "us_completed": completed_us, "research_path": research_path, "research": research,
             "cards": cards, "cards_path": cards_path,
@@ -176,14 +183,18 @@ def us_quote(active, bar, now, market_open, previous):
                and closed and closed <= now and close is not None)
     completed = ({"price": close, "change_pct": number(bar.get("change_pct")) if bar.get("change_status") == "PASS" else None,
                   "timestamp": closed.isoformat(), "source": bar.get("source")} if regular else None)
-    live = (market_open and when and when <= now and price is not None and active.get("status") == "PASS"
-            and active.get("is_live") is True and quote_status(price, when, now) == "PASS"
-            and calendar("XNYS").is_open_on_minute(when.replace(second=0, microsecond=0)))
-    if live:
+    can_show = (market_open and when and when <= now and price is not None and active.get("status") == "PASS"
+                and calendar("XNYS").is_open_on_minute(when.replace(second=0, microsecond=0)))
+    live = can_show and active.get("is_live") is True and quote_status(price, when, now) == "PASS"
+    # Yahoo marks 5-minute bars by bar start. A feed delayed by 15 minutes
+    # can put that start up to another 5 minutes behind the report clock.
+    delayed = (can_show and "yahoo" in str(active.get("source", "")).lower()
+               and now - when <= timedelta(minutes=20))
+    if live or delayed:
         change = (price / close - 1) * 100 if regular else None
-        return {"price": price, "change_pct": change, "freshness": "LIVE_INTRADAY",
+        return {"price": price, "change_pct": change, "freshness": "LIVE_INTRADAY" if live else "DELAYED",
                 "timestamp": when.isoformat(), "source": active.get("source"),
-                "change_basis": "live trade versus prior completed regular close" if change is not None else None,
+                "change_basis": "observed price versus prior completed regular close" if change is not None else None,
                 "completed_reference": completed}
     if not market_open and completed:
         return {**completed, "freshness": "CLOSED_BAR", "change_basis": "completed regular close to close"}
@@ -214,7 +225,7 @@ def collect_us(now, market_open, previous, archived, archived_bars):
             _, old, path = archived[name]
             # Always label persisted quotes as archived, even when a provider
             # marked its original observation live.
-            active = {**old, "is_live": False, "source": f"published snapshot {path}"}
+            active = {**old, "is_live": False, "source": f"{old.get('source') or 'unknown source'} (published snapshot {path})"}
         result = us_quote(active, bar or {}, now, market_open, previous)
         result["diagnostics"] = issue
         return name, result
@@ -291,9 +302,12 @@ def briefing(now, us, us_market, tx, snapshot, revision, issues):
     base = {"status": "PASS", "source_date": tw["date"], "close": tw["close"]}
     bundle = {"target_session_date": tw["date"], "market_context": {"TAIEX": base},
               "readiness": {"sections": {"us_regular_close": {"items": {}}}}, "us_regular_close": {}}
+    delayed_inputs = []
     for name in ("SOX", "SP500"):
         item = us[name]
-        if item["freshness"] in ("LIVE_INTRADAY", "CLOSED_BAR") and item["change_pct"] is not None:
+        if item["freshness"] in ("LIVE_INTRADAY", "CLOSED_BAR", "DELAYED") and item["change_pct"] is not None:
+            if item["freshness"] == "DELAYED":
+                delayed_inputs.append(name)
             bundle["readiness"]["sections"]["us_regular_close"]["items"][name] = "PASS"
             bundle["us_regular_close"][name] = {"change_status": "PASS", "change_pct": item["change_pct"]}
     # The baseline's completed-night gate is reused as an in-memory what-if
@@ -307,6 +321,7 @@ def briefing(now, us, us_market, tx, snapshot, revision, issues):
         bundle["readiness"]["sections"]["tx_completed_night"] = {"status": "PASS"}
     opening = forecast(bundle)
     v2 = opening["models"].get("V2-CROSS-BLEND")
+    opening["delayed_us_inputs"] = delayed_inputs if v2 else []
     adaptive = None
     if v2 and tw["close"]:
         ret = v2["return_pct"] * state["dynamic_shrink_lambda"]
@@ -359,14 +374,20 @@ def render(data):
               f"- 上一已完成台股交易日 TAIEX 收盤 {display(tw['close'])}（{tw['date'] or 'N/A'}，{tw['freshness']}）。",
               f"- 台指期 {display(tx['price'])}（{tx['freshness']}）；同月 TAIFEX 日盤結算 {display(settlement.get('price'))}（{settlement.get('source_date') or 'N/A'}）；隱含報酬 {display(tx['implied_return_pct'], '%')}。",
               f"- TAIFEX 近月日盤結算參考 {display(front.get('price'))}（{front.get('date') or 'N/A'}，{front.get('delivery_month') or 'N/A'}）。",
-              f"- 影子 lambda {display(shadow['dynamic_shrink_lambda'], decimals=4)}；連續高估旗標 {shadow['regime_flags']['CONSECUTIVE_OVERESTIMATE_BIAS']}，午盤回吐旗標 {shadow['regime_flags']['INTRADAY_FADE_REGIME']}。",
-              "", "| 模型 | 中心價 | 較台股前收 |", "|---|---:|---:|"]
+              f"- 影子 lambda {display(shadow['dynamic_shrink_lambda'], decimals=4)}；連續高估旗標 {shadow['regime_flags']['CONSECUTIVE_OVERESTIMATE_BIAS']}，午盤回吐旗標 {shadow['regime_flags']['INTRADAY_FADE_REGIME']}。"]
+    last_tx = tx["last_observation"]
+    if tx["broker_status"] == "NOT_CONFIGURED" and last_tx:
+        lines.append(f"- 台指期延遲快照 {display(last_tx['price'])}（台北 {last_tx['timestamp']}）。")
+    lines += ["", "| 模型 | 中心價 | 較台股前收 |", "|---|---:|---:|"]
     models = data["opening_what_if"]["models"]
+    delayed = data["opening_what_if"]["delayed_us_inputs"]
+    tag = "（盤中延遲試算）" if delayed else ""
     for key in MODEL_NAMES:
         row = models.get(key, {})
-        lines.append(f"| {key} | {display(row.get('center'))} | {display(row.get('delta'))} |")
+        label = key + tag if key in ("V2-CROSS-BLEND", "V3-SHRINK-075") and row else key
+        lines.append(f"| {label} | {display(row.get('center'))} | {display(row.get('delta'))} |")
     adaptive = data["shadow_adaptive_preview"] or {}
-    lines += [f"| Shadow-Adaptive-Preview | {display(adaptive.get('center'))} | {display(adaptive.get('delta'))} |",
+    lines += [f"| Shadow-Adaptive-Preview{tag} | {display(adaptive.get('center'))} | {display(adaptive.get('delta'))} |",
               "", "## 四、台股九檔位階與籌碼速覽", "",
               "| 代號 | 收盤 | 較 SMA20 | 20 日 RS | 5 日法人淨股數 | 2 ATR 參考價 | 結構 |",
               "|---|---:|---:|---:|---:|---:|---|"]
@@ -385,11 +406,13 @@ def render(data):
     gaps = [f"{name} {row['freshness']}" for name, row in us.items() if row["freshness"] in ("DELAYED", "UNAVAILABLE")]
     inputs = models.get("V2-CROSS-BLEND", {}).get("inputs", {})
     lines += ["", "## 五、資料時效與缺件揭露", "",
-              f"- 美股延遲／缺件：{'、'.join(gaps) if gaps else '無'}。Yahoo 盤中延遲值不列為即時價。",
+              f"- 美股延遲／缺件：{'、'.join(gaps) if gaps else '無'}。Yahoo 盤中延遲值僅作簡報參考。",
               f"- 台指期：{tx['freshness']}，券商來源狀態 {tx['broker_status']}。最近可辨識的觀測時戳 {tx['timestamp'] or 'N/A'}。",
               f"- V2 可用因子：{'、'.join(inputs) if inputs else '無'}。缺項依原模型重新正規化；V1 須有同月台指期報酬。",
               f"- 台股因子來源：{data['factor_source'] or 'N/A'}；研究來源：{data['research_source'] or 'N/A'}。",
               f"- 快照版本：{data['snapshot_revision'] or 'N/A'}。"]
+    if delayed:
+        lines.append(f"- 盤中延遲試算採用：{'、'.join(delayed)}。")
     lines.extend(f"- {issue}" for issue in data["issues"])
     return "\n".join(lines) + "\n"
 
