@@ -79,6 +79,9 @@ def overlay(source, target, now=None):
     now = now or datetime.now(TW)
     for path in sorted(source.rglob('*.json')):
         relative = path.relative_to(source)
+        if relative.parts[0] == "calibration" or relative.name.startswith("intraday-verify-"):
+            # Shadow diagnostics are local to the verification run.
+            continue
         destination = target / relative
         if relative.parts[:2] == ("ledger", "opening"):
             local = now.astimezone(TW)
