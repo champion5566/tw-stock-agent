@@ -150,15 +150,17 @@ def qualification_time(checked):
     return checked
 
 
-def regional_usable(item, checked):
-    if not item or item.get('status') != 'PASS':
-        return False
+def delivery_freshness_pass(item, checked):
     try:
         stamp = datetime.fromisoformat(item.get('trade_time') or item['latest_bar_at_taipei'])
         return (quote_status(item.get('price'), stamp, checked, 15) == 'PASS'
                 and quote_status(item.get('price'), stamp, qualification_time(checked), 15) == 'PASS')
     except (KeyError, TypeError, ValueError):
         return False
+
+
+def regional_usable(item, checked):
+    return bool(item and item.get("status") == "PASS" and delivery_freshness_pass(item, checked))
 
 
 def collect_asia(checked):
@@ -183,11 +185,33 @@ def collect_asia(checked):
     return result
 
 
-def select_regional(primary, fallback, checked):
-    def valid(item): return regional_usable(item, checked)
-    chosen = primary if valid(primary) else fallback if valid(fallback) else fallback if fallback.get('price') is not None and fallback.get('trade_time') and not primary.get('trade_time') else primary if primary.get('price') is not None else fallback
-    return {**chosen, 'regional_selection':{'primary_source':primary.get('source'), 'primary_status':primary.get('status'),
-            'fallback_source':fallback.get('source'), 'fallback_status':fallback.get('status'),
-            'selected_source':chosen.get('source'),
-            'qualification_at_taipei':qualification_time(checked).isoformat(),
-            'selected_qualified_through_delivery':valid(chosen)}, 'source_observations':{'regional':primary,'global_yahoo':fallback}}
+def select_regional(primary, fallback, checked, *, naver=None):
+    candidates = (("regional", primary), ("naver", naver or {}), ("global_yahoo", fallback))
+    evidence = []
+    qualified = []
+    delayed = []
+    for role, item in candidates:
+        if not item:
+            continue
+        raw_stamp = item.get("trade_time") or item.get("latest_bar_at_taipei")
+        fresh = delivery_freshness_pass(item, checked)
+        evidence.append({"role": role, "source": item.get("source"), "source_status": item.get("status"),
+                         "trade_time": raw_stamp, "delivery_freshness_pass": fresh})
+        if fresh and item.get("status") == "PASS":
+            qualified.append(item)
+        try:
+            observed = datetime.fromisoformat(raw_stamp)
+        except (TypeError, ValueError):
+            continue
+        if observed.tzinfo and observed <= checked and positive_price(item.get("price")) is not None:
+            delayed.append((observed, item))
+    chosen = qualified[0] if qualified else (max(delayed, key=lambda pair: pair[0])[1] if delayed else {})
+    status = "PASS" if qualified else "DELAYED_REFERENCE" if delayed else "UNAVAILABLE"
+    return {**(chosen if qualified else {**chosen, "status": status}),
+            "regional_selection": {"primary_source": primary.get("source"), "primary_status": primary.get("status"),
+                                   "fallback_source": fallback.get("source"), "fallback_status": fallback.get("status"),
+                                   "selected_source": chosen.get("source"),
+                                   "qualification_at_taipei": qualification_time(checked).isoformat(),
+                                   "selected_qualified_through_delivery": bool(qualified),
+                                   "selection_status": status, "candidates": evidence},
+            "source_observations": {role: item for role, item in candidates if item}}

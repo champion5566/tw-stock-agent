@@ -165,3 +165,32 @@ def collect_quotes(stock_codes=(), wait_seconds=25, *, sdk=None, clock=None, wai
             except Exception:
                 pass
     return result
+
+
+def taiex_index_snapshot(*, sdk=None):
+    """Read only the TAIEX index contract; futures and ETFs are excluded."""
+    key, secret = os.getenv("SHIOAJI_API_KEY"), os.getenv("SHIOAJI_SECRET_KEY")
+    if not key or not secret:
+        return {"status": "NOT_CONFIGURED", "source": "Shioaji_TAIEX"}
+    if sdk is None:
+        import shioaji as sdk
+    api = sdk.Shioaji(simulation=False)
+    try:
+        api.login(api_key=key, secret_key=secret)
+        tse = api.Contracts.Indexs.TSE
+        for name in ("TSE001", "TSE00", "IX0001"):
+            contract = getattr(tse, name, None)
+            if contract is None:
+                continue
+            for row in api.snapshots([contract]):
+                if str(row.code) != str(contract.code):
+                    continue
+                price = positive_price(getattr(row, "close", None))
+                opening = positive_price(getattr(row, "open", None))
+                observed = shioaji_snapshot_time(getattr(row, "ts", None))
+                if price is not None and opening is not None and observed:
+                    return {"status": "PASS", "source": "Shioaji_TAIEX", "price": price,
+                            "open": opening, "trade_time": observed.isoformat(), "contract_code": str(contract.code)}
+        return {"status": "NO_TAIEX_SNAPSHOT", "source": "Shioaji_TAIEX"}
+    finally:
+        api.logout()

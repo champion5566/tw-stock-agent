@@ -121,9 +121,18 @@ def build_report(mode, market=None, intraday=None, cross=None, *, checked_at=Non
     if mode == "morning" and report["readiness"]["sections"].get("tx_completed_night", {}).get("status") == "PASS":
         tx = report["futures"]["TXFR1"]
         tx.update({"price": future.get("price"), "status": "COMPLETED_NIGHT_LAST_OBSERVATION", "is_live": False})
-        official = cross.get("taifex", {}).get("official_daily_market_futures", {})
-        if official.get("status") == "PASS":
+        taifex = cross.get("taifex", {})
+        official = taifex.get("official_daily_market_futures", {})
+        diagnostics = taifex.get("day_settlement_diagnostics")
+        matched = taifex.get("day_settlement_reference") or {}
+        if (diagnostics and matched.get("status") == "PASS" and matched.get("source_date") == target
+                and matched.get("night_price") == tx["price"]
+                and tx.get("delivery_month") in (None, matched.get("delivery_month"))):
+            tx["settlement_reference"] = matched
+        elif official.get("status") == "PASS":
             tx["settlement_reference"] = tx_settlement_reference(official.get("data"), target, today, tx)
+        if diagnostics:
+            tx["settlement_diagnostics"] = diagnostics
     report["delivery_status"] = "NOT_ACKNOWLEDGED"
     report["required_stocks"] = list(REPORT_STOCKS)
     report["watch_stocks"] = list(WATCH_STOCKS)

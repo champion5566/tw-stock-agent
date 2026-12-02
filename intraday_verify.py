@@ -5,6 +5,7 @@ import json
 from math import isfinite
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from subprocess import CalledProcessError
 
 from instruments import REPORT_STOCKS, WATCH_STOCKS
 from opening_baseline import settle
@@ -113,6 +114,98 @@ def hypothesis_checks(research, previous_day, stocks):
     return rows
 
 
+def yahoo_taiex(day):
+    """Use the opening and latest timestamped one-minute bars for the preview."""
+    import yfinance as yf
+
+    bars = yf.Ticker("^TWII").history(period="1d", interval="1m", prepost=False,
+                                      auto_adjust=False, raise_errors=True, timeout=8)
+    eligible = []
+    for index, row in bars.iterrows():
+        if index.tzinfo is None:
+            continue
+        observed = index.to_pydatetime().astimezone(TW)
+        if observed.date().isoformat() == day and time(9) <= observed.time() <= time(13, 30):
+            eligible.append((observed, row))
+    if not eligible or eligible[0][0].time() != time(9):
+        return {"status": "NO_SAME_SESSION_OPEN", "source": "Yahoo Finance ^TWII"}
+    observed, last = eligible[-1]
+    return {"source": "Yahoo Finance ^TWII", "status": "PASS", "quote_grade": "DELAYED_PREVIEW",
+            "open": positive_price(eligible[0][1]["Open"]), "price": positive_price(last["Close"]),
+            "trade_time": observed.isoformat()}
+
+
+def taiex_usable(row, checked):
+    if positive_price(row.get("open")) is None or row.get("source") not in (
+        "TWSE_MIS", "Shioaji_TAIEX", "Yahoo Finance ^TWII"
+    ):
+        return False
+    if row.get("source") != "Yahoo Finance ^TWII":
+        return quote_at(row, checked)
+    try:
+        observed = taipei(row["trade_time"])
+    except (TypeError, ValueError, KeyError):
+        return False
+    return (row.get("status") == "PASS" and row.get("quote_grade") == "DELAYED_PREVIEW"
+            and observed.date() == checked.date() and time(9) <= observed.time() <= time(13, 30)
+            and observed <= checked and positive_price(row.get("price")) is not None)
+
+
+def collect_taiex(mis, broker, yahoo, clock):
+    """Preserve the stock payload even when the TAIEX source falls back."""
+    diagnostics = []
+    quotes = {}
+    day = clock().date().isoformat()
+
+    def load_mis():
+        quotes.update(mis())
+        return quotes.get("TAIEX", {})
+    for source, load in (("TWSE_MIS", load_mis), ("Shioaji_TAIEX", broker),
+                         ("Yahoo Finance ^TWII", lambda: yahoo(day))):
+        try:
+            row = load()
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            diagnostics.append({"source": source, "status": f"HTTP_{code}" if code else type(exc).__name__})
+            continue
+        accepted = taiex_usable(row, clock())
+        diagnostics.append({"source": source, "status": row.get("status"), "accepted": accepted})
+        if accepted:
+            return {"quotes": {**quotes, "TAIEX": row}, "taiex_attempts": diagnostics}
+    return {"quotes": quotes, "taiex_attempts": diagnostics}
+
+
+def load_prediction(root, day, ref=None):
+    """Read a lock first; a Markdown original can only feed a provisional preview."""
+    from report_handoff import git, original, prediction, qualify
+
+    lock = f"ledger/opening/{day}.json"
+    markdown = f"predictions/{day}/morning.md"
+    if ref is not None:
+        revision = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}")
+        paths = set(git("ls-tree", "-r", "--name-only", revision, "--", lock, markdown).splitlines())
+        if lock in paths:
+            return {**json.loads(git("show", f"{revision}:{lock}")), "source_kind": "LOCKED_OPENING_LEDGER"}
+        if markdown not in paths:
+            return None
+        qualified, _ = qualify(revision, day, original(revision, markdown))
+        return {**qualified, "source_kind": "MORNING_MARKDOWN_FALLBACK"} if qualified else None
+    path = root / lock
+    if path.exists():
+        return {**read_json(path), "source_kind": "LOCKED_OPENING_LEDGER"}
+    path = root / markdown
+    if not path.exists():
+        return None
+    body = path.read_text(encoding="utf-8")
+    if f"OPEN-{day.replace('-', '')}-AM" not in body:
+        return None
+    try:
+        return {**prediction(body), "date": day, "source_kind": "MORNING_MARKDOWN_FALLBACK",
+                "original_ref": markdown}
+    except (TypeError, ValueError):
+        return None
+
+
 def verify(ledger, quotes, checked, window, research=None, previous_day=None):
     day = checked.date().isoformat()
     result = {"date": day, "checked_at_taipei": checked.isoformat(), "window": window}
@@ -120,17 +213,25 @@ def verify(ledger, quotes, checked, window, research=None, previous_day=None):
         return {**result, "status": "NO_LOCKED_OPENING_LEDGER"}
     if ledger.get("date") != day:
         return {**result, "status": "INVALID_LOCKED_OPENING_LEDGER"}
+    source_kind = ledger.get("source_kind", "LOCKED_OPENING_LEDGER")
+    result = {**result, "source_kind": source_kind, "taiex_attempts": quotes.get("taiex_attempts", []),
+              "formal_sample_eligible": False}
     index = quotes.get("quotes", {}).get("TAIEX", {})
     opening = positive_price(index.get("open"))
-    if index.get("source") != "TWSE_MIS" or not quote_at(index, checked) or opening is None:
+    if not taiex_usable(index, checked):
         return {**result, "status": "NO_VALID_INTRADAY_TAIEX"}
     try:
-        generated = taipei(ledger["generated_at_taipei"])
-        if generated.date() != checked.date() or not time(8, 20) <= generated.time() <= time(8, 38):
-            raise ValueError("Ledger was not generated in the lock window")
+        fallback = source_kind == "MORNING_MARKDOWN_FALLBACK"
+        if not fallback:
+            generated = taipei(ledger["generated_at_taipei"])
+            if generated.date() != checked.date() or not time(8, 20) <= generated.time() <= time(8, 38):
+                raise ValueError("Ledger was not generated in the lock window")
         previous = ledger["previous_close"]
         models = ledger["models"]
-        scores = {key: settle(models[key]["center"], opening, previous) for key in MODELS}
+        if "V0-CARRY" not in models or not set(models) <= set(MODELS):
+            raise ValueError("Invalid model keys")
+        scores = {key: settle(models[key]["center"], opening, previous)
+                  for key in MODELS if not fallback or key in models}
     except (KeyError, TypeError, ValueError, OverflowError):
         return {**result, "status": "INVALID_LOCKED_OPENING_LEDGER"}
     current = positive_price(index["price"])
@@ -138,16 +239,20 @@ def verify(ledger, quotes, checked, window, research=None, previous_day=None):
     tx = tx_evidence["price"] if tx_evidence else None
     gap = opening - previous
     actual_return = 100 * gap / previous
-    v2_return = 100 * (models["V2-CROSS-BLEND"]["center"] - previous) / previous
+    v2 = models.get("V2-CROSS-BLEND")
+    v2_return = 100 * (v2["center"] - previous) / previous if v2 else None
     stocks = stock_quotes(quotes, checked)
     return {**result, "status": GRADE, "evidence_grade": GRADE, "formal_sample_eligible": False,
             "model_revision": ledger.get("model_revision"), "run_id": ledger.get("run_id"),
+            "original_ref": ledger.get("original_ref"),
             "previous_close": previous, "taiex_open": opening, "taiex_current": current,
-            "taiex_evidence": {"source": index["source"], "trade_time": index["trade_time"]},
+            "taiex_evidence": {"source": index["source"], "trade_time": index["trade_time"],
+                               "age_seconds": round((checked - taipei(index["trade_time"])).total_seconds(), 1),
+                               "quote_grade": index.get("quote_grade", "SAME_SESSION_OBSERVATION")},
             "tx_0845_open": tx, "tx_0845_evidence": tx_evidence, "realized_opening_basis": tx - opening if tx is not None else None,
             "intraday_fade_ratio": (current - opening) / gap if abs(gap) >= 10 else None,
             "actual_open_return_pct": actual_return, "v2_predicted_return_pct": v2_return,
-            "v2_realized_shrink_ratio": actual_return / v2_return if abs(v2_return) >= 0.3 else None,
+            "v2_realized_shrink_ratio": actual_return / v2_return if v2_return is not None and abs(v2_return) >= 0.3 else None,
             "scores": scores, "stocks": stocks, "hypotheses": hypothesis_checks(research, previous_day, stocks)}
 
 
@@ -182,6 +287,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("out"))
     parser.add_argument("--ledger-root", type=Path, default=Path("."))
+    parser.add_argument("--data-ref", help="Read an immutable snapshot commit, including its published Markdown")
+    parser.add_argument("--ignore-window", action="store_true", help="Allow a sandbox preview in regular Taiwan trading hours")
     parser.add_argument("--quotes", type=Path, help="Saved collect_intraday-shaped JSON for offline runs")
     parser.add_argument("--at", help="Observation time, ISO 8601 with offset, used with --quotes")
     args = parser.parse_args()
@@ -190,11 +297,17 @@ def main():
     checked = taipei(args.at) if args.at else datetime.now(TW)
     day = checked.date().isoformat()
     window = next((name for name, (start, end) in WINDOWS.items() if start <= checked.time().replace(second=0, microsecond=0) <= end), None)
+    if not window and args.ignore_window and time(9) <= checked.time() <= time(13, 30):
+        from session_calendar import calendar
+        if calendar("XTAI").is_session(day):
+            window = "adhoc_preview"
     if not window:
         print(f"{day} OUTSIDE_VERIFICATION_WINDOW")
         return
-    path = args.ledger_root / "ledger/opening" / f"{day}.json"
-    ledger = read_json(path) if path.exists() else None
+    try:
+        ledger = load_prediction(args.ledger_root, day, args.data_ref)
+    except (CalledProcessError, ValueError, OSError) as exc:
+        parser.error(f"Unable to read prediction input: {type(exc).__name__}")
     quotes = {}
     research = previous_day = None
     if ledger is not None:
@@ -202,16 +315,11 @@ def main():
             quotes = read_json(args.quotes)
         else:
             from collect_intraday import mis
-            try:
-                quotes = {"quotes": mis()}
-                # Reuse a qualifying 08:45 tick if the existing read-only
-                # collector saved one. A generic late futures bar is excluded.
-                saved = args.out / day / "intraday.json"
-                if saved.exists():
-                    quotes["futures"] = read_json(saved).get("futures", {})
-            except (OSError, ValueError) as exc:
-                print(f"Quote source unavailable: {exc}")
-            # Check freshness against receipt rather than the start of the GET.
+            from shioaji_quotes import taiex_index_snapshot
+            quotes = collect_taiex(mis, taiex_index_snapshot, yahoo_taiex, lambda: datetime.now(TW))
+            saved = args.out / day / "intraday.json"
+            if saved.exists():
+                quotes["futures"] = read_json(saved).get("futures", {})
             checked = datetime.now(TW)
         from session_calendar import completed_session
         previous_day = completed_session("XTAI", checked)["date"]

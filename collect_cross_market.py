@@ -194,7 +194,12 @@ def main():
                         "note": "Yahoo 5m bar is not an exchange-certified realtime trade."
                     }
                 if area in ('jp', 'kr'):
-                    obs = select_regional(regional.get(area, {}).get(name, {}), obs, now)
+                    if area == "jp":
+                        primary = candidate.get("source_observations", {"regional": candidate}).get("regional", {})
+                        naver = regional.get("jp_naver", {}).get(name)
+                        obs = select_regional(primary, obs, now, naver=naver)
+                    else:
+                        obs = select_regional(candidate, obs, now)
                 out["assets"][area][name] = obs
                 print("QUOTE", area, name, ticker, obs["status"],
                       obs.get("latest_bar_at_taipei"), flush=True)
