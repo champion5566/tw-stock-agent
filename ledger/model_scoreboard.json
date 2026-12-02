@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-02",
-  "generated_at_taipei": "2026-12-02T22:53:18.813537+08:00",
-  "data_revision": "c2e908a74688eac9ce55ee99c9ecc00d6603fdaf",
+  "date": "2026-12-03",
+  "generated_at_taipei": "2026-12-03T01:00:11.798203+08:00",
+  "data_revision": "1671fbeb1296af3d292d78747e000893ed516a94",
   "formal": {
     "n": 1,
     "dates": [
@@ -671,7 +671,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "c2e908a74688eac9ce55ee99c9ecc00d6603fdaf:ledger/replay/2026-11-24.json",
+        "original_ref": "1671fbeb1296af3d292d78747e000893ed516a94:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
@@ -699,56 +699,56 @@
     ]
   },
   "stock_close_regression": {
-    "status": "PASS",
-    "target_session_date": "2026-12-02",
+    "status": "PENDING",
+    "target_session_date": "2026-12-03",
     "symbols": {
       "0050": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "97.3",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "97.30",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-02"
       },
       "006208": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "219.5",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "219.50",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-02"
       },
       "00631L": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "27.94",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "27.94",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-02"
       },
       "2330": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "2310.0",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "2310.00",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-02"
       },
       "3707": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "50.8",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "50.80",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-02"
       },
       "5483": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "148.5",
-        "official": "148.50",
-        "diff": "0.00",
-        "source_date": "2026-12-02"
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
+        "official": null,
+        "diff": null,
+        "source_date": null
       }
     },
     "sources": {
@@ -756,10 +756,12 @@
       "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
       "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json",
       "2330": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json",
-      "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F02&response=json",
-      "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F02&response=json"
+      "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F03&response=json"
     },
-    "source_errors": {}
+    "source_errors": {
+      "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F03&response=json": "HTTP Error 525: <none>"
+    },
+    "reason": "Awaiting same-session evening report bundle"
   },
   "opening_source_errors": {}
 }
