@@ -42,7 +42,10 @@ def asia_status(area, observation, delivery, cutoff):
     calendar = calendars.get_calendar('XTKS' if area == 'jp' else 'XKRX')
     if not calendar.is_session(cutoff.date().isoformat()):
         return 'MARKET_CLOSED'
-    return cutoff_age_status(observation, delivery, cutoff, 15)
+    status = cutoff_age_status(observation, delivery, cutoff, 15)
+    if status == "PASS" and observation.get("regional_selection", {}).get("selection_status") == "DELAYED_REFERENCE":
+        return "DELAYED_REFERENCE"
+    return status
 
 
 def section(statuses, acceptable=("PASS",)):
