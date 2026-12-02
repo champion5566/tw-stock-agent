@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
-  "generated_at_taipei": "2026-12-02T01:09:59.527224+08:00",
-  "data_revision": "b9e44a32216bc1581f31df28c35990e853345cbd",
+  "generated_at_taipei": "2026-12-02T08:28:47.301123+08:00",
+  "data_revision": "a7e38d52ecd02a02f182cd55d0c2360369190c84",
   "stock_close_regression": {
     "status": "PENDING",
     "target_session_date": "2026-12-02",
@@ -56,10 +56,10 @@
       }
     },
     "sources": {
-      "0050": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=0050&response=json",
-      "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-      "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json",
-      "2330": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json",
+      "0050": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "2330": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
       "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F02&response=json",
       "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F02&response=json"
     },
@@ -71,8 +71,9 @@
   },
   "report_timing": {
     "morning": {
-      "status": "MISSING",
-      "report": "reports/2026-12-02/morning.json"
+      "status": "PASS",
+      "report": "reports/2026-12-02/morning.json",
+      "published_at_taipei": "2026-12-02T08:28:19+08:00"
     },
     "evening": {
       "status": "MISSING",
@@ -126,21 +127,23 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-02T01:09:55.758459+08:00",
+      "updated_at": "2026-12-02T08:28:43.785093+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-02T01:09:55.758459+08:00",
+      "updated_at": "2026-12-02T08:28:43.785093+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
-      "evidence": []
+      "evidence": [
+        "BREADTH-2026-12-02"
+      ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-02T01:09:55.758459+08:00",
+      "updated_at": "2026-12-02T08:28:43.785093+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -166,22 +169,34 @@
           }
         },
         "sources": {
-          "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-          "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json"
+          "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+          "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
         },
         "source_errors": {},
-        "report": "reports/2026-12-01/evening.json"
+        "report": "reports/2026-12-02/morning.json"
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-02T01:09:55.758459+08:00",
+      "updated_at": "2026-12-02T08:28:43.785093+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
-      "evidence": null
+      "evidence": {
+        "status": "PARTIAL",
+        "items": {
+          "jp/NIKKEI225": "DELAYED",
+          "jp/TOPIX": "PASS",
+          "jp/ADVANTEST": "PASS",
+          "jp/TOKYO_ELECTRON": "PASS",
+          "kr/KOSPI": "PASS",
+          "kr/KOSDAQ": "PASS",
+          "kr/SAMSUNG": "PASS",
+          "kr/SK_HYNIX": "PASS"
+        }
+      }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-02T01:09:55.758459+08:00",
+      "updated_at": "2026-12-02T08:28:43.785093+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -219,7 +234,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-02T01:09:55.758459+08:00",
+      "updated_at": "2026-12-02T08:28:43.785093+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",

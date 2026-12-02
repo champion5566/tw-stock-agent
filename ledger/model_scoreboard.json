@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
-  "generated_at_taipei": "2026-12-02T01:09:59.527224+08:00",
-  "data_revision": "b9e44a32216bc1581f31df28c35990e853345cbd",
+  "generated_at_taipei": "2026-12-02T08:28:47.301123+08:00",
+  "data_revision": "a7e38d52ecd02a02f182cd55d0c2360369190c84",
   "formal": {
     "n": 2,
     "dates": [
@@ -533,8 +533,8 @@
       {
         "date": "2026-11-24",
         "actual": 39148.91,
-        "actual_ref": "https://openapi.twse.com.tw/v1/indicesReport/MI_5MINS_HIST#date=2026-11-24",
-        "original_ref": "b9e44a32216bc1581f31df28c35990e853345cbd:ledger/replay/2026-11-24.json",
+        "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
+        "original_ref": "a7e38d52ecd02a02f182cd55d0c2360369190c84:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
@@ -615,10 +615,10 @@
       }
     },
     "sources": {
-      "0050": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=0050&response=json",
-      "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-      "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json",
-      "2330": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json",
+      "0050": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "2330": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
       "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F02&response=json",
       "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F02&response=json"
     },
