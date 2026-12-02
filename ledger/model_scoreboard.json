@@ -1,7 +1,7 @@
 {
   "date": "2026-12-03",
-  "generated_at_taipei": "2026-12-03T01:00:11.798203+08:00",
-  "data_revision": "1671fbeb1296af3d292d78747e000893ed516a94",
+  "generated_at_taipei": "2026-12-03T05:51:31.492622+08:00",
+  "data_revision": "7edd8f9fd74e45646d044233890d2901aff261f4",
   "formal": {
     "n": 1,
     "dates": [
@@ -671,7 +671,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "1671fbeb1296af3d292d78747e000893ed516a94:ledger/replay/2026-11-24.json",
+        "original_ref": "7edd8f9fd74e45646d044233890d2901aff261f4:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
@@ -746,21 +746,20 @@
         "status": "PENDING",
         "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
         "reported": null,
-        "official": null,
+        "official": "148.50",
         "diff": null,
-        "source_date": null
+        "source_date": "2026-12-02"
       }
     },
     "sources": {
-      "0050": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=0050&response=json",
-      "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-      "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json",
-      "2330": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json",
-      "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F03&response=json"
+      "0050": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "2330": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F03&response=json",
+      "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F03&response=json"
     },
-    "source_errors": {
-      "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F03&response=json": "HTTP Error 525: <none>"
-    },
+    "source_errors": {},
     "reason": "Awaiting same-session evening report bundle"
   },
   "opening_source_errors": {}
