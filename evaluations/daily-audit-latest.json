@@ -1,7 +1,7 @@
 {
   "date": "2026-12-03",
-  "generated_at_taipei": "2026-12-03T05:51:31.492622+08:00",
-  "data_revision": "7edd8f9fd74e45646d044233890d2901aff261f4",
+  "generated_at_taipei": "2026-12-03T05:58:11.573507+08:00",
+  "data_revision": "b69e63aa9761472a7d12c0108d5e1524ce89e70d",
   "stock_close_regression": {
     "status": "PENDING",
     "target_session_date": "2026-12-03",
@@ -126,21 +126,21 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-03T05:51:28.211844+08:00",
+      "updated_at": "2026-12-03T05:58:08.163718+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-03T05:51:28.211844+08:00",
+      "updated_at": "2026-12-03T05:58:08.163718+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": []
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-03T05:51:28.211844+08:00",
+      "updated_at": "2026-12-03T05:58:08.163718+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -174,14 +174,14 @@
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-03T05:51:28.211844+08:00",
+      "updated_at": "2026-12-03T05:58:08.163718+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
       "evidence": null
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-03T05:51:28.211844+08:00",
+      "updated_at": "2026-12-03T05:58:08.163718+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -219,7 +219,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-03T05:51:28.211844+08:00",
+      "updated_at": "2026-12-03T05:58:08.163718+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
