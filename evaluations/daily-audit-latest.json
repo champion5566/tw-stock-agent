@@ -1,7 +1,7 @@
 {
   "date": "2026-12-03",
-  "generated_at_taipei": "2026-12-03T05:58:11.573507+08:00",
-  "data_revision": "b69e63aa9761472a7d12c0108d5e1524ce89e70d",
+  "generated_at_taipei": "2026-12-03T08:28:43.838527+08:00",
+  "data_revision": "2b56cb24d08e1365962070cee9347adcb20b8b21",
   "stock_close_regression": {
     "status": "PENDING",
     "target_session_date": "2026-12-03",
@@ -71,8 +71,9 @@
   },
   "report_timing": {
     "morning": {
-      "status": "MISSING",
-      "report": "reports/2026-12-03/morning.json"
+      "status": "PASS",
+      "report": "reports/2026-12-03/morning.json",
+      "published_at_taipei": "2026-12-03T08:28:18+08:00"
     },
     "evening": {
       "status": "MISSING",
@@ -126,21 +127,23 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-03T05:58:08.163718+08:00",
+      "updated_at": "2026-12-03T08:28:40.367012+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-03T05:58:08.163718+08:00",
+      "updated_at": "2026-12-03T08:28:40.367012+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
-      "evidence": []
+      "evidence": [
+        "BREADTH-2026-12-03"
+      ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-03T05:58:08.163718+08:00",
+      "updated_at": "2026-12-03T08:28:40.367012+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -170,18 +173,30 @@
           "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
         },
         "source_errors": {},
-        "report": "reports/2026-12-02/evening.json"
+        "report": "reports/2026-12-03/morning.json"
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-03T05:58:08.163718+08:00",
+      "updated_at": "2026-12-03T08:28:40.367012+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
-      "evidence": null
+      "evidence": {
+        "status": "PARTIAL",
+        "items": {
+          "jp/NIKKEI225": "DELAYED",
+          "jp/TOPIX": "PASS",
+          "jp/ADVANTEST": "PASS",
+          "jp/TOKYO_ELECTRON": "PASS",
+          "kr/KOSPI": "PASS",
+          "kr/KOSDAQ": "PASS",
+          "kr/SAMSUNG": "PASS",
+          "kr/SK_HYNIX": "PASS"
+        }
+      }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-03T05:58:08.163718+08:00",
+      "updated_at": "2026-12-03T08:28:40.367012+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -219,7 +234,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-03T05:58:08.163718+08:00",
+      "updated_at": "2026-12-03T08:28:40.367012+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
