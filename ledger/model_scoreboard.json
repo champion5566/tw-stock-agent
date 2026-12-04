@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
-  "generated_at_taipei": "2026-12-04T05:09:10.809080+08:00",
-  "data_revision": "eccf34732f3d1601050fc7e1ac5c9b5b91a2b131",
+  "generated_at_taipei": "2026-12-04T08:29:27.440504+08:00",
+  "data_revision": "8e933b09a43c93665f8b940a319a2565d7836895",
   "formal": {
     "n": 2,
     "dates": [
@@ -350,7 +350,9 @@
       }
     },
     "total_n": 4,
-    "pending_dates": [],
+    "pending_dates": [
+      "2026-12-04"
+    ],
     "rows": [
       {
         "date": "2026-11-25",
@@ -702,7 +704,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "eccf34732f3d1601050fc7e1ac5c9b5b91a2b131:ledger/replay/2026-11-24.json",
+        "original_ref": "8e933b09a43c93665f8b940a319a2565d7836895:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
@@ -783,10 +785,10 @@
       }
     },
     "sources": {
-      "0050": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=0050&response=json",
-      "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-      "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json",
-      "2330": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json",
+      "0050": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "2330": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
       "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F04&response=json",
       "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F04&response=json"
     },
