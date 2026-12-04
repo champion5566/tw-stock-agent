@@ -1,0 +1,250 @@
+{
+  "schema_version": "backtest-baseline-v1",
+  "created_at_taipei": "2026-12-05T06:02:05.314000+08:00",
+  "slot": "evening-manual",
+  "library": "backtesting.py",
+  "strategy": "SMA20_60_LONG_ONLY",
+  "execution": "signals on close, market order next bar open; no lookahead",
+  "cost_assumptions": {
+    "commission_each_side": 0.001425,
+    "spread": 0.0,
+    "stock": {
+      "instrument_type": "stock",
+      "broker_fee_rate": 0.001425,
+      "broker_discount": 1.0,
+      "commission_each_side": 0.001425,
+      "sell_tax_rate": 0.003,
+      "slippage_each_side": 0.001,
+      "buy_cost_rate": 0.002425,
+      "sell_cost_rate": 0.005425
+    },
+    "etf": {
+      "instrument_type": "etf",
+      "broker_fee_rate": 0.001425,
+      "broker_discount": 1.0,
+      "commission_each_side": 0.001425,
+      "sell_tax_rate": 0.001,
+      "slippage_each_side": 0.001,
+      "buy_cost_rate": 0.002425,
+      "sell_cost_rate": 0.003425
+    },
+    "note": "Cash swing rates; slippage charged on both sides. One-price limit bars cancel fills."
+  },
+  "minimum_bars": 120,
+  "holdout_fraction": 0.3,
+  "status": "EXPLORATORY_ONLY",
+  "stocks": {
+    "2313": {
+      "status": "EXPLORATORY_ONLY",
+      "bars": 176,
+      "train_end": "2026-09-15",
+      "holdout_start": "2026-09-16",
+      "holdout_end": "2026-12-04",
+      "in_sample": {
+        "return_pct": -14.14,
+        "buy_hold_return_pct": -12.249,
+        "max_drawdown_pct": -14.14,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "holdout": {
+        "return_pct": 0.0,
+        "buy_hold_return_pct": -3.556,
+        "excess_return_pct_points": 3.556,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "win_rate_pct": null
+      },
+      "caution": "Same holdout dates for both returns. SMA warmed on prior sessions; one or few trades cannot establish alpha."
+    },
+    "2330": {
+      "status": "EXPLORATORY_ONLY",
+      "bars": 176,
+      "train_end": "2026-09-15",
+      "holdout_start": "2026-09-16",
+      "holdout_end": "2026-12-04",
+      "in_sample": {
+        "return_pct": -2.202,
+        "buy_hold_return_pct": -0.625,
+        "max_drawdown_pct": -3.636,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "holdout": {
+        "return_pct": 0.0,
+        "buy_hold_return_pct": -5.042,
+        "excess_return_pct_points": 5.042,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "win_rate_pct": null
+      },
+      "caution": "Same holdout dates for both returns. SMA warmed on prior sessions; one or few trades cannot establish alpha."
+    },
+    "0050": {
+      "status": "EXPLORATORY_ONLY",
+      "bars": 176,
+      "train_end": "2026-09-15",
+      "holdout_start": "2026-09-16",
+      "holdout_end": "2026-12-04",
+      "in_sample": {
+        "return_pct": 0.499,
+        "buy_hold_return_pct": 0.331,
+        "max_drawdown_pct": -3.199,
+        "trades": 1,
+        "win_rate_pct": 100.0
+      },
+      "holdout": {
+        "return_pct": 0.0,
+        "buy_hold_return_pct": -9.822,
+        "excess_return_pct_points": 9.822,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "win_rate_pct": null
+      },
+      "caution": "Same holdout dates for both returns. SMA warmed on prior sessions; one or few trades cannot establish alpha."
+    },
+    "5483": {
+      "status": "EXPLORATORY_ONLY",
+      "bars": 176,
+      "train_end": "2026-09-15",
+      "holdout_start": "2026-09-16",
+      "holdout_end": "2026-12-04",
+      "in_sample": {
+        "return_pct": 0.0,
+        "buy_hold_return_pct": 0.571,
+        "max_drawdown_pct": -0.0,
+        "trades": 0,
+        "win_rate_pct": null
+      },
+      "holdout": {
+        "return_pct": -28.163,
+        "buy_hold_return_pct": -19.074,
+        "excess_return_pct_points": -9.089,
+        "max_drawdown_pct": -34.766,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "caution": "Same holdout dates for both returns. SMA warmed on prior sessions; one or few trades cannot establish alpha."
+    },
+    "3707": {
+      "status": "EXPLORATORY_ONLY",
+      "bars": 176,
+      "train_end": "2026-09-15",
+      "holdout_start": "2026-09-16",
+      "holdout_end": "2026-12-04",
+      "in_sample": {
+        "return_pct": 0.0,
+        "buy_hold_return_pct": -26.098,
+        "max_drawdown_pct": -0.0,
+        "trades": 0,
+        "win_rate_pct": null
+      },
+      "holdout": {
+        "return_pct": -30.5,
+        "buy_hold_return_pct": -18.889,
+        "excess_return_pct_points": -11.611,
+        "max_drawdown_pct": -43.378,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "caution": "Same holdout dates for both returns. SMA warmed on prior sessions; one or few trades cannot establish alpha."
+    },
+    "2367": {
+      "status": "EXPLORATORY_ONLY",
+      "bars": 176,
+      "train_end": "2026-09-15",
+      "holdout_start": "2026-09-16",
+      "holdout_end": "2026-12-04",
+      "in_sample": {
+        "return_pct": 0.0,
+        "buy_hold_return_pct": -34.843,
+        "max_drawdown_pct": -0.0,
+        "trades": 0,
+        "win_rate_pct": null
+      },
+      "holdout": {
+        "return_pct": -17.283,
+        "buy_hold_return_pct": 7.286,
+        "excess_return_pct_points": -24.569,
+        "max_drawdown_pct": -30.947,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "caution": "Same holdout dates for both returns. SMA warmed on prior sessions; one or few trades cannot establish alpha."
+    },
+    "3491": {
+      "status": "EXPLORATORY_ONLY",
+      "bars": 175,
+      "train_end": "2026-09-15",
+      "holdout_start": "2026-09-16",
+      "holdout_end": "2026-12-04",
+      "in_sample": {
+        "return_pct": -4.557,
+        "buy_hold_return_pct": -13.694,
+        "max_drawdown_pct": -10.26,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "holdout": {
+        "return_pct": -7.652,
+        "buy_hold_return_pct": 12.5,
+        "excess_return_pct_points": -20.152,
+        "max_drawdown_pct": -7.652,
+        "trades": 0,
+        "win_rate_pct": null
+      },
+      "caution": "Same holdout dates for both returns. SMA warmed on prior sessions; one or few trades cannot establish alpha."
+    },
+    "006208": {
+      "status": "EXPLORATORY_ONLY",
+      "bars": 176,
+      "train_end": "2026-09-15",
+      "holdout_start": "2026-09-16",
+      "holdout_end": "2026-12-04",
+      "in_sample": {
+        "return_pct": -1.709,
+        "buy_hold_return_pct": -0.754,
+        "max_drawdown_pct": -3.213,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "holdout": {
+        "return_pct": 0.0,
+        "buy_hold_return_pct": -11.161,
+        "excess_return_pct_points": 11.161,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "win_rate_pct": null
+      },
+      "caution": "Same holdout dates for both returns. SMA warmed on prior sessions; one or few trades cannot establish alpha."
+    },
+    "00631L": {
+      "status": "EXPLORATORY_ONLY",
+      "bars": 172,
+      "train_end": "2026-09-16",
+      "holdout_start": "2026-09-17",
+      "holdout_end": "2026-12-04",
+      "in_sample": {
+        "return_pct": -17.258,
+        "buy_hold_return_pct": -11.542,
+        "max_drawdown_pct": -28.115,
+        "trades": 2,
+        "win_rate_pct": 0.0
+      },
+      "holdout": {
+        "return_pct": 0.0,
+        "buy_hold_return_pct": -24.801,
+        "excess_return_pct_points": 24.801,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "win_rate_pct": null
+      },
+      "caution": "Same holdout dates for both returns. SMA warmed on prior sessions; one or few trades cannot establish alpha."
+    }
+  },
+  "warnings": [
+    "No parameter optimization or statistical significance claims.",
+    "Corporate actions, dividends, minimum fees and survivorship effects not modeled.",
+    "Holdout is chronological but remains exploratory with limited history."
+  ]
+}
