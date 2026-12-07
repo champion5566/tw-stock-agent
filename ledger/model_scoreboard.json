@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-05",
-  "generated_at_taipei": "2026-12-05T11:02:18.730527+08:00",
-  "data_revision": "de1050c9ea6faf3daeac42a8b1a4b34a55944db6",
+  "date": "2026-12-07",
+  "generated_at_taipei": "2026-12-07T08:28:47.071986+08:00",
+  "data_revision": "4b23a2c7d0ce0fc11f5c5e4dd112136df178e639",
   "formal": {
     "n": 3,
     "dates": [
@@ -352,7 +352,9 @@
       }
     },
     "total_n": 5,
-    "pending_dates": [],
+    "pending_dates": [
+      "2026-12-07"
+    ],
     "rows": [
       {
         "date": "2026-11-25",
@@ -733,7 +735,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "de1050c9ea6faf3daeac42a8b1a4b34a55944db6:ledger/replay/2026-11-24.json",
+        "original_ref": "4b23a2c7d0ce0fc11f5c5e4dd112136df178e639:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
@@ -762,7 +764,7 @@
   },
   "stock_close_regression": {
     "status": "PENDING",
-    "target_session_date": "2026-12-05",
+    "target_session_date": "2026-12-07",
     "symbols": {
       "0050": {
         "status": "PENDING",
@@ -818,8 +820,8 @@
       "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
       "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
       "2330": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
-      "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F05&response=json",
-      "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F05&response=json"
+      "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F07&response=json",
+      "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F07&response=json"
     },
     "source_errors": {},
     "reason": "Awaiting same-session evening report bundle"
