@@ -1,0 +1,524 @@
+{
+  "schema_version": "research-v1",
+  "created_at_taipei": "2026-12-08T11:34:23.072332+08:00",
+  "slot": "evening",
+  "source_snapshot": "2026-12-08/evening.json",
+  "trade_date": "2026-12-08",
+  "coverage": {
+    "stocks_total": 9,
+    "daily_ohlcv_available": 9,
+    "institutional_current_day": 0,
+    "margin_current_day": 0
+  },
+  "features": {
+    "2330": {
+      "quote_status": "NO_LAST_TRADE",
+      "quote_source_date": "2026-12-08",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-07",
+      "bars_available": 176,
+      "latest_close": 2140.0,
+      "latest_volume_shares": 34631897.0,
+      "previous_close": 2260.0,
+      "one_day_return_pct": -5.31,
+      "volume_ratio_20d": 0.738,
+      "close_vs_sma20_pct": -3.495,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-07",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-07"
+    },
+    "0050": {
+      "quote_status": "FAIL",
+      "quote_source_date": null,
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-07",
+      "bars_available": 176,
+      "latest_close": 91.65,
+      "latest_volume_shares": 218059945.0,
+      "previous_close": 96.4,
+      "one_day_return_pct": -4.927,
+      "volume_ratio_20d": 0.816,
+      "close_vs_sma20_pct": -3.686,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-07",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-07"
+    },
+    "5483": {
+      "quote_status": "NO_LAST_TRADE",
+      "quote_source_date": "2026-12-08",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-07",
+      "bars_available": 176,
+      "latest_close": 140.0,
+      "latest_volume_shares": 4357092.0,
+      "previous_close": 148.5,
+      "one_day_return_pct": -5.724,
+      "volume_ratio_20d": 0.559,
+      "close_vs_sma20_pct": -3.78,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-07",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-07"
+    },
+    "3707": {
+      "quote_status": "NO_LAST_TRADE",
+      "quote_source_date": "2026-12-08",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-07",
+      "bars_available": 176,
+      "latest_close": 46.8,
+      "latest_volume_shares": 1687482.0,
+      "previous_close": 51.1,
+      "one_day_return_pct": -8.415,
+      "volume_ratio_20d": 0.513,
+      "close_vs_sma20_pct": -8.1,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-07",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-07"
+    },
+    "2313": {
+      "quote_status": "FAIL",
+      "quote_source_date": null,
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-07",
+      "bars_available": 176,
+      "latest_close": 217.0,
+      "latest_volume_shares": 12635037.0,
+      "previous_close": 217.0,
+      "one_day_return_pct": 0.0,
+      "volume_ratio_20d": 0.312,
+      "close_vs_sma20_pct": 13.821,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-07",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-07"
+    },
+    "2367": {
+      "quote_status": "NO_LAST_TRADE",
+      "quote_source_date": "2026-12-08",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-07",
+      "bars_available": 176,
+      "latest_close": 39.95,
+      "latest_volume_shares": 19111227.0,
+      "previous_close": 42.7,
+      "one_day_return_pct": -6.44,
+      "volume_ratio_20d": 1.025,
+      "close_vs_sma20_pct": 7.45,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-07",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-07"
+    },
+    "3491": {
+      "quote_status": "NO_LAST_TRADE",
+      "quote_source_date": "2026-12-08",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-07",
+      "bars_available": 176,
+      "latest_close": 1470.0,
+      "latest_volume_shares": 2585892.0,
+      "previous_close": 1620.0,
+      "one_day_return_pct": -9.259,
+      "volume_ratio_20d": 0.94,
+      "close_vs_sma20_pct": 0.702,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-07",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-07"
+    },
+    "006208": {
+      "quote_status": "NO_LAST_TRADE",
+      "quote_source_date": "2026-12-08",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-07",
+      "bars_available": 176,
+      "latest_close": 206.3,
+      "latest_volume_shares": 6611308.0,
+      "previous_close": 217.3,
+      "one_day_return_pct": -5.062,
+      "volume_ratio_20d": 0.996,
+      "close_vs_sma20_pct": -4.141,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-07",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-07"
+    },
+    "00631L": {
+      "quote_status": "FAIL",
+      "quote_source_date": null,
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-07",
+      "bars_available": 172,
+      "latest_close": 24.7,
+      "latest_volume_shares": 709785276.0,
+      "previous_close": 27.38,
+      "one_day_return_pct": -9.788,
+      "volume_ratio_20d": 1.119,
+      "close_vs_sma20_pct": -8.93,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-07",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-07"
+    }
+  },
+  "hypotheses": [],
+  "factor_cards": {
+    "0050": {
+      "source_date": null,
+      "bars_available": 176,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "NEUTRAL",
+      "reasons": [
+        "Available inputs do not establish a named setup"
+      ]
+    },
+    "006208": {
+      "source_date": null,
+      "bars_available": 176,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "NEUTRAL",
+      "reasons": [
+        "Available inputs do not establish a named setup"
+      ]
+    },
+    "00631L": {
+      "source_date": null,
+      "bars_available": 172,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "NEUTRAL",
+      "reasons": [
+        "Available inputs do not establish a named setup"
+      ]
+    },
+    "2330": {
+      "source_date": null,
+      "bars_available": 176,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "NEUTRAL",
+      "reasons": [
+        "Available inputs do not establish a named setup"
+      ]
+    },
+    "3707": {
+      "source_date": null,
+      "bars_available": 176,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "NEUTRAL",
+      "reasons": [
+        "Available inputs do not establish a named setup"
+      ]
+    },
+    "5483": {
+      "source_date": null,
+      "bars_available": 176,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "NEUTRAL",
+      "reasons": [
+        "Available inputs do not establish a named setup"
+      ]
+    },
+    "2313": {
+      "source_date": null,
+      "bars_available": 176,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "NEUTRAL",
+      "reasons": [
+        "Available inputs do not establish a named setup"
+      ]
+    },
+    "2367": {
+      "source_date": null,
+      "bars_available": 176,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "NEUTRAL",
+      "reasons": [
+        "Available inputs do not establish a named setup"
+      ]
+    },
+    "3491": {
+      "source_date": null,
+      "bars_available": 176,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "NEUTRAL",
+      "reasons": [
+        "Available inputs do not establish a named setup"
+      ]
+    }
+  },
+  "methodology": "歷史收盤與20日量比，僅當同日資料PASS時發出假設；沒有假設也正常。",
+  "disclaimer": "NOT_BACKTESTED; NOT_TRADING_ADVICE; no claims of alpha"
+}
