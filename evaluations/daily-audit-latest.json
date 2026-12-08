@@ -1,7 +1,7 @@
 {
   "date": "2026-12-08",
-  "generated_at_taipei": "2026-12-08T08:28:52.436821+08:00",
-  "data_revision": "de7ae896f9ac73c157007ad93f6a0f10e6bf097c",
+  "generated_at_taipei": "2026-12-08T11:51:07.305944+08:00",
+  "data_revision": "f3afecd2418084dd1777672c0a3d599ed2c42a98",
   "stock_close_regression": {
     "status": "PENDING",
     "target_session_date": "2026-12-08",
@@ -127,14 +127,14 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-08T08:28:48.893994+08:00",
+      "updated_at": "2026-12-08T11:51:03.722430+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
-      "evidence": null
+      "evidence": "c990aad822c2da183cd6216072391409724504f9:predictions/2026-12-08/morning.md"
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-08T08:28:48.893994+08:00",
+      "updated_at": "2026-12-08T11:51:03.722430+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
@@ -143,7 +143,7 @@
       ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-08T08:28:48.893994+08:00",
+      "updated_at": "2026-12-08T11:51:03.722430+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -177,7 +177,7 @@
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-08T08:28:48.893994+08:00",
+      "updated_at": "2026-12-08T11:51:03.722430+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -196,7 +196,7 @@
       }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-08T08:28:48.893994+08:00",
+      "updated_at": "2026-12-08T11:51:03.722430+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -234,7 +234,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-08T08:28:48.893994+08:00",
+      "updated_at": "2026-12-08T11:51:03.722430+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
