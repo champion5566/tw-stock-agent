@@ -27,3 +27,11 @@ Workflow references and upstream revision: `docs/ECC_ADOPTION.md`. No runtime pl
 ## 三 AI 共用交接區
 
 開始工作前先讀 `docs/ai-collab/CONTINUITY.md` 和 `docs/ai-collab/NEXT_ACTION.md`，核對現有證據、既定決策與下一步。收尾先更新這兩個檔案，再開 PR；單次交接使用 `docs/ai-collab/HANDOFF.md` 範本。只寫已驗證事實，未驗證內容標 `ASSUMPTION`；不得記錄私人部位、股數、成本、損益、帳戶、密碼、憑證值、私人 prompt 或對話。
+
+## 純說明文件 PR 的有限授權
+
+- 只允許 `README.md` 與 `docs/strategy/daytrade-flow-in-v0.1.md` 的純說明內容編修。以 PR 完整 diff 為準，所有變更檔案都必須在白名單內。新增、刪除、改名、類型變更與無法判定的內容一律由 Cp 人工確認。
+- `.github/**`、任何排程或 workflow、`*.yml`、`*.yaml`、`*.py`、`*.sh`、`*.json`、`*.toml` 均不適用。排除所有 Agent 規則、授權、權限、政策與治理文件，包括 `AGENTS.md`、`CLAUDE.md`、`docs/ai-collab/**`。白名單文件若含這類變更，也須由 Cp 人工確認。
+- 僅 Muse 可對符合上述條件、無私人敏感資料且同倉庫以 `main` 為基底的自有文件 PR，依序轉 Ready、使用正常 GitHub PR 合併流程，然後同步既有 `01_mirror`。轉 Ready 前與合併前都須核對相同的完整 head SHA、變更範圍、CI 全綠、無衝突與分支保護要求。送出合併請求時須指定所查核的預期 head SHA。若 head 或檢查結果變動，重新核對後才可繼續。
+- 若無法從 GitHub 核實 `main` 強制走 PR 且要求通過必要檢查，保留 Draft，交 Cp 人工確認。遇到拒絕或權限不足時停止，不改用權限更高的身分。
+- 只有在確認 PR 已合併，且刪除操作可限定遠端 head ref 仍指向該已查核 SHA 時，才可刪除該 PR 的同倉庫專用來源分支。保護分支、預設分支、資料分支、共用分支及用途不明分支一律保留。鏡像限已核准的 Drive 目的地與檔案清單，向 Cp 回報實際結果。此授權不包含直接 push `main`、管理員合併、略過保護規則、變更權限、token 或排程。
