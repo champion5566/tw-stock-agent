@@ -26,6 +26,7 @@
 
 ## 做到一半
 
+- `2026-12-10 Asia/Taipei`｜`台股做多當沖 Flow-in v0.1`｜停在：策略規格與獨立 FinMind CLI 已備妥，本機 `bash scripts/verify.sh` 220 項通過，提交草稿審查｜證據：[策略規格](../strategy/daytrade-flow-in-v0.1.md)、`daytrade_flow_in.py`、`tests/test_daytrade_flow_in.py`；12/10 唯讀試跑四檔，前一交易日為 12/09，僅一檔通過個股條件，未成組｜限制：門檻均為 ASSUMPTION；處置／全額交割有效日期尚未接入，標記 DATA_GAP；實際 CI 測試數以草稿 PR 的 Quality Gate 日誌為準｜接續：CI 後由 Muse 查核、Cp 決定是否合併，再另做 FinMind 歷史回測。
 - `2026-12-10 Asia/Taipei`｜`LINE 群組機器人健檢付費意願小實驗`｜停在：Cp 已定實驗方向，尚未開始｜缺：公開需求掃描、虛構對話範例的一頁檢查清單｜證據：Cp 2026-12-10 指示｜接續：先用虛構對話做範例、看公開需求；零支出，不買工具、不接觸客戶、不發文；值不值得往下做由 Cp 看證據決定；不把股票預測當商品
 - `2026-12-10 Asia/Taipei`｜`8 個 open PR 與 3 個 issue 的處置`｜停在：#61 已關閉（未合併）；#31 已決定排程化，交 Codex 重整；#43／#42 取代未驗證不可關；#44 patch 有缺陷不可合併；#28 證據已找到，待轉測試｜缺：Codex 重整 #31／#45／#57／#76／#28，#24 殘留移轉，#43／#42 限流解除後重查｜證據：docs/muse-handoff.md，PR #76／#57／#45／#44／#43／#42／#31／#28，issue #41／#24／#13，核對報告 workspace/verify-pr-dispositions-20261210.md｜接續：#31 優先重整；#24 先移轉再關；其餘每項另行確認才動
 - `2026-11-16 Asia/Taipei`｜`夜報缺包事件`｜停在：第一個可證缺口是 22:58 前無採集 run 與準備請求；其後跨午夜的 run 無法修補原時間點｜缺：原始排程 occurrence／queue／drop 紀錄、準備任務寫入 trace｜證據：issue #41｜接續：找到可定位證據前保持未結案，不裝作沒事
