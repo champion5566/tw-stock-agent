@@ -4,7 +4,7 @@
 
 ## 先做什麼
 
-本次 Flow-in v0.1 草稿交 Muse 查核。請對照 [策略規格](../strategy/daytrade-flow-in-v0.1.md)、FinMind 來源驗證、原型門檻與 DATA_GAP；從對應 commit 的 Quality Gate 日誌核對 CI 實際測試數，和本機 220 項分開記錄。查核後由 Cp 決定是否合併。
+PR #89 已合併（merge commit 6e22a06）。Flow-in Base A 回測骨架審查結論已記入 CONTINUITY.md 待辦，等 Cp 確認時機再交 Codex 實作；正式回測前必補 3 項（交易日曆對齊、無效 OHLC 排除計數、對照組比較與 DATA_GAP 另列），欄位改名 mfe_ge_1_5pct_rate。
 
 照四條執行方式試跑一週；#31 排程化盤中快照交 Codex 重整（rebase、驗證 ^TOPX、補測試）。
 
@@ -14,11 +14,11 @@
 
 ## 之前先收尾的事
 
-PR #87 已合併；#61 已關閉（未合併）；本 PR 更新處置紀錄；Drive 鏡像每 6 小時自動同步，合併後 Muse 手動同步一次並下載比對。
+PR #89 已合併；本 PR 更新處置紀錄與鏡像位置；Drive 鏡像改放 AI 協作/01_mirror/，合併後 Muse 手動同步一次並下載比對。
 
 ## 然後做什麼
 
-Flow-in 歷史回測另行處理，先確認各時點的產業分類及處置／全額交割名單可回溯，保留 ASSUMPTION 狀態直到門檻有驗證證據。
+Flow-in Base A 回測實作等 Cp 確認時機再交 Codex；歷史回測另行處理，先確認各時點的產業分類及處置／全額交割名單可回溯，保留 ASSUMPTION 狀態直到門檻有驗證證據。
 
 #24 先移轉殘留項再關；#45 修整後合併、#44 重寫、#13 五日驗收、#76 去重；每項另行經 Cp 確認才動，不一次全動。
 
