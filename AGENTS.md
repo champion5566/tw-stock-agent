@@ -23,3 +23,7 @@ Workflow references and upstream revision: `docs/ECC_ADOPTION.md`. No runtime pl
 ## 隨選現況報告
 
 使用者說「我要現況報告」、「現在給我一份報告」或「跑一下現況」時，直接執行 `python adhoc_briefing.py`。只用沙盒輸出，禁止寫入 `ledger/`、commit 或 push。用台灣繁體中文回覆，附上完整 `out/adhoc/briefing-latest.md`、從 `briefing-latest.json` 核對的資料時間與缺件摘要，以及 `git status --short` 的結果。
+
+## 三 AI 共用交接區
+
+開始工作前先讀 `docs/ai-collab/CONTINUITY.md` 和 `docs/ai-collab/NEXT_ACTION.md`，核對現有證據、既定決策與下一步。收尾先更新這兩個檔案，再開 PR；單次交接使用 `docs/ai-collab/HANDOFF.md` 範本。只寫已驗證事實，未驗證內容標 `ASSUMPTION`；不得記錄私人部位、股數、成本、損益、帳戶、密碼、憑證值、私人 prompt 或對話。
