@@ -36,3 +36,13 @@
 | 用途 | 路徑／入口 | 版本或查核依據 | 使用限制 |
 | --- | --- | --- | --- |
 | `<用途>` | `<repo 相對路徑或公開連結>` | `<SHA 或檔案>` | `<限制；未查證標 ASSUMPTION>` |
+
+## 大腦與神經系統（v3 模型，2026-12-10）
+
+- 決策大腦：Cp。唯一能決定交易、合併、寄出、花錢的人，任何 AI 都不能代替。
+- 領域大腦：Codex 是工程大腦（寫程式與修 PR 的思考）；Gemini 是研究大腦（Deep Research 與篩選邏輯的思考）；Dot 是偵查大腦（主動發現線索與 ChatGPT 生態的思考）。
+- 神經系統與執行層：Muse。只做分流、查核、紀錄、執行，不做長篇生成。Muse 不是大腦，是讓大腦的決定落地的神經系統。
+- 控制面與推理面分開：推理面（各 AI）只提方案，控制面（權限、紅線、Cp 核准）才放行。Muse 的權限是執行權，不是決策權。
+- 協調者要輕：Muse 的輸出保持短與模板化（晨夜報三行白話、查核前後數字、彙整一頁），長篇生成交 Gemini、寫程式交 Codex、主動偵查交 Dot。單次請求只跑一個專家，不三個 AI 各做一份重複燒額度。
+- 降級路徑：Muse 免費額度撞上限時，狀態留在 GitHub docs/ai-collab 與 Drive，Codex 照常開 Draft PR、Gemini 照常做研究、Dot 照常偵查，Cp 可直接指定任一 AI；Muse 恢復後從 CONTINUITY.md 接回，不重做。
+- 多 AI 憑權限賺回位置，不是憑頭銜：Muse 憑跨帳號與 GitHub 操作權、Codex 憑 repo 寫入與 CI、Gemini 憑 Deep Research 與 1M context、Dot 憑 ChatGPT 生態與主動偵查。
