@@ -66,3 +66,9 @@ historical evidence; the current contract supersedes their older schedule notes.
 [ECC workflow adoption](docs/ECC_ADOPTION.md) describes the reused engineering approach.
 No global ECC plugin, background learner, new paid service or replacement quote stack
 is required.
+
+## 歷史實驗與交接
+
+根目錄的歷史 probe／IEObserve 調查已移到 [experiments](experiments/README.md)，索引包含來源 SHA、用途及非正式來源限制。CLI 從 repo root 使用 `python experiments/<folder>/<script>.py`；Telegram 亦可用 `python -m experiments.probes.probe_ieobserve_telegram`。測試 import 已跟隨新路徑；正式 collectors 與排程不變。
+
+FinMind／Shioaji 舊分支 YAML 只歸檔，不重新啟用。scenario experiment 尚有獨有盤中 live 驗收而保留。舊五項 repair 台帳併入 [repair queue](docs/repair_queue.json) 的 `legacy_register`，詳見 [Muse 交接](docs/muse-handoff.md)。

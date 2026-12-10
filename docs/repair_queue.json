@@ -77,6 +77,15 @@
       "last_action": "Opened draft PR #72 and matched both TWSE official daily closes for 2026-11-30",
       "blocker": null,
       "next_step": "Check exact-head CI, then read back the post-merge teacher-audit artifact for a completed trading session"
+    },
+    "legacy_register": {
+      "id": "ETF-1105",
+      "source_ref": "fdd4d827f71a2127bccef2b72a9bb9ae99d8c2d4:docs/REPAIR_STATE.md",
+      "historical_state": "WAITING_NEXT_REPORT",
+      "historical_evidence": "PR36 detected 006208 displayed 229.20 vs source 228.55 and 00631L displayed 31.23 vs source 30.85; preserve historical errata, never rewrite originals.",
+      "remaining_acceptance": "Compare all six displayed closes with same-session daily sources in a fresh complete producer report; do not rewrite originals.",
+      "migration_date": "2026-12-10",
+      "migration_is_production_verification": false
     }
   },
   {
@@ -84,7 +93,16 @@
     "stage": "OPEN",
     "priority": 2,
     "evidence": {},
-    "detail": "PR45: qualify independent fallback at delivery"
+    "detail": "PR45: qualify independent fallback at delivery",
+    "legacy_register": {
+      "id": "NIKKEI-FRESHNESS",
+      "source_ref": "fdd4d827f71a2127bccef2b72a9bb9ae99d8c2d4:docs/REPAIR_STATE.md",
+      "historical_state": "OPEN",
+      "historical_evidence": "08:12 observation is stale by 08:40.",
+      "remaining_acceptance": "Diagnose independent fallback and verify at an actual morning delivery window; never loosen freshness.",
+      "migration_date": "2026-12-10",
+      "migration_is_production_verification": false
+    }
   },
   {
     "id": "evening-publication-gap",
@@ -107,6 +125,15 @@
       "late_run_start_taipei": "2026-11-17T00:27:33+08:00",
       "late_publication_ref": "dc64d3426ac0932186be00200a4b6fa0fe56b4cf:reports/2026-11-17/evening.json",
       "missing_root_cause_evidence": "Raw 22:52 schedule event or GitHub scheduler queue/drop record for the intended occurrence; 22:50 preparation task execution and attempted write trace. The retained evening job logs do not expose the originally scheduled occurrence."
+    },
+    "legacy_register": {
+      "id": "EVENING-PUBLICATION-1116",
+      "source_ref": "fdd4d827f71a2127bccef2b72a9bb9ae99d8c2d4:docs/REPAIR_STATE.md",
+      "historical_state": "WAITING_NEXT_REPORT",
+      "historical_evidence": "PR40 merged 45affb04396bedcbfdacdbfdad8cfb541724ff96; CI 44098878299; existence/readback checks detect absence, not root cause.",
+      "remaining_acceptance": "Retain current deeper investigation; locate original trigger gap and verify next timely publication and consumer without backfilling.",
+      "migration_date": "2026-12-10",
+      "migration_is_production_verification": false
     }
   },
   {
@@ -129,6 +156,31 @@
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT"
+    },
+    "legacy_register": {
+      "id": "DRAFT-CHECK",
+      "source_ref": "fdd4d827f71a2127bccef2b72a9bb9ae99d8c2d4:docs/REPAIR_STATE.md",
+      "historical_state": "OPEN",
+      "historical_evidence": "PR39 handles previous-close labels and missing tables; old register records producer checks NOT_EXECUTED.",
+      "remaining_acceptance": "Private draft checks stay in private consumer environment; GitHub must not read private drafts or claim automatic access.",
+      "migration_date": "2026-12-10",
+      "migration_is_production_verification": false
+    }
+  },
+  {
+    "id": "us-regular-close-table-adoption",
+    "stage": "OPEN",
+    "priority": 2,
+    "evidence": {},
+    "detail": "Migrated historical US close table-adoption record; not new production verification.",
+    "legacy_register": {
+      "id": "US-REGULAR-CLOSE",
+      "source_ref": "fdd4d827f71a2127bccef2b72a9bb9ae99d8c2d4:docs/REPAIR_STATE.md",
+      "historical_state": "VERIFIED_FOR_TABLE_ADOPTION",
+      "historical_evidence": "PR38 added deterministic dated previous/current US closes and returns; old register records 11/12 morning table adoption.",
+      "remaining_acceptance": "Retain historical limited-scope adoption claim; current production revalidation remains open and ordinary regressions continue.",
+      "migration_date": "2026-12-10",
+      "migration_is_production_verification": false
     }
   }
 ]

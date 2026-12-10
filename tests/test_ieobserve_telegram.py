@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from probe_ieobserve_telegram import parse_page, collect
+from experiments.probes.probe_ieobserve_telegram import parse_page, collect
 
 
 class FakeResponse:
