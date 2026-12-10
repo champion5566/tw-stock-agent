@@ -13,6 +13,7 @@
 
 <!-- 最新在前；只有符合驗收條件才放這裡。 -->
 
+- `2026-12-10 11:58 Asia/Taipei`｜`PR #89 合併`｜完成範圍：Flow-in v0.1 規格、獨立 FinMind 盤前篩選 CLI 與 11 項新測試進 main，分支已刪，分支數回到 11；Drive 鏡像已手動同步一次｜證據：merge commit `6e22a06`，PR #89，Quality Gate run 48466140727，unit 日誌「Ran 220 tests in 5.729s」＋「OK」｜限制：門檻均為 ASSUMPTION，處置／全額交割標 DATA_GAP，尚未歷史回測
 - `2026-12-10 11:22 Asia/Taipei`｜`PR #61 關閉`｜完成範圍：#61 已關閉未合併，留言說明原因；open PR 由 9 個減為 8 個｜證據：PR #61，分支 feat/agent-runtime-readiness 仍在未刪｜限制：關閉可重開；分支未刪
 - `2026-12-10 11:21 Asia/Taipei`｜`#28 官方證據找到`｜完成範圍：證交所 2026-10-22 公告 PDF 已由 Muse 直接讀取原文確認，10/23 薔琵颱風休市、10/26 光復節補假、10/27 復市｜證據：https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf｜限制：測試仍是 pytest 而 CI 跑 unittest，需轉換、引用 PDF 連結、重跑 CI；仍不可直接合併
 - `2026-12-10 10:50 Asia/Taipei`｜`分工表三方審查齊全`｜完成範圍：Gemini（13 同意／1 不同意）、Dot（8 同意／6 不同意）、Codex（11 同意／3 不同意）皆已彙整進分工表 v3，14 項主責全部維持不變；本地與 Drive 比對 0 差異｜證據：分工表「互通版」頁審查紀錄｜限制：Codex 引用的 Quality Gate run ID 為 Codex 提供，Muse 只獨立核對 #83 unit＋audit success、#84 unit success
@@ -22,11 +23,11 @@
 - `2026-12-10 09:25–09:28 Asia/Taipei`｜`PR #83 合併、PR #82 關閉`｜完成範圍：歷史 probes 歸檔、五項 repair 台帳移轉進 main；#82 已被取代故關閉未合併；共刪 6 個分支，分支數由 17 減至 11｜證據：merge commit `ebd7522`，PR #83（209 測通過），PR #82｜限制：2026-11-16 夜報缺包仍未結案
 - `2026-12-10 09:16 Asia/Taipei`｜`刪除 64 個已合併分支`｜完成範圍：分支總數由 80 減至 16｜證據：瀏覽器任務 08:58–09:16，三次搜尋確認無殘留｜限制：4 個孤兒分支當時未刪，後由 #83 歸檔後刪除
 - `2026-12-10 08:38–08:44 Asia/Taipei`｜`刪除 5 個已合併分支`｜完成範圍：#77–#81 的 head 分支已刪，分支總數由 84 減至 79｜證據：瀏覽器任務，搜尋確認無殘留｜限制：無
-- `2026-12-10 Asia/Taipei`｜`三個 AI 分工表 v3`｜完成範圍：14 項主責、邊界、成本上限 $39.99/月、大腦與神經系統模型、三方審查已彙整；Drive「AI 協作」資料夾有最新 xlsx 與兩份交接檔鏡像｜證據：Drive 檔案 ID `14h-5CkYmFJGEOypm9qbhyObbPlU_Hy9z`，本地 `ai-division-table.xlsx`｜限制：14 項主責不變；Codex 11 同意／3 不同意，三項副手擴列已採納
+- `2026-12-10 Asia/Taipei`｜`三個 AI 分工表 v3`｜完成範圍：14 項主責、邊界、成本上限 $39.99/月、大腦與神經系統模型、三方審查已彙整；Drive「AI 協作」資料夾有最新 xlsx，兩份交接檔鏡像與其他快照在「AI 協作／01_mirror」｜證據：Drive 檔案 ID `14h-5CkYmFJGEOypm9qbhyObbPlU_Hy9z`，本地 `ai-division-table.xlsx`｜限制：14 項主責不變；Codex 11 同意／3 不同意，三項副手擴列已採納
 
 ## 做到一半
 
-- `2026-12-10 Asia/Taipei`｜`台股做多當沖 Flow-in v0.1`｜停在：策略規格與獨立 FinMind CLI 已備妥，本機 `bash scripts/verify.sh` 220 項通過，提交草稿審查｜證據：[策略規格](../strategy/daytrade-flow-in-v0.1.md)、`daytrade_flow_in.py`、`tests/test_daytrade_flow_in.py`；12/10 唯讀試跑四檔，前一交易日為 12/09，僅一檔通過個股條件，未成組｜限制：門檻均為 ASSUMPTION；處置／全額交割有效日期尚未接入，標記 DATA_GAP；實際 CI 測試數以草稿 PR 的 Quality Gate 日誌為準｜接續：CI 後由 Muse 查核、Cp 決定是否合併，再另做 FinMind 歷史回測。
+- `2026-12-10 Asia/Taipei`｜`Flow-in Base A 回測骨架審查`｜停在：骨架可進工程審查；僅有骨架，尚未跑歷史資料，尚無濾網有效性結論｜缺：正式回測前必補 3 項（交易日曆對齊 T−1→T 並確認開盤前可取得資料；無效／缺漏／矛盾 OHLC 排除並計數；分開記錄一價盤、資料缺口與有效樣本並與對照組比較，DATA_GAP 樣本另列）；欄位 `mfe_gt_1_5pct_rate` 應改為 `mfe_ge_1_5pct_rate`（條件為 >= 1.5%）｜證據：Cp 2026-12-10 轉述 Gemini 審查結論｜接續：記入待辦，等 Cp 確認時機再交 Codex 實作，不動現有排程與舊 PR
 - `2026-12-10 Asia/Taipei`｜`LINE 群組機器人健檢付費意願小實驗`｜停在：Cp 已定實驗方向，尚未開始｜缺：公開需求掃描、虛構對話範例的一頁檢查清單｜證據：Cp 2026-12-10 指示｜接續：先用虛構對話做範例、看公開需求；零支出，不買工具、不接觸客戶、不發文；值不值得往下做由 Cp 看證據決定；不把股票預測當商品
 - `2026-12-10 Asia/Taipei`｜`8 個 open PR 與 3 個 issue 的處置`｜停在：#61 已關閉（未合併）；#31 已決定排程化，交 Codex 重整；#43／#42 取代未驗證不可關；#44 patch 有缺陷不可合併；#28 證據已找到，待轉測試｜缺：Codex 重整 #31／#45／#57／#76／#28，#24 殘留移轉，#43／#42 限流解除後重查｜證據：docs/muse-handoff.md，PR #76／#57／#45／#44／#43／#42／#31／#28，issue #41／#24／#13，核對報告 workspace/verify-pr-dispositions-20261210.md｜接續：#31 優先重整；#24 先移轉再關；其餘每項另行確認才動
 - `2026-11-16 Asia/Taipei`｜`夜報缺包事件`｜停在：第一個可證缺口是 22:58 前無採集 run 與準備請求；其後跨午夜的 run 無法修補原時間點｜缺：原始排程 occurrence／queue／drop 紀錄、準備任務寫入 trace｜證據：issue #41｜接續：找到可定位證據前保持未結案，不裝作沒事
@@ -36,7 +37,7 @@
 - `2026-12-10 Asia/Taipei`｜`GitHub API 限流 429`｜第一個失敗／未驗證步驟：核對 9 個 PR 時 GitHub MCP 回 429｜實際錯誤：HTTP 429 rate limit｜影響：#43 的 diff、main 部分檔案未讀到，#43／#42／#76／#45／#57 部分主張標未驗證｜證據：核對報告 workspace/verify-pr-dispositions-20261210.md｜恢復條件：限流解除後重查清單內的檔案
 - `2026-12-10 Asia/Taipei`｜`本地 verify.sh 跑不起來`｜第一個失敗／未驗證步驟：Muse 電腦的執行風險檢查攔阻 clone 內容的執行與測試｜實際錯誤：系統禁止執行、測試或在該目錄跑 git 指令｜影響：本地無測試數可用｜證據：Cp 09:20 同意仍被攔阻｜恢復條件：改在 GitHub Actions 跑，以 Actions 實際測試數驗收
 - `2026-12-10 Asia/Taipei`｜`Dot→Muse 自動轉交未驗證`｜第一個失敗／未驗證步驟：Dot 12/9 排了單次驗收，但未驗證能自動轉交 Muse｜實際錯誤：無，屬未驗證｜影響：Dot 線索仍需 Cp 轉貼｜證據：Dot 審查 H14｜恢復條件：驗證通過前不寫成已打通
-- `2026-12-10 Asia/Taipei`｜`Gemini 無 GitHub 權限`｜第一個失敗／未驗證步驟：Gemini 網頁／App 無 GitHub OAuth／API，不能寫入 repo，也不能保證讀到最新原始檔｜實際錯誤：無，屬權限邊界｜影響：Gemini 開工讀不到最新交接檔｜證據：Gemini 2026-12-10 回覆｜恢復條件：Muse 每 6 小時把兩檔鏡像到 Drive「AI 協作」資料夾（排程 ai-collab-drive-mirror-sync），Gemini 在 Drive 讀
+- `2026-12-10 Asia/Taipei`｜`Gemini 無 GitHub 權限`｜第一個失敗／未驗證步驟：Gemini 網頁／App 無 GitHub OAuth／API，不能寫入 repo，也不能保證讀到最新原始檔｜實際錯誤：無，屬權限邊界｜影響：Gemini 開工讀不到最新交接檔｜證據：Gemini 2026-12-10 回覆｜恢復條件：Muse 每 6 小時把兩檔鏡像到 Drive「AI 協作／01_mirror」資料夾（排程 ai-collab-drive-mirror-sync），Gemini 在 Drive 讀
 
 ## 已決定的事（不要重開）
 
@@ -64,7 +65,7 @@
 | --- | --- | --- | --- |
 | 分工表 | Drive「AI 協作」／三個 AI 分工表.xlsx | v3，2026-12-10 | 主責只憑證據改 |
 | 共用交接區 | docs/ai-collab/CONTINUITY.md、NEXT_ACTION.md、HANDOFF.md | main，PR #84（0c13f16） | 真相來源在 GitHub |
-| Drive 鏡像 | Drive「AI 協作」／CONTINUITY.md、NEXT_ACTION.md | 每 6 小時同步 | 只供 Gemini 讀，不在 Drive 改 |
+| Drive 鏡像 | Drive「AI 協作／01_mirror」／CONTINUITY.md、NEXT_ACTION.md、晨夜報 JSON、daytrade-flow-in-v0.1.md、open_prs_summary.md | 每 6 小時同步 | 只供 Gemini 讀，不在 Drive 改 |
 | 晨夜報 | reports/2026-12-10/morning.json 等，data/snapshots 分支 | 2026-12-10 晨報 DATA_PARTIAL（日經 DELAYED） | 送達 ACK 為 UNKNOWN，不謊稱已送達 |
 | 模型狀態 | ledger/model_scoreboard.json | UNCALIBRATED，formal_sample_eligible=false | 不當預測 |
 
