@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-09",
-  "generated_at_taipei": "2026-12-09T22:53:49.731902+08:00",
-  "data_revision": "29dd55580a72f3b7d20c2fb6ac7355d477c6adb7",
+  "date": "2026-12-10",
+  "generated_at_taipei": "2026-12-10T08:28:57.781995+08:00",
+  "data_revision": "b9a4997b124095adf89e1ef0fc7b9c1e8cc095cc",
   "formal": {
     "n": 6,
     "dates": [
@@ -358,7 +358,9 @@
       }
     },
     "total_n": 8,
-    "pending_dates": [],
+    "pending_dates": [
+      "2026-12-10"
+    ],
     "rows": [
       {
         "date": "2026-11-25",
@@ -821,7 +823,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "29dd55580a72f3b7d20c2fb6ac7355d477c6adb7:ledger/replay/2026-11-24.json",
+        "original_ref": "b9a4997b124095adf89e1ef0fc7b9c1e8cc095cc:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
@@ -849,67 +851,68 @@
     ]
   },
   "stock_close_regression": {
-    "status": "PASS",
-    "target_session_date": "2026-12-09",
+    "status": "PENDING",
+    "target_session_date": "2026-12-10",
     "symbols": {
       "0050": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "90.45",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "90.45",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-09"
       },
       "006208": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "203.1",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "203.10",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-09"
       },
       "00631L": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "24.15",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "24.15",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-09"
       },
       "2330": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "2120.0",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "2120.00",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-09"
       },
       "3707": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "47.05",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "47.05",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-09"
       },
       "5483": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "142.0",
+        "status": "PENDING",
+        "reason": "AWAITING_OFFICIAL_AND_REPORT_CLOSE",
+        "reported": null,
         "official": "142.00",
-        "diff": "0.00",
+        "diff": null,
         "source_date": "2026-12-09"
       }
     },
     "sources": {
-      "0050": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=0050&response=json",
-      "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-      "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json",
-      "2330": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json",
-      "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F09&response=json",
-      "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F09&response=json"
+      "0050": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "2330": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F10&response=json",
+      "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F10&response=json"
     },
-    "source_errors": {}
+    "source_errors": {},
+    "reason": "Awaiting same-session evening report bundle"
   },
   "opening_source_errors": {}
 }
