@@ -14,7 +14,7 @@ PR #89 已合併（merge commit 6e22a06）。Flow-in Base A 回測骨架審查�
 
 ## 之前先收尾的事
 
-PR #89 已合併；本 PR 更新處置紀錄與鏡像位置；Drive 鏡像改放 AI 協作/01_mirror/，合併後 Muse 手動同步一次並下載比對。
+PR #90 已合併；本 PR 記錄授權擴大與鏡像改每日 09:00；Drive 鏡像在 AI 協作/01_mirror/，合併後 Muse 手動同步一次並下載比對。
 
 ## 然後做什麼
 
