@@ -4,6 +4,8 @@
 
 ## 先做什麼
 
+- 限定 VIX 15–30 分鐘延遲非阻擋（承接 #44）：只讓 VIX 的 DELAYED 狀態（超過 15 至 30 分鐘）不阻擋美股段落，保留原始標籤及揭露欄位。MISSING、STALE、截止後及其他標的延遲仍阻擋；補正負向測試。現行排程及其他報告契約不變。請 Muse 核對本分支證據，Cp 決定是否合併。
+
 PR #89 已合併（merge commit 6e22a06）。Flow-in Base A 回測骨架審查結論已記入 CONTINUITY.md 待辦，等 Cp 確認時機再交 Codex 實作；正式回測前必補 3 項（交易日曆對齊、無效 OHLC 排除計數、對照組比較與 DATA_GAP 另列），欄位改名 mfe_ge_1_5pct_rate。
 
 照四條執行方式試跑一週；#31 排程化盤中快照交 Codex 重整（rebase、驗證 ^TOPX、補測試）。
