@@ -1,0 +1,1695 @@
+{
+  "data_revision": "b3688dec2fb51859d72dd5b6c48609eb2619cb5f",
+  "code_revision": "a9397c881b5ca94ca83c8e576dd9d872f2f6d323",
+  "as_of_taipei": "2026-12-12",
+  "chain": [
+    {
+      "date": "2026-11-14",
+      "morning_ref": "7f17f706bad2deb3c1320ecd2d323d003172e726:predictions/2026-11-14/morning.md",
+      "opening_status": "UNVERIFIED_SOURCE_REF",
+      "expected_previous_session": null,
+      "previous_evening_ref": "41a619fb84bc19a0d11440252c9e69fe50b4a3ae:predictions/2026-11-13/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "2048caad1301e9f71fd4a94df6601ec27b93e2e6:predictions/2026-11-14/evening.md",
+      "next_morning_ref": "c5b17ff234755510beb21e340b57464b2e6d380c:predictions/2026-11-15/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING"
+    },
+    {
+      "date": "2026-11-15",
+      "morning_ref": "c5b17ff234755510beb21e340b57464b2e6d380c:predictions/2026-11-15/morning.md",
+      "opening_status": "UNVERIFIED_SOURCE_REF",
+      "expected_previous_session": null,
+      "previous_evening_ref": "2048caad1301e9f71fd4a94df6601ec27b93e2e6:predictions/2026-11-14/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "3a20270643d732b14fe46580b899cc80aa20980f:predictions/2026-11-15/evening.md",
+      "next_morning_ref": "9e53763db8ff5ae60145fb0211f4c333138557a1:predictions/2026-11-16/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING"
+    },
+    {
+      "date": "2026-11-16",
+      "morning_ref": "9e53763db8ff5ae60145fb0211f4c333138557a1:predictions/2026-11-16/morning.md",
+      "opening_status": "UNVERIFIED_SOURCE_REF",
+      "expected_previous_session": "2026-11-13",
+      "previous_evening_ref": "41a619fb84bc19a0d11440252c9e69fe50b4a3ae:predictions/2026-11-13/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "f75709c88ec08faf3a92d4d4f975ce647096b8e6:predictions/2026-11-16/evening.md",
+      "next_morning_ref": "19d262bda58fbba275bb4bfc5c0fe27a92b0c535:predictions/2026-11-17/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING"
+    },
+    {
+      "date": "2026-11-17",
+      "morning_ref": "19d262bda58fbba275bb4bfc5c0fe27a92b0c535:predictions/2026-11-17/morning.md",
+      "opening_status": "UNVERIFIED_SOURCE_REF",
+      "expected_previous_session": "2026-11-16",
+      "previous_evening_ref": "f75709c88ec08faf3a92d4d4f975ce647096b8e6:predictions/2026-11-16/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "66ddbe1a2177206239f41ac0171fe6a3387a495c:predictions/2026-11-17/evening.md",
+      "next_morning_ref": "edc2159edd64de6a59ad296cf6c9b7e57ed49bbe:predictions/2026-11-18/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING"
+    },
+    {
+      "date": "2026-11-18",
+      "morning_ref": "edc2159edd64de6a59ad296cf6c9b7e57ed49bbe:predictions/2026-11-18/morning.md",
+      "opening_status": "UNVERIFIED_SOURCE_REF",
+      "expected_previous_session": "2026-11-17",
+      "previous_evening_ref": "66ddbe1a2177206239f41ac0171fe6a3387a495c:predictions/2026-11-17/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "0169908fda2a14107187ea1fba4c52683dd22602:predictions/2026-11-18/evening.md",
+      "next_morning_ref": "f38f970203c517b52f2771d3c292bebf3f654e6d:predictions/2026-11-19/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING"
+    },
+    {
+      "date": "2026-11-19",
+      "morning_ref": "f38f970203c517b52f2771d3c292bebf3f654e6d:predictions/2026-11-19/morning.md",
+      "opening_status": "UNVERIFIED_SOURCE_REF",
+      "expected_previous_session": "2026-11-18",
+      "previous_evening_ref": "0169908fda2a14107187ea1fba4c52683dd22602:predictions/2026-11-18/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "38b106d32da15719cfd3e9c3cef3fa4e53c1c065:predictions/2026-11-19/evening.md",
+      "next_morning_ref": "73736b7433ad2c02ba6b682868b50f872ec47207:predictions/2026-11-20/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING"
+    },
+    {
+      "date": "2026-11-20",
+      "morning_ref": "73736b7433ad2c02ba6b682868b50f872ec47207:predictions/2026-11-20/morning.md",
+      "opening_status": "UNVERIFIED_SOURCE_REF",
+      "expected_previous_session": "2026-11-19",
+      "previous_evening_ref": "38b106d32da15719cfd3e9c3cef3fa4e53c1c065:predictions/2026-11-19/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "7223af213d7a6df71e2ca7b504f6305e7815c6f9:predictions/2026-11-20/evening.md",
+      "next_morning_ref": "32cc8833703d3192ef8c48ab946d0ceb14092026:predictions/2026-11-21/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING"
+    },
+    {
+      "date": "2026-11-21",
+      "morning_ref": "32cc8833703d3192ef8c48ab946d0ceb14092026:predictions/2026-11-21/morning.md",
+      "opening_status": "UNVERIFIED_SOURCE_REF",
+      "expected_previous_session": null,
+      "previous_evening_ref": "7223af213d7a6df71e2ca7b504f6305e7815c6f9:predictions/2026-11-20/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "7e83bff26df92ce28d5b89aad7ea777c2d8cdb70:predictions/2026-11-21/evening.md",
+      "next_morning_ref": "94d3a193c9339e1f195809159ce3c62db77dcdb7:predictions/2026-11-22/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING"
+    },
+    {
+      "date": "2026-11-22",
+      "morning_ref": "94d3a193c9339e1f195809159ce3c62db77dcdb7:predictions/2026-11-22/morning.md",
+      "opening_status": "UNVERIFIED_SOURCE_REF",
+      "expected_previous_session": null,
+      "previous_evening_ref": "7e83bff26df92ce28d5b89aad7ea777c2d8cdb70:predictions/2026-11-21/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "aed524ecc246e1cbeb77d85975e22100f126cf46:predictions/2026-11-22/evening.md",
+      "next_morning_ref": "3ec81e79dd375063fb42354f283d96b6bd620f31:predictions/2026-11-23/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING"
+    },
+    {
+      "date": "2026-11-23",
+      "morning_ref": "3ec81e79dd375063fb42354f283d96b6bd620f31:predictions/2026-11-23/morning.md",
+      "opening_status": "UNVERIFIED_SOURCE_REF",
+      "expected_previous_session": "2026-11-20",
+      "previous_evening_ref": "7223af213d7a6df71e2ca7b504f6305e7815c6f9:predictions/2026-11-20/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "87753c17ab05741c59a0d2d240647fbb1e659ccc:predictions/2026-11-23/evening.md",
+      "next_morning_ref": "700198886f73dcd68dfcdf28cd4463ef696cd441:predictions/2026-11-25/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING"
+    },
+    {
+      "date": "2026-11-25",
+      "morning_ref": "700198886f73dcd68dfcdf28cd4463ef696cd441:predictions/2026-11-25/morning.md",
+      "opening_status": "VERIFIED_PREOPEN_ORIGINAL",
+      "expected_previous_session": "2026-11-24",
+      "previous_evening_ref": null,
+      "previous_evening_state": "MISSING",
+      "same_day_evening_ref": "7d1d35da31917562ec2e74cb68923b4346e326fc:predictions/2026-11-25/evening.md",
+      "next_morning_ref": "3997fdfb92d9ceba12383e09e345499326e75924:predictions/2026-11-26/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING",
+      "original_ref": "700198886f73dcd68dfcdf28cd4463ef696cd441:predictions/2026-11-25/morning.md",
+      "published_at": "2026-11-25T08:40:28+08:00",
+      "source_ref": "d16152e83a643326fcdfaa214b59a5633c56b03d",
+      "models": {
+        "V0-CARRY": {
+          "center": 40122.35,
+          "delta": 0,
+          "return_pct": 0,
+          "formula": "previous_close"
+        },
+        "V1-TX-ZERO-BASIS": {
+          "center": 38482,
+          "delta": -1640.3499999999985,
+          "return_pct": -4.088369699182626,
+          "formula": "night_last_minus_assumed_zero_basis",
+          "source": "Shioaji_futures_snapshot",
+          "trade_time": "2026-11-25T04:59:57.724000+08:00",
+          "limitation": "Unknown futures basis; experimental comparison only."
+        },
+        "V2-CROSS-BLEND": {
+          "center": 38368.09740073792,
+          "delta": -1754.2525992620795,
+          "return_pct": -4.37225785444293,
+          "inputs": {
+            "TSM_ADR": -3.960394294488745,
+            "SOX": -7.880109547987746,
+            "NASDAQ": -1.4779239742967576,
+            "TOPIX": -0.23,
+            "KOSPI": -4.73,
+            "TX": -4.088369699182626
+          },
+          "weights": {
+            "TSM_ADR": 0.2,
+            "SOX": 0.15,
+            "NASDAQ": 0.05,
+            "TOPIX": 0.05,
+            "KOSPI": 0.1,
+            "TX": 0.45
+          },
+          "formula": "weighted_mean_of_available_returns",
+          "limitation": "Heuristic weights; overlapping signals; not calibrated."
+        },
+        "V3-SHRINK-075": {
+          "center": 38806.66055055343,
+          "delta": -1315.6894494465623,
+          "return_pct": -3.2791933908321975,
+          "formula": "0.75 * V2 return",
+          "limitation": "Post-replay candidate; prospective evaluation required."
+        }
+      },
+      "previous_close": 40122.35,
+      "model_revision": "legacy-unversioned",
+      "actual": 39983.91,
+      "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json#session=2026-11-25",
+      "eligible": true,
+      "settlement_status": "OFFICIAL_SETTLED"
+    },
+    {
+      "date": "2026-11-26",
+      "morning_ref": "3997fdfb92d9ceba12383e09e345499326e75924:predictions/2026-11-26/morning.md",
+      "opening_status": "MODEL_PAYLOAD_MISMATCH",
+      "expected_previous_session": "2026-11-25",
+      "previous_evening_ref": "7d1d35da31917562ec2e74cb68923b4346e326fc:predictions/2026-11-25/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": null,
+      "next_morning_ref": null,
+      "next_morning_handoff": "PENDING"
+    },
+    {
+      "date": "2026-12-01",
+      "morning_ref": "efb004cad8029b927d1c8587cb208f87cb4bab9d:predictions/2026-12-01/morning.md",
+      "opening_status": "VERIFIED_PREOPEN_ORIGINAL",
+      "expected_previous_session": "2026-11-30",
+      "previous_evening_ref": null,
+      "previous_evening_state": "MISSING",
+      "same_day_evening_ref": "d683af757df0ff7091be1858a14d99d250f3295a:predictions/2026-12-01/evening.md",
+      "next_morning_ref": "0540db8387b2ad79a47e09fd0c5716b8aa4c49bd:predictions/2026-12-02/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING",
+      "original_ref": "efb004cad8029b927d1c8587cb208f87cb4bab9d:predictions/2026-12-01/morning.md",
+      "published_at": "2026-12-01T08:43:37+08:00",
+      "source_ref": "76459483fb84288c90dfebab7908d524556a479a",
+      "models": {
+        "V0-CARRY": {
+          "center": 41119.55,
+          "delta": 0,
+          "return_pct": 0,
+          "formula": "previous_close"
+        },
+        "V1-TX-ZERO-BASIS": {
+          "center": 40999.9294909091,
+          "delta": -119.62050909090613,
+          "return_pct": -0.2909090909090861,
+          "formula": "cash_previous_close_times_tx_night_last_over_day_settlement",
+          "night_last": 41130.0,
+          "settlement_reference": {
+            "status": "PASS",
+            "price": 41250.0,
+            "source": "TAIFEX DailyMarketReportFut",
+            "source_date": "2026-11-30",
+            "delivery_month": "202612",
+            "night_price": 41130.0,
+            "contract_match": "broker_delivery_month"
+          },
+          "source": "Shioaji_futures_snapshot",
+          "trade_time": "2026-12-01T04:59:58.089000+08:00",
+          "limitation": "One-for-one TX return mapping; basis changes and timing gaps remain."
+        },
+        "V2-CROSS-BLEND": {
+          "center": 41437.37459764271,
+          "delta": 317.82459764270607,
+          "return_pct": 0.7729281999504094,
+          "inputs": {
+            "SP500": 0.6473423680819268,
+            "SOX": 2.7430823930331583,
+            "TOPIX": -0.14,
+            "KOSPI": 0.32,
+            "TX": -0.2909090909090861
+          },
+          "weights": {
+            "SP500": 0.05,
+            "SOX": 0.3,
+            "TOPIX": 0.1,
+            "KOSPI": 0.15,
+            "TX": 0.4
+          },
+          "formula": "weighted_mean_of_available_returns",
+          "limitation": "Heuristic weights; overlapping signals; not calibrated."
+        },
+        "V3-SHRINK-075": {
+          "center": 41357.918448232034,
+          "delta": 238.36844823203145,
+          "return_pct": 0.579696149962807,
+          "formula": "0.75 * V2 return",
+          "limitation": "Post-replay candidate; prospective evaluation required."
+        }
+      },
+      "previous_close": 41119.55,
+      "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+      "actual": 41118.57,
+      "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-01",
+      "eligible": true,
+      "settlement_status": "OFFICIAL_SETTLED"
+    },
+    {
+      "date": "2026-12-02",
+      "morning_ref": "0540db8387b2ad79a47e09fd0c5716b8aa4c49bd:predictions/2026-12-02/morning.md",
+      "opening_status": "VERIFIED_PREOPEN_ORIGINAL",
+      "expected_previous_session": "2026-12-01",
+      "previous_evening_ref": "d683af757df0ff7091be1858a14d99d250f3295a:predictions/2026-12-01/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "1671fbeb1296af3d292d78747e000893ed516a94:predictions/2026-12-02/evening.md",
+      "next_morning_ref": "5b4fa2c486eb647f2f0cc867e910fadc75966172:predictions/2026-12-03/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING",
+      "original_ref": "0540db8387b2ad79a47e09fd0c5716b8aa4c49bd:predictions/2026-12-02/morning.md",
+      "published_at": "2026-12-02T08:39:05+08:00",
+      "source_ref": "a7e38d52ecd02a02f182cd55d0c2360369190c84",
+      "models": {
+        "V0-CARRY": {
+          "center": 41540.04,
+          "delta": 0,
+          "return_pct": 0,
+          "formula": "previous_close"
+        },
+        "V2-CROSS-BLEND": {
+          "center": 42809.92342571159,
+          "delta": 1269.8834257115886,
+          "return_pct": 3.0570105991992147,
+          "inputs": {
+            "SP500": 0.8096991312396051,
+            "SOX": 4.7090713431918285,
+            "TOPIX": 0.63,
+            "KOSPI": 2.12
+          },
+          "weights": {
+            "SP500": 0.08333333333333334,
+            "SOX": 0.5,
+            "TOPIX": 0.16666666666666669,
+            "KOSPI": 0.25
+          },
+          "formula": "weighted_mean_of_available_returns",
+          "limitation": "Heuristic weights; overlapping signals; not calibrated."
+        },
+        "V3-SHRINK-075": {
+          "center": 42492.45256928369,
+          "delta": 952.412569283695,
+          "return_pct": 2.292757949399411,
+          "formula": "0.75 * V2 return",
+          "limitation": "Post-replay candidate; prospective evaluation required."
+        }
+      },
+      "previous_close": 41540.04,
+      "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+      "actual": 42262.38,
+      "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-02",
+      "eligible": true,
+      "settlement_status": "OFFICIAL_SETTLED"
+    },
+    {
+      "date": "2026-12-03",
+      "morning_ref": "5b4fa2c486eb647f2f0cc867e910fadc75966172:predictions/2026-12-03/morning.md",
+      "opening_status": "VERIFIED_PREOPEN_ORIGINAL",
+      "expected_previous_session": "2026-12-02",
+      "previous_evening_ref": "1671fbeb1296af3d292d78747e000893ed516a94:predictions/2026-12-02/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": null,
+      "next_morning_ref": null,
+      "next_morning_handoff": "PENDING",
+      "original_ref": "5b4fa2c486eb647f2f0cc867e910fadc75966172:predictions/2026-12-03/morning.md",
+      "published_at": "2026-12-03T08:36:59+08:00",
+      "source_ref": "45a98cda0b51ccd02ff6799e9232606187eeb166",
+      "models": {
+        "V0-CARRY": {
+          "center": 41252.01,
+          "delta": 0,
+          "return_pct": 0,
+          "formula": "previous_close"
+        },
+        "V1-TX-ZERO-BASIS": {
+          "center": 41529.91954520028,
+          "delta": 277.90954520028026,
+          "return_pct": 0.6736872826324847,
+          "formula": "cash_previous_close_times_tx_night_last_over_day_settlement",
+          "night_last": 41394,
+          "settlement_reference": {
+            "status": "PASS",
+            "price": 41117,
+            "source": "TAIFEX DailyMarketReportFut",
+            "source_date": "2026-12-02",
+            "delivery_month": "202612",
+            "night_price": 41394,
+            "contract_match": "broker_delivery_month"
+          },
+          "source": "Shioaji_futures_snapshot",
+          "trade_time": "2026-12-03T04:59:58.186000+08:00",
+          "limitation": "One-for-one TX return mapping; basis changes and timing gaps remain."
+        },
+        "V2-CROSS-BLEND": {
+          "center": 41152.47740032616,
+          "delta": -99.53259967383929,
+          "return_pct": -0.2412793938376243,
+          "inputs": {
+            "SP500": -0.039712995461160805,
+            "SOX": -2.5942288570585337,
+            "TOPIX": 1.06,
+            "KOSPI": 1.09,
+            "TX": 0.6736872826324847
+          },
+          "weights": {
+            "SP500": 0.05,
+            "SOX": 0.3,
+            "TOPIX": 0.1,
+            "KOSPI": 0.15,
+            "TX": 0.4
+          },
+          "formula": "weighted_mean_of_available_returns",
+          "limitation": "Heuristic weights; overlapping signals; not calibrated."
+        },
+        "V3-SHRINK-075": {
+          "center": 41177.36055024462,
+          "delta": -74.64944975537713,
+          "return_pct": -0.18095954537821823,
+          "formula": "0.75 * V2 return",
+          "limitation": "Post-replay candidate; prospective evaluation required."
+        }
+      },
+      "previous_close": 41252.01,
+      "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+      "actual": 41212.15,
+      "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-03",
+      "eligible": true,
+      "settlement_status": "OFFICIAL_SETTLED"
+    },
+    {
+      "date": "2026-12-04",
+      "morning_ref": "9b629bea0468e0d982decb2ff0ed01ef4d673e2b:predictions/2026-12-04/morning.md",
+      "opening_status": "VERIFIED_PREOPEN_ORIGINAL",
+      "expected_previous_session": "2026-12-03",
+      "previous_evening_ref": null,
+      "previous_evening_state": "MISSING",
+      "same_day_evening_ref": "64b7bff48713e0d8132fb5a0f824173ed6c4f93e:predictions/2026-12-04/evening.md",
+      "next_morning_ref": "dd3d460177b22073bb383b3ed1fc52846d20f6b7:predictions/2026-12-07/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING",
+      "original_ref": "9b629bea0468e0d982decb2ff0ed01ef4d673e2b:predictions/2026-12-04/morning.md",
+      "published_at": "2026-12-04T08:42:11+08:00",
+      "source_ref": "d855c43ef1afc35e3344bf61f5f6117475ffe74a",
+      "models": {
+        "V0-CARRY": {
+          "center": 42043.09,
+          "delta": 0,
+          "return_pct": 0,
+          "formula": "previous_close"
+        },
+        "V1-TX-ZERO-BASIS": {
+          "center": 42282.209949312266,
+          "delta": 239.11994931226945,
+          "return_pct": 0.5687497025367749,
+          "formula": "cash_previous_close_times_tx_night_last_over_day_settlement",
+          "night_last": 42261,
+          "settlement_reference": {
+            "status": "PASS",
+            "price": 42022,
+            "source": "TAIFEX DailyMarketReportFut",
+            "source_date": "2026-12-03",
+            "delivery_month": "202612",
+            "night_price": 42261,
+            "contract_match": "broker_delivery_month"
+          },
+          "source": "Shioaji_futures_snapshot",
+          "trade_time": "2026-12-04T04:59:57.357000+08:00",
+          "limitation": "One-for-one TX return mapping; basis changes and timing gaps remain."
+        },
+        "V2-CROSS-BLEND": {
+          "center": 42733.16056210194,
+          "delta": 690.0705621019442,
+          "return_pct": 1.6413412099394886,
+          "inputs": {
+            "SP500": 0.06377582996981435,
+            "SOX": 3.900508458087626,
+            "TOPIX": -0.31,
+            "KOSPI": 1.81,
+            "TX": 0.5687497025367749
+          },
+          "weights": {
+            "SP500": 0.05,
+            "SOX": 0.3,
+            "TOPIX": 0.1,
+            "KOSPI": 0.15,
+            "TX": 0.4
+          },
+          "formula": "weighted_mean_of_available_returns",
+          "limitation": "Heuristic weights; overlapping signals; not calibrated."
+        },
+        "V3-SHRINK-075": {
+          "center": 42560.64292157646,
+          "delta": 517.5529215764611,
+          "return_pct": 1.2310059074546165,
+          "formula": "0.75 * V2 return",
+          "limitation": "Post-replay candidate; prospective evaluation required."
+        }
+      },
+      "previous_close": 42043.09,
+      "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+      "actual": 42348.64,
+      "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-04",
+      "eligible": true,
+      "settlement_status": "OFFICIAL_SETTLED"
+    },
+    {
+      "date": "2026-12-07",
+      "morning_ref": "dd3d460177b22073bb383b3ed1fc52846d20f6b7:predictions/2026-12-07/morning.md",
+      "opening_status": "VERIFIED_PREOPEN_ORIGINAL",
+      "expected_previous_session": "2026-12-04",
+      "previous_evening_ref": "64b7bff48713e0d8132fb5a0f824173ed6c4f93e:predictions/2026-12-04/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": null,
+      "next_morning_ref": null,
+      "next_morning_handoff": "PENDING",
+      "original_ref": "dd3d460177b22073bb383b3ed1fc52846d20f6b7:predictions/2026-12-07/morning.md",
+      "published_at": "2026-12-07T08:41:33+08:00",
+      "source_ref": "187d266534d16cdc3cd0bf4edfedf57c9e1fad36",
+      "models": {
+        "V0-CARRY": {
+          "center": 40963.46,
+          "delta": 0,
+          "return_pct": 0,
+          "formula": "previous_close"
+        },
+        "V1-TX-ZERO-BASIS": {
+          "center": 40979.570696622584,
+          "delta": 16.110696622585237,
+          "return_pct": 0.03932943316453663,
+          "formula": "cash_previous_close_times_tx_night_last_over_day_settlement",
+          "night_last": 40698,
+          "settlement_reference": {
+            "status": "PASS",
+            "price": 40682,
+            "source": "TAIFEX DailyMarketReportFut",
+            "source_date": "2026-12-04",
+            "delivery_month": "202612",
+            "night_price": 40698,
+            "contract_match": "broker_delivery_month"
+          },
+          "source": "Shioaji_futures_snapshot",
+          "trade_time": "2026-12-05T04:59:59.343000+08:00",
+          "limitation": "One-for-one TX return mapping; basis changes and timing gaps remain."
+        },
+        "V2-CROSS-BLEND": {
+          "center": 40185.65155384599,
+          "delta": -777.8084461540057,
+          "return_pct": -1.898786006245579,
+          "inputs": {
+            "SP500": -1.4705704921863294,
+            "SOX": -6.39663084967359,
+            "TOPIX": 0.39,
+            "KOSPI": 0.26,
+            "TX": 0.03932943316453663
+          },
+          "weights": {
+            "SP500": 0.05,
+            "SOX": 0.3,
+            "TOPIX": 0.1,
+            "KOSPI": 0.15,
+            "TX": 0.4
+          },
+          "formula": "weighted_mean_of_available_returns",
+          "limitation": "Heuristic weights; overlapping signals; not calibrated."
+        },
+        "V3-SHRINK-075": {
+          "center": 40380.10366538449,
+          "delta": -583.3563346155039,
+          "return_pct": -1.4240895046841842,
+          "formula": "0.75 * V2 return",
+          "limitation": "Post-replay candidate; prospective evaluation required."
+        }
+      },
+      "previous_close": 40963.46,
+      "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+      "actual": 40456.67,
+      "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-07",
+      "eligible": true,
+      "settlement_status": "OFFICIAL_SETTLED"
+    },
+    {
+      "date": "2026-12-08",
+      "morning_ref": "c990aad822c2da183cd6216072391409724504f9:predictions/2026-12-08/morning.md",
+      "opening_status": "VERIFIED_PREOPEN_ORIGINAL",
+      "expected_previous_session": "2026-12-07",
+      "previous_evening_ref": null,
+      "previous_evening_state": "MISSING",
+      "same_day_evening_ref": null,
+      "next_morning_ref": null,
+      "next_morning_handoff": "PENDING",
+      "original_ref": "c990aad822c2da183cd6216072391409724504f9:predictions/2026-12-08/morning.md",
+      "published_at": "2026-12-08T08:41:39+08:00",
+      "source_ref": "17098453afbd2d1cff3ca56b1a864326e3508393",
+      "models": {
+        "V0-CARRY": {
+          "center": 38886.28,
+          "delta": 0,
+          "return_pct": 0,
+          "formula": "previous_close"
+        },
+        "V1-TX-ZERO-BASIS": {
+          "center": 38509.51950656627,
+          "delta": -376.7604934337287,
+          "return_pct": -0.9688776952532674,
+          "formula": "cash_previous_close_times_tx_night_last_over_day_settlement",
+          "night_last": 38534,
+          "settlement_reference": {
+            "status": "PASS",
+            "price": 38911,
+            "source": "TAIFEX futDataDown",
+            "source_date": "2026-12-07",
+            "delivery_month": "202612",
+            "night_price": 38534,
+            "contract_match": "broker_delivery_month"
+          },
+          "source": "Shioaji_futures_snapshot",
+          "trade_time": "2026-12-08T04:59:58.445000+08:00",
+          "limitation": "One-for-one TX return mapping; basis changes and timing gaps remain."
+        },
+        "V2-CROSS-BLEND": {
+          "center": 38211.51104154146,
+          "delta": -674.7689584585387,
+          "return_pct": -1.7352365884793866,
+          "inputs": {
+            "SP500": -1.0213659311424927,
+            "SOX": -3.9587240460698503,
+            "TOPIX": -0.88,
+            "KOSPI": -0.14,
+            "TX": -0.9688776952532674
+          },
+          "weights": {
+            "SP500": 0.05,
+            "SOX": 0.3,
+            "TOPIX": 0.1,
+            "KOSPI": 0.15,
+            "TX": 0.4
+          },
+          "formula": "weighted_mean_of_available_returns",
+          "limitation": "Heuristic weights; overlapping signals; not calibrated."
+        },
+        "V3-SHRINK-075": {
+          "center": 38380.20328115609,
+          "delta": -506.0767188439065,
+          "return_pct": -1.30142744135954,
+          "formula": "0.75 * V2 return",
+          "limitation": "Post-replay candidate; prospective evaluation required."
+        }
+      },
+      "previous_close": 38886.28,
+      "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+      "actual": 38663.35,
+      "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-08",
+      "eligible": true,
+      "settlement_status": "OFFICIAL_SETTLED"
+    },
+    {
+      "date": "2026-12-09",
+      "morning_ref": "e3f5235556ae41c5e77fe60ae022faee426c76a7:predictions/2026-12-09/morning.md",
+      "opening_status": "VERIFIED_PREOPEN_ORIGINAL",
+      "expected_previous_session": "2026-12-08",
+      "previous_evening_ref": null,
+      "previous_evening_state": "MISSING",
+      "same_day_evening_ref": "283e31ab7d049c71e3d9821a52fbd104a8dfeddf:predictions/2026-12-09/evening.md",
+      "next_morning_ref": "e41080775024336edbf9dee001faa6d16eff15ad:predictions/2026-12-11/morning.md",
+      "next_morning_handoff": "PARENT_REF_MISSING",
+      "original_ref": "e3f5235556ae41c5e77fe60ae022faee426c76a7:predictions/2026-12-09/morning.md",
+      "published_at": "2026-12-09T08:42:17+08:00",
+      "source_ref": "fb9d19975e6f4ac7ed5f6a518d39194256cf1616",
+      "models": {
+        "V0-CARRY": {
+          "center": 38976.81,
+          "delta": 0,
+          "return_pct": 0,
+          "formula": "previous_close"
+        },
+        "V2-CROSS-BLEND": {
+          "center": 38787.65212262329,
+          "delta": -189.15787737671053,
+          "return_pct": -0.4853087704630185,
+          "inputs": {
+            "SP500": 0.4782256501963733,
+            "SOX": -0.6453218159587659,
+            "TOPIX": -0.45,
+            "KOSPI": -0.51
+          },
+          "weights": {
+            "SP500": 0.08333333333333334,
+            "SOX": 0.5,
+            "TOPIX": 0.16666666666666669,
+            "KOSPI": 0.25
+          },
+          "formula": "weighted_mean_of_available_returns",
+          "limitation": "Heuristic weights; overlapping signals; not calibrated."
+        },
+        "V3-SHRINK-075": {
+          "center": 38834.94159196747,
+          "delta": -141.8684080325301,
+          "return_pct": -0.36398157784726387,
+          "formula": "0.75 * V2 return",
+          "limitation": "Post-replay candidate; prospective evaluation required."
+        }
+      },
+      "previous_close": 38976.81,
+      "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+      "actual": 38756.66,
+      "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-09",
+      "eligible": true,
+      "settlement_status": "OFFICIAL_SETTLED"
+    },
+    {
+      "date": "2026-12-11",
+      "morning_ref": "e41080775024336edbf9dee001faa6d16eff15ad:predictions/2026-12-11/morning.md",
+      "opening_status": "VERIFIED_PREOPEN_ORIGINAL",
+      "expected_previous_session": "2026-12-10",
+      "previous_evening_ref": "7b6d4cbd64470edfe69d9882df82a53d9b51171f:predictions/2026-12-10/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": "dd00c39ed5d25c7e485747963b3d8823eaf5e6ed:predictions/2026-12-11/evening.md",
+      "next_morning_ref": null,
+      "next_morning_handoff": "PENDING",
+      "original_ref": "e41080775024336edbf9dee001faa6d16eff15ad:predictions/2026-12-11/morning.md",
+      "published_at": "2026-12-11T08:39:59+08:00",
+      "source_ref": "0e89dfa8c7272f0ea7acc241318c23a4940ee320",
+      "models": {
+        "V0-CARRY": {
+          "center": 38880.12,
+          "delta": 0,
+          "return_pct": 0,
+          "formula": "previous_close"
+        },
+        "V1-TX-ZERO-BASIS": {
+          "center": 37609.99084890167,
+          "delta": -1270.1291510983356,
+          "return_pct": -3.266783001437079,
+          "formula": "cash_previous_close_times_tx_night_last_over_day_settlement",
+          "night_last": 37695,
+          "settlement_reference": {
+            "status": "PASS",
+            "price": 38968,
+            "source": "TAIFEX DailyMarketReportFut",
+            "source_date": "2026-12-10",
+            "delivery_month": "202612",
+            "night_price": 37695,
+            "contract_match": "broker_delivery_month"
+          },
+          "source": "Shioaji_futures_snapshot",
+          "trade_time": "2026-12-11T04:59:59.498000+08:00",
+          "limitation": "One-for-one TX return mapping; basis changes and timing gaps remain."
+        },
+        "V2-CROSS-BLEND": {
+          "center": 37453.33784392551,
+          "delta": -1426.7821560744924,
+          "return_pct": -3.6696958653278102,
+          "inputs": {
+            "SP500": -2.913997868886109,
+            "SOX": -4.694275904362244,
+            "TOPIX": -2.27,
+            "KOSPI": -3.88,
+            "TX": -3.266783001437079
+          },
+          "weights": {
+            "SP500": 0.05,
+            "SOX": 0.3,
+            "TOPIX": 0.1,
+            "KOSPI": 0.15,
+            "TX": 0.4
+          },
+          "formula": "weighted_mean_of_available_returns",
+          "limitation": "Heuristic weights; overlapping signals; not calibrated."
+        },
+        "V3-SHRINK-075": {
+          "center": 37810.03338294413,
+          "delta": -1070.0866170558684,
+          "return_pct": -2.7522718989958577,
+          "formula": "0.75 * V2 return",
+          "limitation": "Post-replay candidate; prospective evaluation required."
+        }
+      },
+      "previous_close": 38880.12,
+      "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+      "actual": 37758.85,
+      "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-11",
+      "eligible": true,
+      "settlement_status": "OFFICIAL_SETTLED"
+    },
+    {
+      "date": "2026-12-12",
+      "morning_ref": null,
+      "opening_status": "MISSING_ORIGINAL",
+      "expected_previous_session": null,
+      "previous_evening_ref": "dd00c39ed5d25c7e485747963b3d8823eaf5e6ed:predictions/2026-12-11/evening.md",
+      "previous_evening_state": "AVAILABLE",
+      "same_day_evening_ref": null,
+      "next_morning_ref": null,
+      "next_morning_handoff": "PENDING"
+    }
+  ],
+  "formal_opening": {
+    "rows": [
+      {
+        "date": "2026-11-25",
+        "model_revision": "legacy-unversioned",
+        "scores": {
+          "V0-CARRY": {
+            "signed_error": 138.43999999999505,
+            "absolute_error": 138.43999999999505,
+            "direction_match": false
+          },
+          "V1-TX-ZERO-BASIS": {
+            "signed_error": -1501.9100000000035,
+            "absolute_error": 1501.9100000000035,
+            "direction_match": true
+          },
+          "V2-CROSS-BLEND": {
+            "signed_error": -1615.8125992620844,
+            "absolute_error": 1615.8125992620844,
+            "direction_match": true
+          },
+          "V3-SHRINK-075": {
+            "signed_error": -1177.2494494465718,
+            "absolute_error": 1177.2494494465718,
+            "direction_match": true
+          }
+        }
+      },
+      {
+        "date": "2026-12-01",
+        "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+        "scores": {
+          "V0-CARRY": {
+            "signed_error": 0.9800000000032014,
+            "absolute_error": 0.9800000000032014,
+            "direction_match": false
+          },
+          "V1-TX-ZERO-BASIS": {
+            "signed_error": -118.64050909090292,
+            "absolute_error": 118.64050909090292,
+            "direction_match": true
+          },
+          "V2-CROSS-BLEND": {
+            "signed_error": 318.80459764270927,
+            "absolute_error": 318.80459764270927,
+            "direction_match": false
+          },
+          "V3-SHRINK-075": {
+            "signed_error": 239.34844823203457,
+            "absolute_error": 239.34844823203457,
+            "direction_match": false
+          }
+        }
+      },
+      {
+        "date": "2026-12-02",
+        "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+        "scores": {
+          "V0-CARRY": {
+            "signed_error": -722.3399999999965,
+            "absolute_error": 722.3399999999965,
+            "direction_match": false
+          },
+          "V2-CROSS-BLEND": {
+            "signed_error": 547.5434257115921,
+            "absolute_error": 547.5434257115921,
+            "direction_match": true
+          },
+          "V3-SHRINK-075": {
+            "signed_error": 230.07256928369316,
+            "absolute_error": 230.07256928369316,
+            "direction_match": true
+          }
+        }
+      },
+      {
+        "date": "2026-12-03",
+        "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+        "scores": {
+          "V0-CARRY": {
+            "signed_error": 39.86000000000058,
+            "absolute_error": 39.86000000000058,
+            "direction_match": false
+          },
+          "V1-TX-ZERO-BASIS": {
+            "signed_error": 317.76954520028085,
+            "absolute_error": 317.76954520028085,
+            "direction_match": false
+          },
+          "V2-CROSS-BLEND": {
+            "signed_error": -59.672599673838704,
+            "absolute_error": 59.672599673838704,
+            "direction_match": true
+          },
+          "V3-SHRINK-075": {
+            "signed_error": -34.78944975537888,
+            "absolute_error": 34.78944975537888,
+            "direction_match": true
+          }
+        }
+      },
+      {
+        "date": "2026-12-04",
+        "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+        "scores": {
+          "V0-CARRY": {
+            "signed_error": -305.5500000000029,
+            "absolute_error": 305.5500000000029,
+            "direction_match": false
+          },
+          "V1-TX-ZERO-BASIS": {
+            "signed_error": -66.43005068773346,
+            "absolute_error": 66.43005068773346,
+            "direction_match": true
+          },
+          "V2-CROSS-BLEND": {
+            "signed_error": 384.5205621019413,
+            "absolute_error": 384.5205621019413,
+            "direction_match": true
+          },
+          "V3-SHRINK-075": {
+            "signed_error": 212.0029215764589,
+            "absolute_error": 212.0029215764589,
+            "direction_match": true
+          }
+        }
+      },
+      {
+        "date": "2026-12-07",
+        "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+        "scores": {
+          "V0-CARRY": {
+            "signed_error": 506.7900000000009,
+            "absolute_error": 506.7900000000009,
+            "direction_match": false
+          },
+          "V1-TX-ZERO-BASIS": {
+            "signed_error": 522.9006966225861,
+            "absolute_error": 522.9006966225861,
+            "direction_match": false
+          },
+          "V2-CROSS-BLEND": {
+            "signed_error": -271.0184461540048,
+            "absolute_error": 271.0184461540048,
+            "direction_match": true
+          },
+          "V3-SHRINK-075": {
+            "signed_error": -76.56633461550518,
+            "absolute_error": 76.56633461550518,
+            "direction_match": true
+          }
+        }
+      },
+      {
+        "date": "2026-12-08",
+        "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+        "scores": {
+          "V0-CARRY": {
+            "signed_error": 222.9300000000003,
+            "absolute_error": 222.9300000000003,
+            "direction_match": false
+          },
+          "V1-TX-ZERO-BASIS": {
+            "signed_error": -153.8304934337284,
+            "absolute_error": 153.8304934337284,
+            "direction_match": true
+          },
+          "V2-CROSS-BLEND": {
+            "signed_error": -451.8389584585384,
+            "absolute_error": 451.8389584585384,
+            "direction_match": true
+          },
+          "V3-SHRINK-075": {
+            "signed_error": -283.14671884390555,
+            "absolute_error": 283.14671884390555,
+            "direction_match": true
+          }
+        }
+      },
+      {
+        "date": "2026-12-09",
+        "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+        "scores": {
+          "V0-CARRY": {
+            "signed_error": 220.14999999999418,
+            "absolute_error": 220.14999999999418,
+            "direction_match": false
+          },
+          "V2-CROSS-BLEND": {
+            "signed_error": 30.99212262328365,
+            "absolute_error": 30.99212262328365,
+            "direction_match": true
+          },
+          "V3-SHRINK-075": {
+            "signed_error": 78.28159196746856,
+            "absolute_error": 78.28159196746856,
+            "direction_match": true
+          }
+        }
+      },
+      {
+        "date": "2026-12-11",
+        "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+        "scores": {
+          "V0-CARRY": {
+            "signed_error": 1121.270000000004,
+            "absolute_error": 1121.270000000004,
+            "direction_match": false
+          },
+          "V1-TX-ZERO-BASIS": {
+            "signed_error": -148.8591510983315,
+            "absolute_error": 148.8591510983315,
+            "direction_match": true
+          },
+          "V2-CROSS-BLEND": {
+            "signed_error": -305.5121560744883,
+            "absolute_error": 305.5121560744883,
+            "direction_match": true
+          },
+          "V3-SHRINK-075": {
+            "signed_error": 51.183382944131154,
+            "absolute_error": 51.183382944131154,
+            "direction_match": true
+          }
+        }
+      }
+    ],
+    "active_model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+    "paired_metrics": {
+      "5": {
+        "n": 5,
+        "models": {
+          "V0-CARRY": {
+            "n": 5,
+            "dates": [
+              "2026-12-04",
+              "2026-12-07",
+              "2026-12-08",
+              "2026-12-09",
+              "2026-12-11"
+            ],
+            "mae": 475.3380000000005,
+            "bias": 353.1179999999993,
+            "direction_rate": 0.0,
+            "v0_mae_same_dates": 475.3380000000005
+          },
+          "V1-TX-ZERO-BASIS": {
+            "n": 4,
+            "dates": [
+              "2026-12-04",
+              "2026-12-07",
+              "2026-12-08",
+              "2026-12-11"
+            ],
+            "mae": 223.00509796059487,
+            "bias": 38.44525035069819,
+            "direction_rate": 0.75,
+            "v0_mae_same_dates": 539.135000000002
+          },
+          "V2-CROSS-BLEND": {
+            "n": 5,
+            "dates": [
+              "2026-12-04",
+              "2026-12-07",
+              "2026-12-08",
+              "2026-12-09",
+              "2026-12-11"
+            ],
+            "mae": 288.7764490824513,
+            "bias": -122.5713751923613,
+            "direction_rate": 1.0,
+            "v0_mae_same_dates": 475.3380000000005
+          },
+          "V3-SHRINK-075": {
+            "n": 5,
+            "dates": [
+              "2026-12-04",
+              "2026-12-07",
+              "2026-12-08",
+              "2026-12-09",
+              "2026-12-11"
+            ],
+            "mae": 140.23618998949388,
+            "bias": -3.6490313942704233,
+            "direction_rate": 1.0,
+            "v0_mae_same_dates": 475.3380000000005
+          }
+        }
+      },
+      "20": {
+        "n": 8,
+        "models": {
+          "V0-CARRY": {
+            "n": 8,
+            "dates": [
+              "2026-12-01",
+              "2026-12-02",
+              "2026-12-03",
+              "2026-12-04",
+              "2026-12-07",
+              "2026-12-08",
+              "2026-12-09",
+              "2026-12-11"
+            ],
+            "mae": 392.4837500000003,
+            "bias": 135.51125000000047,
+            "direction_rate": 0.0,
+            "v0_mae_same_dates": 392.4837500000003
+          },
+          "V1-TX-ZERO-BASIS": {
+            "n": 6,
+            "dates": [
+              "2026-12-01",
+              "2026-12-03",
+              "2026-12-04",
+              "2026-12-07",
+              "2026-12-08",
+              "2026-12-11"
+            ],
+            "mae": 221.40507435559388,
+            "bias": 58.81833958536178,
+            "direction_rate": 0.6666666666666666,
+            "v0_mae_same_dates": 366.230000000002
+          },
+          "V2-CROSS-BLEND": {
+            "n": 8,
+            "dates": [
+              "2026-12-01",
+              "2026-12-02",
+              "2026-12-03",
+              "2026-12-04",
+              "2026-12-07",
+              "2026-12-08",
+              "2026-12-09",
+              "2026-12-11"
+            ],
+            "mae": 296.23785855504957,
+            "bias": 24.227318464832024,
+            "direction_rate": 0.875,
+            "v0_mae_same_dates": 392.4837500000003
+          },
+          "V3-SHRINK-075": {
+            "n": 8,
+            "dates": [
+              "2026-12-01",
+              "2026-12-02",
+              "2026-12-03",
+              "2026-12-04",
+              "2026-12-07",
+              "2026-12-08",
+              "2026-12-09",
+              "2026-12-11"
+            ],
+            "mae": 150.673927152322,
+            "bias": 52.04830134862459,
+            "direction_rate": 0.875,
+            "v0_mae_same_dates": 392.4837500000003
+          }
+        }
+      }
+    },
+    "by_model_revision": {
+      "legacy-unversioned": {
+        "5": {
+          "n": 1,
+          "models": {
+            "V0-CARRY": {
+              "n": 1,
+              "dates": [
+                "2026-11-25"
+              ],
+              "mae": 138.43999999999505,
+              "bias": 138.43999999999505,
+              "direction_rate": 0.0,
+              "v0_mae_same_dates": 138.43999999999505
+            },
+            "V1-TX-ZERO-BASIS": {
+              "n": 1,
+              "dates": [
+                "2026-11-25"
+              ],
+              "mae": 1501.9100000000035,
+              "bias": -1501.9100000000035,
+              "direction_rate": 1.0,
+              "v0_mae_same_dates": 138.43999999999505
+            },
+            "V2-CROSS-BLEND": {
+              "n": 1,
+              "dates": [
+                "2026-11-25"
+              ],
+              "mae": 1615.8125992620844,
+              "bias": -1615.8125992620844,
+              "direction_rate": 1.0,
+              "v0_mae_same_dates": 138.43999999999505
+            },
+            "V3-SHRINK-075": {
+              "n": 1,
+              "dates": [
+                "2026-11-25"
+              ],
+              "mae": 1177.2494494465718,
+              "bias": -1177.2494494465718,
+              "direction_rate": 1.0,
+              "v0_mae_same_dates": 138.43999999999505
+            }
+          }
+        },
+        "20": {
+          "n": 1,
+          "models": {
+            "V0-CARRY": {
+              "n": 1,
+              "dates": [
+                "2026-11-25"
+              ],
+              "mae": 138.43999999999505,
+              "bias": 138.43999999999505,
+              "direction_rate": 0.0,
+              "v0_mae_same_dates": 138.43999999999505
+            },
+            "V1-TX-ZERO-BASIS": {
+              "n": 1,
+              "dates": [
+                "2026-11-25"
+              ],
+              "mae": 1501.9100000000035,
+              "bias": -1501.9100000000035,
+              "direction_rate": 1.0,
+              "v0_mae_same_dates": 138.43999999999505
+            },
+            "V2-CROSS-BLEND": {
+              "n": 1,
+              "dates": [
+                "2026-11-25"
+              ],
+              "mae": 1615.8125992620844,
+              "bias": -1615.8125992620844,
+              "direction_rate": 1.0,
+              "v0_mae_same_dates": 138.43999999999505
+            },
+            "V3-SHRINK-075": {
+              "n": 1,
+              "dates": [
+                "2026-11-25"
+              ],
+              "mae": 1177.2494494465718,
+              "bias": -1177.2494494465718,
+              "direction_rate": 1.0,
+              "v0_mae_same_dates": 138.43999999999505
+            }
+          }
+        }
+      },
+      "tx-day-settlement-sp500-40-30-15-10-5": {
+        "5": {
+          "n": 5,
+          "models": {
+            "V0-CARRY": {
+              "n": 5,
+              "dates": [
+                "2026-12-04",
+                "2026-12-07",
+                "2026-12-08",
+                "2026-12-09",
+                "2026-12-11"
+              ],
+              "mae": 475.3380000000005,
+              "bias": 353.1179999999993,
+              "direction_rate": 0.0,
+              "v0_mae_same_dates": 475.3380000000005
+            },
+            "V1-TX-ZERO-BASIS": {
+              "n": 4,
+              "dates": [
+                "2026-12-04",
+                "2026-12-07",
+                "2026-12-08",
+                "2026-12-11"
+              ],
+              "mae": 223.00509796059487,
+              "bias": 38.44525035069819,
+              "direction_rate": 0.75,
+              "v0_mae_same_dates": 539.135000000002
+            },
+            "V2-CROSS-BLEND": {
+              "n": 5,
+              "dates": [
+                "2026-12-04",
+                "2026-12-07",
+                "2026-12-08",
+                "2026-12-09",
+                "2026-12-11"
+              ],
+              "mae": 288.7764490824513,
+              "bias": -122.5713751923613,
+              "direction_rate": 1.0,
+              "v0_mae_same_dates": 475.3380000000005
+            },
+            "V3-SHRINK-075": {
+              "n": 5,
+              "dates": [
+                "2026-12-04",
+                "2026-12-07",
+                "2026-12-08",
+                "2026-12-09",
+                "2026-12-11"
+              ],
+              "mae": 140.23618998949388,
+              "bias": -3.6490313942704233,
+              "direction_rate": 1.0,
+              "v0_mae_same_dates": 475.3380000000005
+            }
+          }
+        },
+        "20": {
+          "n": 8,
+          "models": {
+            "V0-CARRY": {
+              "n": 8,
+              "dates": [
+                "2026-12-01",
+                "2026-12-02",
+                "2026-12-03",
+                "2026-12-04",
+                "2026-12-07",
+                "2026-12-08",
+                "2026-12-09",
+                "2026-12-11"
+              ],
+              "mae": 392.4837500000003,
+              "bias": 135.51125000000047,
+              "direction_rate": 0.0,
+              "v0_mae_same_dates": 392.4837500000003
+            },
+            "V1-TX-ZERO-BASIS": {
+              "n": 6,
+              "dates": [
+                "2026-12-01",
+                "2026-12-03",
+                "2026-12-04",
+                "2026-12-07",
+                "2026-12-08",
+                "2026-12-11"
+              ],
+              "mae": 221.40507435559388,
+              "bias": 58.81833958536178,
+              "direction_rate": 0.6666666666666666,
+              "v0_mae_same_dates": 366.230000000002
+            },
+            "V2-CROSS-BLEND": {
+              "n": 8,
+              "dates": [
+                "2026-12-01",
+                "2026-12-02",
+                "2026-12-03",
+                "2026-12-04",
+                "2026-12-07",
+                "2026-12-08",
+                "2026-12-09",
+                "2026-12-11"
+              ],
+              "mae": 296.23785855504957,
+              "bias": 24.227318464832024,
+              "direction_rate": 0.875,
+              "v0_mae_same_dates": 392.4837500000003
+            },
+            "V3-SHRINK-075": {
+              "n": 8,
+              "dates": [
+                "2026-12-01",
+                "2026-12-02",
+                "2026-12-03",
+                "2026-12-04",
+                "2026-12-07",
+                "2026-12-08",
+                "2026-12-09",
+                "2026-12-11"
+              ],
+              "mae": 150.673927152322,
+              "bias": 52.04830134862459,
+              "direction_rate": 0.875,
+              "v0_mae_same_dates": 392.4837500000003
+            }
+          }
+        }
+      }
+    }
+  },
+  "corrections": [],
+  "opening_settlement_counts": {
+    "formal": {
+      "n": 9,
+      "dates": [
+        "2026-11-25",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-11"
+      ]
+    },
+    "replay": {
+      "n": null,
+      "dates": [],
+      "by_date": {}
+    }
+  },
+  "paper_research": {
+    "rows": [],
+    "metrics": {
+      "n": 0,
+      "net_return": null,
+      "benchmark_gross_return": null,
+      "max_closed_trade_drawdown": null
+    }
+  },
+  "documentation": {
+    "docs/REPORT_CONTRACT.md": "PRESENT_AT_PINNED_COMMIT",
+    "docs/OPERATIONS.md": "PRESENT_AT_PINNED_COMMIT",
+    "docs/PROVIDER_POLICY.md": "PRESENT_AT_PINNED_COMMIT",
+    "docs/REVIEW_AGENT.md": "PRESENT_AT_PINNED_COMMIT",
+    "docs/REPORT_PLAYBOOK.md": "PRESENT_AT_PINNED_COMMIT"
+  },
+  "missing_document_probe": null,
+  "evening_publication": {
+    "date": "2026-12-12",
+    "report_path": "reports/2026-12-12/evening.json",
+    "ledger_path": "predictions/2026-12-12/evening.md",
+    "tracked": [],
+    "original_ref": null,
+    "timely_bundle": false,
+    "missing": [
+      "TIMELY_BUNDLE_MISSING",
+      "EVENING_ORIGINAL_MISSING"
+    ],
+    "status": "NOT_DUE",
+    "retry": "After 2026-12-12T23:00:00+08:00, repin the branch and inspect scheduled execution and both paths."
+  },
+  "correction_handoffs": [
+    {
+      "date": "2026-11-25",
+      "corrections": [
+        {
+          "id": "BREADTH-2026-11-25",
+          "ref": "d1e930e0f5481eb14e63814ac71d454da10ff994:ledger/corrections/2026-11-25-breadth.json",
+          "morning_ref": "700198886f73dcd68dfcdf28cd4463ef696cd441:predictions/2026-11-25/morning.md"
+        }
+      ],
+      "evening_ref": "7d1d35da31917562ec2e74cb68923b4346e326fc:predictions/2026-11-25/evening.md",
+      "next_morning_ref": "3997fdfb92d9ceba12383e09e345499326e75924:predictions/2026-11-26/morning.md",
+      "status": "EVENING_CORRECTION_REF_MISSING",
+      "retry": "Verify the correction readback and an additive evening acknowledgement; preserve the original."
+    },
+    {
+      "date": "2026-12-12",
+      "corrections": [],
+      "evening_ref": null,
+      "next_morning_ref": null,
+      "status": "WAIT_CORRECTION",
+      "retry": "Read back a dated correction linked to the morning original."
+    }
+  ],
+  "attempts": [
+    {
+      "id": "stock-close-regression",
+      "action": "check_exact_head_ci",
+      "outcome": "CHECKED",
+      "evidence": null,
+      "data_revision": "b3688dec2fb51859d72dd5b6c48609eb2619cb5f"
+    },
+    {
+      "id": "evening-publication-gap",
+      "action": "reproduce_and_patch",
+      "outcome": "MISSING_AFTER_DEADLINE",
+      "evidence": {
+        "current": {
+          "date": "2026-12-12",
+          "report_path": "reports/2026-12-12/evening.json",
+          "ledger_path": "predictions/2026-12-12/evening.md",
+          "tracked": [],
+          "original_ref": null,
+          "timely_bundle": false,
+          "missing": [
+            "TIMELY_BUNDLE_MISSING",
+            "EVENING_ORIGINAL_MISSING"
+          ],
+          "status": "NOT_DUE",
+          "retry": "After 2026-12-12T23:00:00+08:00, repin the branch and inspect scheduled execution and both paths."
+        },
+        "incident_2026_11_16": {
+          "date": "2026-11-16",
+          "report_path": "reports/2026-11-16/evening.json",
+          "ledger_path": "predictions/2026-11-16/evening.md",
+          "tracked": [
+            "predictions/2026-11-16/evening.md"
+          ],
+          "original_ref": "f75709c88ec08faf3a92d4d4f975ce647096b8e6:predictions/2026-11-16/evening.md",
+          "timely_bundle": false,
+          "ledger_published_at": "2026-11-16T23:22:57+08:00",
+          "missing": [
+            "TIMELY_BUNDLE_MISSING"
+          ],
+          "status": "MISSING_AFTER_DEADLINE",
+          "retry": "Inspect the actual preparation and evening producer runs; retry only after the missing stage has evidence. Preserve original timestamps."
+        }
+      },
+      "data_revision": "b3688dec2fb51859d72dd5b6c48609eb2619cb5f"
+    },
+    {
+      "id": "extreme-event-research",
+      "action": "verify_production",
+      "outcome": "CHECKED",
+      "evidence": [],
+      "data_revision": "b3688dec2fb51859d72dd5b6c48609eb2619cb5f"
+    },
+    {
+      "id": "nikkei-fresh-fallback",
+      "action": "reproduce_and_patch",
+      "outcome": "CHECKED",
+      "evidence": null,
+      "data_revision": "b3688dec2fb51859d72dd5b6c48609eb2619cb5f"
+    },
+    {
+      "id": "opening-producer",
+      "action": "verify_production",
+      "outcome": "CHECKED",
+      "evidence": null,
+      "data_revision": "b3688dec2fb51859d72dd5b6c48609eb2619cb5f"
+    },
+    {
+      "id": "us-regular-close-table-adoption",
+      "action": "reproduce_and_patch",
+      "outcome": "CHECKED",
+      "evidence": null,
+      "data_revision": "b3688dec2fb51859d72dd5b6c48609eb2619cb5f"
+    }
+  ],
+  "checkpoints": {
+    "opening-producer": {
+      "updated_at": "2026-12-12T20:26:31.938568+08:00",
+      "last_action": "verify_production",
+      "blocker": null,
+      "next_step": "verify_production",
+      "evidence": null
+    },
+    "extreme-event-research": {
+      "updated_at": "2026-12-12T20:26:31.938568+08:00",
+      "last_action": "verify_production",
+      "blocker": null,
+      "next_step": "verify_production",
+      "evidence": []
+    },
+    "stock-close-regression": {
+      "updated_at": "2026-12-12T20:26:31.938568+08:00",
+      "last_action": "check_exact_head_ci",
+      "blocker": null,
+      "next_step": "check_exact_head_ci",
+      "evidence": null
+    },
+    "nikkei-fresh-fallback": {
+      "updated_at": "2026-12-12T20:26:31.938568+08:00",
+      "last_action": "reproduce_and_patch",
+      "blocker": null,
+      "next_step": "reproduce_and_patch",
+      "evidence": null
+    },
+    "evening-publication-gap": {
+      "updated_at": "2026-12-12T20:26:31.938568+08:00",
+      "last_action": "reproduce_and_patch",
+      "blocker": null,
+      "next_step": "reproduce_and_patch",
+      "evidence": {
+        "current": {
+          "date": "2026-12-12",
+          "report_path": "reports/2026-12-12/evening.json",
+          "ledger_path": "predictions/2026-12-12/evening.md",
+          "tracked": [],
+          "original_ref": null,
+          "timely_bundle": false,
+          "missing": [
+            "TIMELY_BUNDLE_MISSING",
+            "EVENING_ORIGINAL_MISSING"
+          ],
+          "status": "NOT_DUE",
+          "retry": "After 2026-12-12T23:00:00+08:00, repin the branch and inspect scheduled execution and both paths."
+        },
+        "incident_2026_11_16": {
+          "date": "2026-11-16",
+          "report_path": "reports/2026-11-16/evening.json",
+          "ledger_path": "predictions/2026-11-16/evening.md",
+          "tracked": [
+            "predictions/2026-11-16/evening.md"
+          ],
+          "original_ref": "f75709c88ec08faf3a92d4d4f975ce647096b8e6:predictions/2026-11-16/evening.md",
+          "timely_bundle": false,
+          "ledger_published_at": "2026-11-16T23:22:57+08:00",
+          "missing": [
+            "TIMELY_BUNDLE_MISSING"
+          ],
+          "status": "MISSING_AFTER_DEADLINE",
+          "retry": "Inspect the actual preparation and evening producer runs; retry only after the missing stage has evidence. Preserve original timestamps."
+        }
+      }
+    },
+    "private-draft-validation": {
+      "updated_at": "2026-12-12T20:26:31.938568+08:00",
+      "last_action": "Confirmed public/private boundary from repository contracts",
+      "blocker": "GitHub Actions has no access to private ChatGPT drafts",
+      "next_step": "Keep private draft verification in ChatGPT",
+      "evidence": {
+        "documents": [
+          "docs/REVIEW_AGENT.md",
+          "docs/REPORT_CONTRACT.md"
+        ],
+        "boundary": "Private report quality checks stay in ChatGPT. GitHub Actions must not access private drafts and validates only publishable predictions/**/*.md and reports/**/*.json."
+      }
+    },
+    "us-regular-close-table-adoption": {
+      "updated_at": "2026-12-12T20:26:31.938568+08:00",
+      "last_action": "reproduce_and_patch",
+      "blocker": null,
+      "next_step": "reproduce_and_patch",
+      "evidence": null
+    }
+  },
+  "repair_gate_before": {
+    "stop_allowed": false,
+    "next": {
+      "id": "stock-close-regression",
+      "next": "check_exact_head_ci",
+      "priority": 1,
+      "blocked": null
+    },
+    "unattempted_or_incomplete": [
+      {
+        "id": "stock-close-regression",
+        "next": "check_exact_head_ci",
+        "priority": 1,
+        "blocked": null
+      },
+      {
+        "id": "evening-publication-gap",
+        "next": "reproduce_and_patch",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "extreme-event-research",
+        "next": "verify_production",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "nikkei-fresh-fallback",
+        "next": "reproduce_and_patch",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "opening-producer",
+        "next": "verify_production",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "us-regular-close-table-adoption",
+        "next": "reproduce_and_patch",
+        "priority": 2,
+        "blocked": null
+      }
+    ],
+    "waiting": [
+      "private-draft-validation"
+    ],
+    "status": "CONTINUE"
+  },
+  "repair_gate": {
+    "stop_allowed": false,
+    "next": {
+      "id": "stock-close-regression",
+      "next": "check_exact_head_ci",
+      "priority": 1,
+      "blocked": null
+    },
+    "unattempted_or_incomplete": [
+      {
+        "id": "stock-close-regression",
+        "next": "check_exact_head_ci",
+        "priority": 1,
+        "blocked": null
+      },
+      {
+        "id": "evening-publication-gap",
+        "next": "reproduce_and_patch",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "extreme-event-research",
+        "next": "verify_production",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "nikkei-fresh-fallback",
+        "next": "reproduce_and_patch",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "opening-producer",
+        "next": "verify_production",
+        "priority": 2,
+        "blocked": null
+      },
+      {
+        "id": "us-regular-close-table-adoption",
+        "next": "reproduce_and_patch",
+        "priority": 2,
+        "blocked": null
+      }
+    ],
+    "waiting": [
+      "private-draft-validation"
+    ],
+    "status": "CONTINUE"
+  }
+}
