@@ -4,6 +4,8 @@
 
 ## 先做什麼
 
+- 新增 Flow-in Base A 歷史日線濾網驗證：獨立唯讀回測以 XTAI、發布與採集時間鎖定 T−1，分開統計無效 OHLC、一價盤與限制資料缺口，按同日同族群比較。實際重播 12/07 至 12/11：30 筆中 10 筆結果有效，缺可驗證歷史分類或限制資料，配對組 0。維持 ASSUMPTION／UNVERIFIED。請 Muse 核對本分支證據，Cp 決定是否合併。
+
 PR #89 已合併（merge commit 6e22a06）。Flow-in Base A 回測骨架審查結論已記入 CONTINUITY.md 待辦，等 Cp 確認時機再交 Codex 實作；正式回測前必補 3 項（交易日曆對齊、無效 OHLC 排除計數、對照組比較與 DATA_GAP 另列），欄位改名 mfe_ge_1_5pct_rate。
 
 照四條執行方式試跑一週；#31 排程化盤中快照交 Codex 重整（rebase、驗證 ^TOPX、補測試）。
