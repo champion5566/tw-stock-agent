@@ -1,0 +1,19 @@
+{
+  "collection_at": "2026-11-20T08:28:00.676165+08:00",
+  "observations": {
+    "regional": {
+      "source": "Yahoo Japan regional page",
+      "status": "STALE",
+      "trade_time": "2026-11-20T09:12:00+09:00",
+      "latest_bar_at_taipei": "2026-11-20T08:12:00+08:00",
+      "price": 57598.99
+    },
+    "global_yahoo": {
+      "source": "yfinance/Yahoo Finance; research only, may be delayed",
+      "status": "PASS",
+      "trade_time": null,
+      "latest_bar_at_taipei": "2026-11-20T08:10:00+08:00",
+      "price": 57568.1796875
+    }
+  }
+}

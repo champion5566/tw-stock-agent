@@ -4,6 +4,8 @@
 
 ## 先做什麼
 
+- 揭露 Nikkei 備援拒絕原因（承接 #45）：保留各來源原始狀態與時效門檻，補備援是否通過及拒絕原因。以 855d870 的 11/20 08:28 公開快照重播：Yahoo JP 08:12 STALE，yfinance 08:10 到 08:40 不合格，選 08:12 延遲參考。未改晨夜報排程。請 Muse 核對本分支證據，Cp 決定是否合併。
+
 PR #89 已合併（merge commit 6e22a06）。Flow-in Base A 回測骨架審查結論已記入 CONTINUITY.md 待辦，等 Cp 確認時機再交 Codex 實作；正式回測前必補 3 項（交易日曆對齊、無效 OHLC 排除計數、對照組比較與 DATA_GAP 另列），欄位改名 mfe_ge_1_5pct_rate。
 
 照四條執行方式試跑一週；#31 排程化盤中快照交 Codex 重整（rebase、驗證 ^TOPX、補測試）。
