@@ -4,6 +4,8 @@
 
 ## 先做什麼
 
+- 排程化 10 分鐘亞洲盤中快照（承接 #31）：以最新 main 重整 #31，新增獨立排程及歷史快照路徑。Yahoo 12/12 探測 ^N225、^KS11、^KQ11 可讀，^TOPX 回 404／無資料，採用既有 Yahoo JP 與 Naver 實際 TOPIX 備援。XTAI 交易日及時段檢查，發布只新增逐次觀測並共用快照交易重試；不接觸正式晨夜報。請 Muse 核對本分支證據，Cp 決定是否合併。
+
 PR #89 已合併（merge commit 6e22a06）。Flow-in Base A 回測骨架審查結論已記入 CONTINUITY.md 待辦，等 Cp 確認時機再交 Codex 實作；正式回測前必補 3 項（交易日曆對齊、無效 OHLC 排除計數、對照組比較與 DATA_GAP 另列），欄位改名 mfe_ge_1_5pct_rate。
 
 照四條執行方式試跑一週；#31 排程化盤中快照交 Codex 重整（rebase、驗證 ^TOPX、補測試）。
