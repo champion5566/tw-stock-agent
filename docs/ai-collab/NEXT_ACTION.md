@@ -4,6 +4,8 @@
 
 ## 先做什麼
 
+- 補 V1 月契約來源與可回放截止日（承接 #76）：三方比對後沿用 main 的 settlement_reference、model_revision 與版本分組，只補缺的 v1_status、Shioaji SDK 具名月契約解析及回放 as_of。11/25 同日測試驗證映射誤差 1694.35 大於舊版 1501.91；不重調公式、不混入正式帳本。真實 SDK 帳號驗證尚未執行。請 Muse 核對本分支證據，Cp 決定是否合併。
+
 PR #89 已合併（merge commit 6e22a06）。Flow-in Base A 回測骨架審查結論已記入 CONTINUITY.md 待辦，等 Cp 確認時機再交 Codex 實作；正式回測前必補 3 項（交易日曆對齊、無效 OHLC 排除計數、對照組比較與 DATA_GAP 另列），欄位改名 mfe_ge_1_5pct_rate。
 
 照四條執行方式試跑一週；#31 排程化盤中快照交 Codex 重整（rebase、驗證 ^TOPX、補測試）。
