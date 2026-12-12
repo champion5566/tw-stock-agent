@@ -4,6 +4,8 @@
 
 ## 先做什麼
 
+- 查證預覽阻擋與收集失敗保留 PARTIAL（#43／#42）：主線 cross-market.yml 已禁止 PREVIEW 發布並以成功 bundle 為閘門，preparation_gate 對純程式 push 回 SKIP_CODE_PUSH。失敗收集器重播（退出 17、跨市場輸入缺席）仍產 DATA_PARTIAL 並保留來源指紋，本機 overlay 保留既有正式包與另寫觀測。只加入回歸證據，不改正式 workflow；#43、#42 保持 open。請 Muse 核對本分支證據，Cp 決定是否合併。
+
 PR #89 已合併（merge commit 6e22a06）。Flow-in Base A 回測骨架審查結論已記入 CONTINUITY.md 待辦，等 Cp 確認時機再交 Codex 實作；正式回測前必補 3 項（交易日曆對齊、無效 OHLC 排除計數、對照組比較與 DATA_GAP 另列），欄位改名 mfe_ge_1_5pct_rate。
 
 照四條執行方式試跑一週；#31 排程化盤中快照交 Codex 重整（rebase、驗證 ^TOPX、補測試）。
