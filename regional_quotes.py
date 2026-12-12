@@ -185,6 +185,25 @@ def collect_asia(checked):
     return result
 
 
+def rejection_reason(item, checked, fresh):
+    if not item:
+        return "NO_CANDIDATE"
+    if item.get("status") != "PASS":
+        return item.get("status") or "UNKNOWN_SOURCE_STATUS"
+    raw_stamp = item.get("trade_time") or item.get("latest_bar_at_taipei")
+    try:
+        stamp = datetime.fromisoformat(raw_stamp)
+    except (TypeError, ValueError):
+        return "NO_VERIFIABLE_TIMESTAMP"
+    if stamp.tzinfo is None:
+        return "NO_VERIFIABLE_TIMESTAMP"
+    if positive_price(item.get("price")) is None:
+        return "NO_LAST_TRADE"
+    if stamp > checked:
+        return "FUTURE_TIMESTAMP"
+    return None if fresh else "NOT_FRESH_THROUGH_DELIVERY"
+
+
 def select_regional(primary, fallback, checked, *, naver=None):
     candidates = (("regional", primary), ("naver", naver or {}), ("global_yahoo", fallback))
     evidence = []
@@ -196,7 +215,8 @@ def select_regional(primary, fallback, checked, *, naver=None):
         raw_stamp = item.get("trade_time") or item.get("latest_bar_at_taipei")
         fresh = delivery_freshness_pass(item, checked)
         evidence.append({"role": role, "source": item.get("source"), "source_status": item.get("status"),
-                         "trade_time": raw_stamp, "delivery_freshness_pass": fresh})
+                         "trade_time": raw_stamp, "delivery_freshness_pass": fresh,
+                         "rejection_reason": rejection_reason(item, checked, fresh)})
         if fresh and item.get("status") == "PASS":
             qualified.append(item)
         try:
@@ -206,10 +226,13 @@ def select_regional(primary, fallback, checked, *, naver=None):
         if observed.tzinfo and observed <= checked and positive_price(item.get("price")) is not None:
             delayed.append((observed, item))
     chosen = qualified[0] if qualified else (max(delayed, key=lambda pair: pair[0])[1] if delayed else {})
+    fallback_fresh = delivery_freshness_pass(fallback, checked)
     status = "PASS" if qualified else "DELAYED_REFERENCE" if delayed else "UNAVAILABLE"
     return {**(chosen if qualified else {**chosen, "status": status}),
             "regional_selection": {"primary_source": primary.get("source"), "primary_status": primary.get("status"),
                                    "fallback_source": fallback.get("source"), "fallback_status": fallback.get("status"),
+                                   "fallback_qualified_through_delivery": fallback.get("status") == "PASS" and fallback_fresh,
+                                   "fallback_rejection_reason": rejection_reason(fallback, checked, fallback_fresh),
                                    "selected_source": chosen.get("source"),
                                    "qualification_at_taipei": qualification_time(checked).isoformat(),
                                    "selected_qualified_through_delivery": bool(qualified),

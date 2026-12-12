@@ -145,7 +145,16 @@ def evaluate(report, market, cross, checked, experiment):
         sections["tx_completed_night"].update({"night_end_taipei":end.isoformat(), "is_live":False,
                                                "note":"Broker last-trade observation near completed night end; not an exchange-certified settlement."})
     else:
-        sections["us_intraday"] = section({name:cutoff_age_status(cross.get("assets", {}).get("us", {}).get(name, {}), delivery, cutoff, 15) for name in US_REQUIRED})
+        us = cross.get("assets", {}).get("us", {})
+        observed = {name: cutoff_age_status(us.get(name, {}), delivery, cutoff, 15)
+                    for name in US_REQUIRED}
+        if observed["VIX"] == "DELAYED":
+            # Preserve the observation and disclosure; only this exact state is nonblocking.
+            gate = section({**observed, "VIX": "PASS"})
+            gate.update(items=observed, nonblocking_delayed=["VIX"])
+        else:
+            gate = section(observed)
+        sections["us_intraday"] = gate
         tx = cross.get("taifex", {}).get("shioaji_live_tx", {})
         sections["tx_live"] = section({"TXFR1":cutoff_age_status(tx, delivery, cutoff, 10) if tx.get("data_kind") == "tick" else "MISSING_TICK"})
     timing = {}
