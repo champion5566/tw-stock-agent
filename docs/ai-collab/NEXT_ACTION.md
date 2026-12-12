@@ -4,6 +4,8 @@
 
 ## 先做什麼
 
+- 共用互動修復與排程稽核入口（承接 #57）：main 尚無 repair_session，stop_gate(items, attempts) 簽名保留。補獨立唯讀 CLI 並將定時 Teacher Evidence Audit 既有 report_handoff 實際接到同一 gate；互動入口寫入 AGENTS.md。測試驗證 CLI 與排程呼叫相同結果，既有排程與報告資料管線不改。請 Muse 核對本分支證據，Cp 決定是否合併。
+
 PR #89 已合併（merge commit 6e22a06）。Flow-in Base A 回測骨架審查結論已記入 CONTINUITY.md 待辦，等 Cp 確認時機再交 Codex 實作；正式回測前必補 3 項（交易日曆對齊、無效 OHLC 排除計數、對照組比較與 DATA_GAP 另列），欄位改名 mfe_ge_1_5pct_rate。
 
 照四條執行方式試跑一週；#31 排程化盤中快照交 Codex 重整（rebase、驗證 ^TOPX、補測試）。
