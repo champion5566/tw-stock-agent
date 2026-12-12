@@ -13,6 +13,16 @@
 
 <!-- 最新在前；只有符合驗收條件才放這裡。 -->
 
+- `2026-12-12 Asia/Taipei`｜PR #101 已合併（`14e0476`）｜四項殘項移轉至 #41，#24 已以 superseded 關閉；追蹤仍開啟。
+- `2026-12-12 Asia/Taipei`｜PR #100 已合併（`bfacede`）｜#43／#42 發布保護從主線查證；收集失敗僅以離線重播驗收。
+- `2026-12-12 Asia/Taipei`｜PR #99 已合併（`d9126bb`）｜已揭露且逾 15 至 30 分鐘的 VIX 延遲非阻擋，其餘時效規則維持。
+- `2026-12-12 Asia/Taipei`｜PR #98 已合併（`a9397c8`）｜互動修復與定時稽核共用 gate；維持人工控制面。
+- `2026-12-12 Asia/Taipei`｜PR #97 已合併（`b3442ce`）｜補 V1 月契約證據及回放截止；11/25 映射單日誤差 1694.35 點，大於舊版 1501.91，Shioaji 實帳待驗證。
+- `2026-12-12 Asia/Taipei`｜PR #96 已合併（`a5ce4f9`）｜新增 Nikkei 備援診斷，11/20 真實快照已重播；即時晨間驗收待下一個日本開市日。
+- `2026-12-12 Asia/Taipei`｜PR #95 已合併（`59fe353`）｜XTAI 10/23 颱風例外休市；確認 10/26 補假、10/27 復市。
+- `2026-12-12 Asia/Taipei`｜PR #94 已合併（`3cf4fe7`）｜Base A 日線驗證程式，真實重播 30 筆中 10 筆結果有效、配對組 0；門檻及成本仍為 ASSUMPTION。
+- `2026-12-12 Asia/Taipei`｜PR #93 已合併（`f021c5e`）｜新增獨立亞洲盤中快照；TOPIX 有既有備援，首個正式交易日排程及發布待讀回。
+
 - `2026-12-10 11:58 Asia/Taipei`｜`PR #89 合併`｜完成範圍：Flow-in v0.1 規格、獨立 FinMind 盤前篩選 CLI 與 11 項新測試進 main，分支已刪，分支數回到 11；Drive 鏡像已手動同步一次｜證據：merge commit `6e22a06`，PR #89，Quality Gate run 48466140727，unit 日誌「Ran 220 tests in 5.729s」＋「OK」｜限制：門檻均為 ASSUMPTION，處置／全額交割標 DATA_GAP，尚未歷史回測
 - `2026-12-10 11:22 Asia/Taipei`｜`PR #61 關閉`｜完成範圍：#61 已關閉未合併，留言說明原因；open PR 由 9 個減為 8 個｜證據：PR #61，分支 feat/agent-runtime-readiness 仍在未刪｜限制：關閉可重開；分支未刪
 - `2026-12-10 11:21 Asia/Taipei`｜`#28 官方證據找到`｜完成範圍：證交所 2026-10-22 公告 PDF 已由 Muse 直接讀取原文確認，10/23 薔琵颱風休市、10/26 光復節補假、10/27 復市｜證據：https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf｜限制：測試仍是 pytest 而 CI 跑 unittest，需轉換、引用 PDF 連結、重跑 CI；仍不可直接合併
@@ -27,19 +37,9 @@
 
 ## 做到一半
 
-- `2026-12-12 Asia/Taipei`｜記錄 #24 殘項移轉至 #41｜共四項保留驗收條件：送達 ACK、例外交易日曆、歷史快取／保存、SPCX 歷史身分。#41 已留存並回讀 https://github.com/champion5566/tw-stock-agent/issues/41#issuecomment-7651132536 。保留 #41 與 #13，#24 的 superseded 處置依 Cp 指示另在原 issue 留證。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
-- `2026-12-12 Asia/Taipei`｜查證預覽阻擋與收集失敗保留 PARTIAL（#43／#42）｜主線 cross-market.yml 已禁止 PREVIEW 發布並以成功 bundle 為閘門，preparation_gate 對純程式 push 回 SKIP_CODE_PUSH。失敗收集器重播（退出 17、跨市場輸入缺席）仍產 DATA_PARTIAL 並保留來源指紋，本機 overlay 保留既有正式包與另寫觀測。只加入回歸證據，不改正式 workflow；#43、#42 保持 open。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
-- `2026-12-12 Asia/Taipei`｜限定 VIX 15–30 分鐘延遲非阻擋（承接 #44）｜只讓 VIX 的 DELAYED 狀態（超過 15 至 30 分鐘）不阻擋美股段落，保留原始標籤及揭露欄位。MISSING、STALE、截止後及其他標的延遲仍阻擋；補正負向測試。現行排程及其他報告契約不變。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
-- `2026-12-12 Asia/Taipei`｜共用互動修復與排程稽核入口（承接 #57）｜main 尚無 repair_session，stop_gate(items, attempts) 簽名保留。補獨立唯讀 CLI 並將定時 Teacher Evidence Audit 既有 report_handoff 實際接到同一 gate；互動入口寫入 AGENTS.md。測試驗證 CLI 與排程呼叫相同結果，既有排程與報告資料管線不改。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
-- `2026-12-12 Asia/Taipei`｜補 V1 月契約來源與可回放截止日（承接 #76）｜三方比對後沿用 main 的 settlement_reference、model_revision 與版本分組，只補缺的 v1_status、Shioaji SDK 具名月契約解析及回放 as_of。11/25 同日測試驗證映射誤差 1694.35 大於舊版 1501.91；不重調公式、不混入正式帳本。真實 SDK 帳號驗證尚未執行。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
-- `2026-12-12 Asia/Taipei`｜揭露 Nikkei 備援拒絕原因（承接 #45）｜保留各來源原始狀態與時效門檻，補備援是否通過及拒絕原因。以 855d870 的 11/20 08:28 公開快照重播：Yahoo JP 08:12 STALE，yfinance 08:10 到 08:40 不合格，選 08:12 延遲參考。未改晨夜報排程。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
-- `2026-12-12 Asia/Taipei`｜套用證交所 10/23 颱風休市至 XTAI（承接 #28）｜依證交所 10/22 公告原文加上 10/23 例外休市，保留 exchange_calendars 自帶的 10/26 補假，以 unittest 覆蓋休市、前收及 10/27 復市。舊契約測試對 10/23 開市的預期已修正。官方公告 https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf 。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
-- `2026-12-12 Asia/Taipei`｜新增 Flow-in Base A 歷史日線濾網驗證｜獨立唯讀回測以 XTAI、發布與採集時間鎖定 T−1，分開統計無效 OHLC、一價盤與限制資料缺口，按同日同族群比較。實際重播 12/07 至 12/11：30 筆中 10 筆結果有效，缺可驗證歷史分類或限制資料，配對組 0。維持 ASSUMPTION／UNVERIFIED。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
-- `2026-12-12 Asia/Taipei`｜排程化 10 分鐘亞洲盤中快照（承接 #31）｜以最新 main 重整 #31，新增獨立排程及歷史快照路徑。Yahoo 12/12 探測 ^N225、^KS11、^KQ11 可讀，^TOPX 回 404／無資料，採用既有 Yahoo JP 與 Naver 實際 TOPIX 備援。XTAI 交易日及時段檢查，發布只新增逐次觀測並共用快照交易重試；不接觸正式晨夜報。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
-
-- `2026-12-10 Asia/Taipei`｜`Flow-in Base A 回測骨架審查`｜停在：骨架可進工程審查；僅有骨架，尚未跑歷史資料，尚無濾網有效性結論｜缺：正式回測前必補 3 項（交易日曆對齊 T−1→T 並確認開盤前可取得資料；無效／缺漏／矛盾 OHLC 排除並計數；分開記錄一價盤、資料缺口與有效樣本並與對照組比較，DATA_GAP 樣本另列）；欄位 `mfe_gt_1_5pct_rate` 應改為 `mfe_ge_1_5pct_rate`（條件為 >= 1.5%）｜證據：Cp 2026-12-10 轉述 Gemini 審查結論｜接續：記入待辦，等 Cp 確認時機再交 Codex 實作，不動現有排程與舊 PR
+- `2026-12-12 Asia/Taipei`｜Base A 歷史驗證仍未結案｜#94 已提供回測程式；12/07–12/11 真實資料尚無可信配對組。歷史產業證據與交易限制仍缺，策略門檻及 52.1 bps 成本為 ASSUMPTION，結論 UNVERIFIED。
 - `2026-12-10 Asia/Taipei`｜`LINE 群組機器人健檢付費意願小實驗`｜停在：Cp 已定實驗方向，尚未開始｜缺：公開需求掃描、虛構對話範例的一頁檢查清單｜證據：Cp 2026-12-10 指示｜接續：先用虛構對話做範例、看公開需求；零支出，不買工具、不接觸客戶、不發文；值不值得往下做由 Cp 看證據決定；不把股票預測當商品
-- `2026-12-10 Asia/Taipei`｜`8 個 open PR 與 3 個 issue 的處置`｜停在：#61 已關閉（未合併）；#31 已決定排程化，交 Codex 重整；#43／#42 取代未驗證不可關；#44 patch 有缺陷不可合併；#28 證據已找到，待轉測試｜缺：Codex 重整 #31／#45／#57／#76／#28，#24 殘留移轉，#43／#42 限流解除後重查｜證據：docs/muse-handoff.md，PR #76／#57／#45／#44／#43／#42／#31／#28，issue #41／#24／#13，核對報告 workspace/verify-pr-dispositions-20261210.md｜接續：#31 優先重整；#24 先移轉再關；其餘每項另行確認才動
+- `2026-12-12 Asia/Taipei`｜待確認事項｜#92 由 Cp 人工決定；#13、#41 保持開啟。#24 殘項已移至 #41，送達 ACK、例外日曆的上線確認、歷史快取及 SPCX 歷史身分依各自證據驗收。
 - `2026-11-16 Asia/Taipei`｜`夜報缺包事件`｜停在：第一個可證缺口是 22:58 前無採集 run 與準備請求；其後跨午夜的 run 無法修補原時間點｜缺：原始排程 occurrence／queue／drop 紀錄、準備任務寫入 trace｜證據：issue #41｜接續：找到可定位證據前保持未結案，不裝作沒事
 
 ## 壞掉或卡住
@@ -50,6 +50,8 @@
 - `2026-12-10 Asia/Taipei`｜`Gemini 無 GitHub 權限`｜第一個失敗／未驗證步驟：Gemini 網頁／App 無 GitHub OAuth／API，不能寫入 repo，也不能保證讀到最新原始檔｜實際錯誤：無，屬權限邊界｜影響：Gemini 開工讀不到最新交接檔｜證據：Gemini 2026-12-10 回覆｜恢復條件：Muse 每日 09:00（晨報後）把檔案鏡像到 Drive「AI 協作／01_mirror」資料夾（排程 ai-collab-drive-mirror-sync），PR 合併後再手動同步一次，Gemini 在 Drive 讀
 
 ## 已決定的事（不要重開）
+
+- `2026-12-12 Asia/Taipei`｜v3 工程分工與控制面｜程式、YAML、資料異常由 Codex 第一線鑑識，使用 Python 整理數據及自檢證據。策略假設、統計檢定、治理及架構取捨才交 Neon 審查。功能／修復 PR 的摘要放 PR Description，兩份共用交接檔由獨立純文件 PR 更新。確定性的鏡像同步與 CI 檢查交腳本，Muse 核對證據包、依 Cp 決定操作合併並跨系統通知。Codex 不自行合併、改治理紅線或調策略參數，未驗證的模型假設維持原標示。
 
 - `2026-12-10 Asia/Taipei`｜決定：授權擴大——純文件／交接紀錄更新 PR（docs/ai-collab/、策略紀錄）只要 CI 全綠、無衝突、未動 workflows 與排程、無私人敏感資料，Muse 直接轉 Ready、合併、刪分支、同步 01_mirror，做完給 Cp 3 行結果，不用等點頭｜原因與依據：Cp 2026-12-10 正式調整授權原則，以省時間為優先｜適用範圍：純文件 PR｜只有在 Cp 明確收回時重議
 - `2026-12-10 Asia/Taipei`｜決定：排程化 10 分鐘盤中快照（#31）；Codex 重整 PR #31，rebase 到最新 main、驗證 ^TOPX、補測試；不重複手動盤中入口，不改現有排程時間｜原因與依據：Cp 2026-12-10 決定；main 只有手動盤中入口，排程化是 PR 獨特價值｜適用範圍：盤中快照｜只有在 Cp 明確改決定時重議
