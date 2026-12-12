@@ -27,6 +27,7 @@
 
 ## 做到一半
 
+- `2026-12-12 Asia/Taipei`｜記錄 #24 殘項移轉至 #41｜共四項保留驗收條件：送達 ACK、例外交易日曆、歷史快取／保存、SPCX 歷史身分。#41 已留存並回讀 https://github.com/champion5566/tw-stock-agent/issues/41#issuecomment-7651132536 。保留 #41 與 #13，#24 的 superseded 處置依 Cp 指示另在原 issue 留證。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
 - `2026-12-12 Asia/Taipei`｜查證預覽阻擋與收集失敗保留 PARTIAL（#43／#42）｜主線 cross-market.yml 已禁止 PREVIEW 發布並以成功 bundle 為閘門，preparation_gate 對純程式 push 回 SKIP_CODE_PUSH。失敗收集器重播（退出 17、跨市場輸入缺席）仍產 DATA_PARTIAL 並保留來源指紋，本機 overlay 保留既有正式包與另寫觀測。只加入回歸證據，不改正式 workflow；#43、#42 保持 open。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
 - `2026-12-12 Asia/Taipei`｜限定 VIX 15–30 分鐘延遲非阻擋（承接 #44）｜只讓 VIX 的 DELAYED 狀態（超過 15 至 30 分鐘）不阻擋美股段落，保留原始標籤及揭露欄位。MISSING、STALE、截止後及其他標的延遲仍阻擋；補正負向測試。現行排程及其他報告契約不變。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
 - `2026-12-12 Asia/Taipei`｜共用互動修復與排程稽核入口（承接 #57）｜main 尚無 repair_session，stop_gate(items, attempts) 簽名保留。補獨立唯讀 CLI 並將定時 Teacher Evidence Audit 既有 report_handoff 實際接到同一 gate；互動入口寫入 AGENTS.md。測試驗證 CLI 與排程呼叫相同結果，既有排程與報告資料管線不改。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
