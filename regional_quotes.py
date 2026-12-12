@@ -27,13 +27,13 @@ def number(value):
     except (TypeError, ValueError): return None
 
 
-def get(url):
+def get(url, *, headers=None):
     from requests.adapters import HTTPAdapter
     from urllib3.util.retry import Retry
     with requests.Session() as session:
         session.mount('https://', HTTPAdapter(max_retries=Retry(total=1, backoff_factor=0.5,
             status_forcelist=(429,500,502,503,504), allowed_methods=('GET',), respect_retry_after_header=False)))
-        response = session.get(url, headers=HEADERS, timeout=(4,10))
+        response = session.get(url, headers={**HEADERS, **(headers or {})}, timeout=(4,10))
         response.raise_for_status()
         return response
 

@@ -180,9 +180,17 @@ class MarketSourceTests(unittest.TestCase):
             self.assertEqual(completed_us_close('NVDA',checked)['status'],'MISSING')
 
     def test_current_security_master_never_reassigns_historical_position(self):
-        class Response:
-            def json(self):return {'0':{'ticker':'SPCX','title':'CURRENT ISSUER','cik_str':123}}
-        with patch('regional_quotes.get',return_value=Response()):
-            item=security_identity(NOW)['SPCX']
-            self.assertEqual(item['status'],'VERIFIED_CURRENT_SECURITY')
-            self.assertEqual(item['historical_position_mapping'],'NOT_VERIFIED_DO_NOT_REASSIGN')
+        issuer = {"ticker": "SPCX", "title": "CURRENT ISSUER", "cik_str": 123}
+        with patch("regional_quotes.requests.Session") as factory:
+            request = factory.return_value.__enter__.return_value.get
+            request.return_value.json.return_value = {"0": issuer}
+            item = security_identity(NOW)["SPCX"]
+        self.assertEqual(request.call_args.args[0], "https://www.sec.gov/files/company_tickers.json")
+        headers = request.call_args.kwargs["headers"]
+        self.assertIn("tw-stock-agent", headers["User-Agent"])
+        self.assertIn("https://github.com/champion5566/tw-stock-agent/issues/41", headers["User-Agent"])
+        self.assertEqual(headers["Accept"], "application/json")
+        request.return_value.raise_for_status.assert_called_once_with()
+        self.assertEqual(item["record"], issuer)
+        self.assertEqual(item["status"], "VERIFIED_CURRENT_SECURITY")
+        self.assertEqual(item["historical_position_mapping"], "NOT_VERIFIED_DO_NOT_REASSIGN")
