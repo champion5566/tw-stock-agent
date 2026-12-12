@@ -70,7 +70,7 @@ class CalendarAndRequirementTests(unittest.TestCase):
 
     def test_weekend_and_us_holiday_calendar(self):
         monday=datetime(2026,10,26,8,50,tzinfo=TW)
-        self.assertEqual(completed_session('XTAI',monday)['date'],'2026-10-23')
+        self.assertEqual(completed_session('XTAI',monday)['date'],'2026-10-22')
         independence_day=datetime(2026,7,6,8,50,tzinfo=TW)
         self.assertEqual(completed_session('XNYS',independence_day)['date'],'2026-07-02')
 

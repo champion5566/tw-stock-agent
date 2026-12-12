@@ -10,7 +10,7 @@ import subprocess
 from zoneinfo import ZoneInfo
 
 from opening_review import model_revision, review
-from execution_supervisor import stop_gate
+from scripts.repair_session import session as repair_session
 from paper_actions import evaluate, summarize
 from teacher_audit import DATED_URL, fetch_official_month, official_open
 
@@ -365,7 +365,7 @@ def audit(ref, as_of, observed=None, missing_probe_status=None, replay_rows=None
     raw_queue = git("show", f"{code}:docs/repair_queue.json")
     queue = json.loads(raw_queue)
     attempts = []
-    gate = stop_gate(queue, attempts)
+    gate = repair_session(queue, attempts)
     gate_before = gate
     formal = review(chain)
     settlement = settlement_summary(formal, replay_rows)
@@ -441,7 +441,7 @@ def audit(ref, as_of, observed=None, missing_probe_status=None, replay_rows=None
             outcome = incident["status"]
         attempts.append({"id": issue, "action": pending["next"], "outcome": outcome,
                          "evidence": evidence, "data_revision": ref})
-    gate = stop_gate(queue, attempts)
+    gate = repair_session(queue, attempts)
     by_id = {attempt["id"]: attempt for attempt in attempts}
     checkpoints = {}
     for item in queue:
