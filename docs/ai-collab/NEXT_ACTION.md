@@ -4,6 +4,7 @@
 
 ## 先做什麼
 
+- 查證預覽阻擋與收集失敗保留 PARTIAL（#43／#42）：主線 cross-market.yml 已禁止 PREVIEW 發布並以成功 bundle 為閘門，preparation_gate 對純程式 push 回 SKIP_CODE_PUSH。失敗收集器重播（退出 17、跨市場輸入缺席）仍產 DATA_PARTIAL 並保留來源指紋，本機 overlay 保留既有正式包與另寫觀測。只加入回歸證據，不改正式 workflow；#43、#42 保持 open。請 Muse 核對本分支證據，Cp 決定是否合併。
 - 限定 VIX 15–30 分鐘延遲非阻擋（承接 #44）：只讓 VIX 的 DELAYED 狀態（超過 15 至 30 分鐘）不阻擋美股段落，保留原始標籤及揭露欄位。MISSING、STALE、截止後及其他標的延遲仍阻擋；補正負向測試。現行排程及其他報告契約不變。請 Muse 核對本分支證據，Cp 決定是否合併。
 - 共用互動修復與排程稽核入口（承接 #57）：main 尚無 repair_session，stop_gate(items, attempts) 簽名保留。補獨立唯讀 CLI 並將定時 Teacher Evidence Audit 既有 report_handoff 實際接到同一 gate；互動入口寫入 AGENTS.md。測試驗證 CLI 與排程呼叫相同結果，既有排程與報告資料管線不改。請 Muse 核對本分支證據，Cp 決定是否合併。
 - 補 V1 月契約來源與可回放截止日（承接 #76）：三方比對後沿用 main 的 settlement_reference、model_revision 與版本分組，只補缺的 v1_status、Shioaji SDK 具名月契約解析及回放 as_of。11/25 同日測試驗證映射誤差 1694.35 大於舊版 1501.91；不重調公式、不混入正式帳本。真實 SDK 帳號驗證尚未執行。請 Muse 核對本分支證據，Cp 決定是否合併。
