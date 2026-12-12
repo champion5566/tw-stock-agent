@@ -27,6 +27,7 @@
 
 ## 做到一半
 
+- `2026-12-12 Asia/Taipei`｜限定 VIX 15–30 分鐘延遲非阻擋（承接 #44）｜只讓 VIX 的 DELAYED 狀態（超過 15 至 30 分鐘）不阻擋美股段落，保留原始標籤及揭露欄位。MISSING、STALE、截止後及其他標的延遲仍阻擋；補正負向測試。現行排程及其他報告契約不變。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
 - `2026-12-12 Asia/Taipei`｜共用互動修復與排程稽核入口（承接 #57）｜main 尚無 repair_session，stop_gate(items, attempts) 簽名保留。補獨立唯讀 CLI 並將定時 Teacher Evidence Audit 既有 report_handoff 實際接到同一 gate；互動入口寫入 AGENTS.md。測試驗證 CLI 與排程呼叫相同結果，既有排程與報告資料管線不改。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
 - `2026-12-12 Asia/Taipei`｜補 V1 月契約來源與可回放截止日（承接 #76）｜三方比對後沿用 main 的 settlement_reference、model_revision 與版本分組，只補缺的 v1_status、Shioaji SDK 具名月契約解析及回放 as_of。11/25 同日測試驗證映射誤差 1694.35 大於舊版 1501.91；不重調公式、不混入正式帳本。真實 SDK 帳號驗證尚未執行。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
 - `2026-12-12 Asia/Taipei`｜揭露 Nikkei 備援拒絕原因（承接 #45）｜保留各來源原始狀態與時效門檻，補備援是否通過及拒絕原因。以 855d870 的 11/20 08:28 公開快照重播：Yahoo JP 08:12 STALE，yfinance 08:10 到 08:40 不合格，選 08:12 延遲參考。未改晨夜報排程。｜待草稿 PR 的實際 CI 與 Muse 查核，由 Cp 決定是否合併。
