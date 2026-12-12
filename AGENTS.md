@@ -27,3 +27,7 @@ Workflow references and upstream revision: `docs/ECC_ADOPTION.md`. No runtime pl
 ## 三 AI 共用交接區
 
 開始工作前先讀 `docs/ai-collab/CONTINUITY.md` 和 `docs/ai-collab/NEXT_ACTION.md`，核對現有證據、既定決策與下一步。收尾先更新這兩個檔案，再開 PR；單次交接使用 `docs/ai-collab/HANDOFF.md` 範本。只寫已驗證事實，未驗證內容標 `ASSUMPTION`；不得記錄私人部位、股數、成本、損益、帳戶、密碼、憑證值、私人 prompt 或對話。
+
+## 互動修復與稽核入口
+
+處理修復工單時，從 repo 根目錄執行 `python -m scripts.repair_session --mode interactive`。依輸出的下一個可執行動作補證據，再用 `--attempts` 指向本次紀錄重查。排程 Teacher Evidence Audit 由 `report_handoff.py` 呼叫同一個 gate。CONTINUE 仍有待辦，WAIT 表示已提供當次阻擋與重試條件或有持久阻擋證據。此入口只讀取工單與嘗試紀錄。

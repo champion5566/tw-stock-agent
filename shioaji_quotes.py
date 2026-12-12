@@ -1,5 +1,6 @@
 """One bounded read-only SDK session: snapshots once, then event-driven ticks."""
 import os
+import re
 import time
 from datetime import datetime
 
@@ -29,6 +30,24 @@ def tick_observation(tick, checked_at, *, source, units):
     total_volume = getattr(tick, "total_volume", None)
     result["total_volume"] = int(total_volume) if total_volume is not None else None
     return result
+
+
+def snapshot_contract(futures, alias):
+    target = getattr(alias, "target_code", None)
+    if target and target != alias.code:
+        for catalog in (futures, futures.TXF):
+            try:
+                contract = catalog[target]
+            except (KeyError, TypeError, IndexError):
+                continue
+            if getattr(contract, "code", None) == target:
+                return contract
+    return alias
+
+
+def delivery_month(contract):
+    raw = str(getattr(contract, "delivery_month", "") or "").replace("/", "").replace("-", "")
+    return raw if re.fullmatch(r"[0-9]{4}(0[1-9]|1[0-2])", raw) else None
 
 
 def collect_quotes(stock_codes=(), wait_seconds=25, *, sdk=None, clock=None, wait=None, future_snapshot=False, stream=True):
@@ -110,14 +129,19 @@ def collect_quotes(stock_codes=(), wait_seconds=25, *, sdk=None, clock=None, wai
             contract = api.Contracts.Futures.TXF.TXFR1
             result["contract_code"] = str(contract.code)
             if future_snapshot:
-                snaps = api.snapshots([contract])
+                selected = snapshot_contract(api.Contracts.Futures, contract)
+                snaps = api.snapshots([selected])
+                if selected is not contract:
+                    snaps = [row for row in snaps if getattr(row, "code", None) == selected.code]
+                    if snaps:
+                        result["dated_contract_code"] = str(selected.code)
+                    else:
+                        result["status"] = "CONTRACT_MISMATCH"
                 if snaps:
                     snap = snaps[-1]
                     stamp = shioaji_snapshot_time(getattr(snap, "ts", None))
                     price = positive_price(getattr(snap, "close", None))
-                    # Resolve the rolling symbol to the exchange's monthly contract.
-                    delivery_month = getattr(contract, "delivery_month", None)
-                    result.update({"delivery_month": str(delivery_month) if delivery_month else None,
+                    result.update({"delivery_month": delivery_month(selected),
                                    "source":"Shioaji_futures_snapshot", "data_kind":"snapshot", "price":price,
                                    "trade_time":stamp.isoformat() if stamp else None,
                                    "status":quote_status(price, stamp, clock()), "is_live":False,
