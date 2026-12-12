@@ -1,0 +1,146 @@
+"""Compare Flow-in signals with matched controls using archived public daily data."""
+import argparse
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+import json
+from pathlib import Path
+from statistics import median
+import subprocess
+
+from daytrade_flow_in import ASSUMPTIONS, by_session, numeric, screen_stock
+from session_calendar import calendar
+
+COST = Decimal("0.00521")
+
+
+def available(stamp, cutoff):
+    try:
+        recorded = datetime.fromisoformat(stamp)
+        return recorded.tzinfo is not None and recorded < cutoff
+    except (TypeError, ValueError):
+        return False
+
+
+def outcome(row, prior):
+    opening, high, low, close = (numeric(row.get(field), positive=True)
+                                 for field in ("open", "max", "min", "close"))
+    previous = numeric(prior.get("close"), positive=True)
+    if None in (opening, high, low, close, previous) or not low <= min(opening, close) <= max(opening, close) <= high:
+        return "INVALID_OHLC_OR_PREVIOUS_CLOSE", None
+    if opening == high == low:
+        return "ONE_PRICE_SESSION", None
+    return "VALID", {"mfe": (high - opening) / opening, "mae": (low - opening) / opening,
+                     "open_to_close_net": (close - opening) / opening - COST,
+                     "gap_gt_4pct": (opening - previous) / previous > Decimal("0.04")}
+
+
+def summarize(rows):
+    if not rows:
+        return {"n": 0, "status": "INSUFFICIENT_SAMPLE"}
+    return {
+        "n": len(rows),
+        **{f"median_{key}_pct": round(float(100 * median(row[key] for row in rows)), 3)
+           for key in ("mfe", "mae", "open_to_close_net")},
+        "mfe_ge_1_5pct_rate": round(100 * sum(row["mfe"] >= Decimal("0.015") for row in rows) / len(rows), 1),
+        "gap_gt_4pct_rate": round(100 * sum(row["gap_gt_4pct"] for row in rows) / len(rows), 1),
+    }
+
+
+def assess_day(trade_date, morning, publication, evening, identity):
+    cal = calendar("XTAI")
+    cutoff = cal.session_open(trade_date).to_pydatetime()
+    t_minus_one = cal.previous_session(trade_date).date()
+    count = max(ASSUMPTIONS["volume_average_windows"]) + ASSUMPTIONS["flow_lookback_sessions"]
+    days = [stamp.date().isoformat() for stamp in cal.sessions_in_range(
+        t_minus_one - timedelta(days=90), t_minus_one)[-count:]]
+    groups, audits = defaultdict(list), []
+    counts = Counter()
+    if not (available(publication, cutoff)
+            and available(morning.get("collection_completed_at_taipei"), cutoff)
+            and datetime.fromisoformat(morning["collection_completed_at_taipei"]) <= datetime.fromisoformat(publication)):
+        return [], {"SIGNAL_NOT_VERIFIED_BEFORE_OPEN": 1}
+    for symbol, stock in sorted(morning.get("stocks", {}).items()):
+        if len(symbol) != 4 or not symbol.isdecimal() or symbol.startswith("0"):
+            continue
+        prices = by_session(stock.get("daily_ohlcv", {}).get("history", []), symbol, days)
+        flows = by_session(stock.get("institutional", {}).get("history", []), symbol, days)
+        checks = screen_stock(days, prices, flows)["checks"]
+        target = evening.get("stocks", {}).get(symbol, {}).get("daily_ohlcv", {})
+        row = target.get("data") or {}
+        if row.get("date") != trade_date or row.get("stock_id") != symbol:
+            row = {}
+        quality, metrics = outcome(row, prices.get(days[-1], {}))
+        counts[quality] += 1
+        record = identity.get(symbol, {})
+        industry = record.get("industry") if (record.get("source")
+                   and available(record.get("observed_at"), cutoff)) else None
+        restricted = record.get("restriction")
+        if (not record.get("restriction_source") or record.get("restriction_date") != trade_date
+                or not available(record.get("restriction_observed_at"), cutoff)):
+            restricted = None
+        if not industry:
+            counts["INDUSTRY_DATA_GAP"] += 1
+        if restricted not in ("CLEAR", "RESTRICTED"):
+            counts["RESTRICTION_DATA_GAP"] += 1
+        if not industry or restricted == "RESTRICTED" or checks["liquidity"] is not True:
+            continue
+        if None in checks.values():
+            counts["SIGNAL_INPUT_DATA_GAP"] += 1
+            continue
+        cohort = "verified" if restricted == "CLEAR" else "restriction_data_gap"
+        groups[industry, cohort].append((all(checks.values()), metrics))
+    for (industry, cohort), rows in sorted(groups.items()):
+        selected = [row for candidate, row in rows if candidate]
+        controls = [row for candidate, row in rows if not candidate]
+        if len(selected) >= ASSUMPTIONS["min_industry_members"] and controls:
+            audits.append({"trade_date": trade_date, "signal_session": days[-1], "industry": industry,
+                           "cohort": cohort, "candidate_count_before_outcome": len(selected),
+                           "control_count_before_outcome": len(controls),
+                           "candidates": summarize([row for row in selected if row is not None]),
+                           "controls": summarize([row for row in controls if row is not None])})
+        else:
+            counts["NO_MATCHED_GROUP"] += 1
+    return audits, dict(counts)
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True, stderr=subprocess.DEVNULL).strip()
+
+
+def archive(revision, path):
+    try:
+        history = git("log", "--first-parent", "--diff-filter=A", "--format=%H %cI", revision, "--", path)
+        commit, publication = history.splitlines()[-1].split(" ", 1)
+        return json.loads(git("show", f"{commit}:{path}")), publication
+    except (subprocess.CalledProcessError, ValueError, IndexError):
+        return {}, None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-ref", required=True)
+    parser.add_argument("--start", required=True, type=date.fromisoformat)
+    parser.add_argument("--end", required=True, type=date.fromisoformat)
+    parser.add_argument("--identity", type=Path, help="Dated industry and restriction evidence JSON keyed by trade date and symbol")
+    args = parser.parse_args()
+    revision = git("rev-parse", "--verify", "--end-of-options", args.data_ref + "^{commit}")
+    identity = json.loads(args.identity.read_text()) if args.identity else {}
+    counts = Counter()
+    groups = []
+    for stamp in calendar("XTAI").sessions_in_range(args.start, args.end):
+        day = stamp.date().isoformat()
+        morning, publication = archive(revision, f"{day}/morning.json")
+        evening, _ = archive(revision, f"{day}/evening.json")
+        groups_for_day, audit = assess_day(day, morning, publication, evening, identity.get(day, {}))
+        groups.extend(groups_for_day)
+        counts.update(audit)
+    print(json.dumps({"data_revision": revision, "start": args.start.isoformat(),
+                      "end": args.end.isoformat(), "status": "UNVERIFIED",
+                      "cost_bps_assumption": 52.1, "thresholds": "ASSUMPTION",
+                      "limitation": "Daily OHLC cannot verify VWAP/ORB or order of intraday extremes.",
+                      "counts": counts, "matched_groups": groups}, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
