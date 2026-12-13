@@ -125,14 +125,14 @@ def metrics(rows):
             "leading_model": windows["20"]["leading_model"]}
 
 
-def score(formal, replay, actual_loader):
+def score(formal, replay, actual_loader, *, as_of=None):
     groups = {}
     for kind, records in (("formal", formal), ("replay", replay)):
         settled, pending = [], []
         seen = set()
         for record in sorted(records, key=lambda row: row["date"]):
             day = record["date"]
-            if day in seen:
+            if (as_of is not None and day > as_of) or day in seen:
                 continue
             seen.add(day)
             actual = actual_loader(day)

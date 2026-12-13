@@ -35,3 +35,6 @@ Workflow references and upstream revision: `docs/ECC_ADOPTION.md`. No runtime pl
 - 僅 Muse 可對符合上述條件、無私人敏感資料且同倉庫以 `main` 為基底的自有文件 PR，依序轉 Ready、使用正常 GitHub PR 合併流程，然後同步既有 `01_mirror`。轉 Ready 前與合併前都須核對相同的完整 head SHA、變更範圍、CI 全綠、無衝突與分支保護要求。送出合併請求時須指定所查核的預期 head SHA。若 head 或檢查結果變動，重新核對後才可繼續。
 - 若無法從 GitHub 核實 `main` 強制走 PR 且要求通過必要檢查，保留 Draft，交 Cp 人工確認。遇到拒絕或權限不足時停止，不改用權限更高的身分。
 - 只有在確認 PR 已合併，且刪除操作可限定遠端 head ref 仍指向該已查核 SHA 時，才可刪除該 PR 的同倉庫專用來源分支。保護分支、預設分支、資料分支、共用分支及用途不明分支一律保留。鏡像限已核准的 Drive 目的地與檔案清單，向 Cp 回報實際結果。此授權不包含直接 push `main`、管理員合併、略過保護規則、變更權限、token 或排程。
+## 互動修復與稽核入口
+
+處理修復工單時，從 repo 根目錄執行 `python -m scripts.repair_session --mode interactive`。依輸出的下一個可執行動作補證據，再用 `--attempts` 指向本次紀錄重查。排程 Teacher Evidence Audit 由 `report_handoff.py` 呼叫同一個 gate。CONTINUE 仍有待辦，WAIT 表示已提供當次阻擋與重試條件或有持久阻擋證據。此入口只讀取工單與嘗試紀錄。

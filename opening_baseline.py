@@ -62,7 +62,8 @@ def forecast(bundle):
     if (not date or row.get("source_date") != date or row.get("status") != "PASS"
             or isinstance(close, bool) or not isinstance(close, (int, float))
             or not math.isfinite(close) or close <= 0):
-        return {"status": "MISSING_VERIFIED_PREVIOUS_CLOSE", "model_revision": MODEL_REVISION, "models": {}}
+        return {"status": "MISSING_VERIFIED_PREVIOUS_CLOSE", "model_revision": MODEL_REVISION,
+                "v1_status": "MISSING_VERIFIED_PREVIOUS_CLOSE", "models": {}}
     adr = bundle.get("us_regular_close", {}).get("TSM_ADR", {})
     pct = adr.get("change_pct")
     warnings = []
@@ -88,7 +89,9 @@ def forecast(bundle):
                 "night_last": price, "settlement_reference": reference,
                 "source": tx.get("source"), "trade_time": tx.get("trade_time"),
                 "limitation": "One-for-one TX return mapping; basis changes and timing gaps remain."}
-    if price is not None and "V1-TX-ZERO-BASIS" not in models:
+    v1_status = ("PASS" if "V1-TX-ZERO-BASIS" in models else
+                 "MISSING_COMPLETED_NIGHT_OBSERVATION" if price is None else "MISSING_FUTURES_REFERENCE")
+    if v1_status == "MISSING_FUTURES_REFERENCE":
         warnings.append("TX_SAME_CONTRACT_DAY_SETTLEMENT_UNAVAILABLE")
     factors = cross_factors(bundle, CANDIDATE_WEIGHTS)
     if "V1-TX-ZERO-BASIS" in models:
@@ -104,7 +107,7 @@ def forecast(bundle):
             "formula": "0.75 * V2 return", "limitation": "Post-replay candidate; prospective evaluation required."}
     return {"warnings": warnings, "status": "UNCALIBRATED", "previous_session": date,
             "source": row.get("source"), "previous_close": close,
-            "model_revision": MODEL_REVISION,
+            "model_revision": MODEL_REVISION, "v1_status": v1_status,
             "models": models,
             "interval": None, "confidence": None,
             "formal_sample_eligible": False,

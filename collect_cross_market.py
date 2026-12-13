@@ -20,6 +20,8 @@ from session_calendar import completed_session
 from regional_quotes import collect_asia, select_regional, regional_usable
 
 TW = ZoneInfo("Asia/Taipei")
+SEC_TICKER_URL = "https://www.sec.gov/files/company_tickers.json"
+SEC_USER_AGENT = "tw-stock-agent public market research (contact: https://github.com/champion5566/tw-stock-agent/issues/41)"
 ASSETS = {
     "us": {
         "indices": {"SP500":"^GSPC", "NASDAQ":"^IXIC", "SOX":"^SOX", "VIX":"^VIX"},
@@ -126,10 +128,10 @@ def completed_us_close(ticker, checked):
 def security_identity(checked):
     # Current security master is separate from the identity of any old position.
     from regional_quotes import get
-    master = get('https://www.sec.gov/files/company_tickers.json').json()
+    master = get(SEC_TICKER_URL, headers={"User-Agent": SEC_USER_AGENT, "Accept": "application/json"}).json()
     row = next((r for r in master.values() if r.get('ticker') == 'SPCX'), None)
     return {'SPCX':{'status':'VERIFIED_CURRENT_SECURITY' if row else 'UNVERIFIABLE',
-                   'record':row, 'source_url':'https://www.sec.gov/files/company_tickers.json',
+                   'record':row, 'source_url':SEC_TICKER_URL,
                    'verified_at_taipei':checked.isoformat(), 'historical_position_mapping':'NOT_VERIFIED_DO_NOT_REASSIGN'}}
 
 
