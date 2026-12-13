@@ -42,7 +42,7 @@ function latestReports(sha, getJson) {
   throw new Error("Missing published morning or evening report");
 }
 
-function openPrSummary(getJson) {
+function openPrSummary(getJson, patrol) {
   const rows = [];
   for (let page = 1; ; page++) {
     const batch = getJson(API + "/pulls?state=open&per_page=100&page=" + page);
@@ -51,6 +51,9 @@ function openPrSummary(getJson) {
     if (batch.length < 100) break;
   }
   rows.sort((a, b) => a.number - b.number);
+  patrol.prs = rows.map(row => row.number);
+  if (patrol.prs.some(n => !Number.isSafeInteger(n) || n <= 0)
+      || new Set(patrol.prs).size !== rows.length) throw new Error("Invalid PR list");
   const lines = rows.map(row => {
     const title = row.title.replace(/[\r\n]+/g, " ");
     return "- #" + row.number + " " + (row.draft ? "(Draft) " : "") + title + " — " + row.html_url;
@@ -58,9 +61,10 @@ function openPrSummary(getJson) {
   return "# Open pull requests\n\n" + (lines.length ? lines.join("\n") : "No open pull requests.") + "\n";
 }
 
-function prepareMirror(fetchText) {
+function prepareMirror(fetchText, patrol = {}) {
   const getJson = url => JSON.parse(fetchText(url));
   const main = revision("main", getJson);
+  patrol.main = main;
   const snapshots = revision("data/snapshots", getJson);
   const paths = latestReports(snapshots, getJson);
   const files = {};
@@ -76,7 +80,7 @@ function prepareMirror(fetchText) {
     }
     files[slot + "-latest.json"] = body;
   }
-  files["open_prs_summary.md"] = openPrSummary(getJson);
+  files["open_prs_summary.md"] = openPrSummary(getJson, patrol);
   return files;
 }
 
@@ -97,6 +101,36 @@ function applyMirror(folder, files) {
   return changes.map(change => change.name);
 }
 
+function generatePatrolStatus(now, patrol, modified, inbox) {
+  const generated = new Date(now + 8 * 3600000).toISOString().slice(0, 19) + "+08:00";
+  const stale = modified.some(t => now - t > 86400000);
+  const invalid = modified.length !== MAIN_FILES.length + 3
+    || modified.some(t => !Number.isFinite(t) || t > now);
+  const error = invalid || inbox === null || !patrol.complete;
+  // JSON-quote names so line breaks and delimiters cannot introduce new fields.
+  const names = inbox === null ? "UNKNOWN" : inbox.length
+    ? JSON.stringify(inbox.slice().sort()).replace(/[\u0085\u2028\u2029]/g, c =>
+      "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")) : "NONE";
+  return [
+    "generated_at_taipei: " + generated,
+    "main_head: " + (patrol.main || "UNKNOWN"),
+    "mirror_stale: " + (stale ? "TRUE" : invalid ? "UNKNOWN" : "FALSE"),
+    "open_pr_count: " + (patrol.prs ? patrol.prs.length : "UNKNOWN"),
+    "open_prs: " + (patrol.prs ? patrol.prs.map(n => "#" + n).join(", ") || "NONE" : "UNKNOWN"),
+    "inbox_files: " + names,
+    "status: " + (error ? "ERROR" : stale || inbox.length ? "WARN" : "GREEN"),
+  ].join("\n") + "\n";
+}
+
+function readInbox() {
+  const id = PropertiesService.getScriptProperties().getProperty("INBOX_FOLDER_ID");
+  if (!id || id === TARGET_FOLDER_ID) throw new Error("Configure a separate inbox");
+  const files = DriveApp.getFolderById(id).getFiles();
+  const names = [];
+  while (files.hasNext()) names.push(files.next().getName());
+  return names;
+}
+
 function syncDriveMirror() {
   if (TARGET_FOLDER_ID === "REPLACE_WITH_YOUR_DRIVE_FOLDER_ID") {
     throw new Error("Configure TARGET_FOLDER_ID in your own Apps Script project");
@@ -105,9 +139,26 @@ function syncDriveMirror() {
   if (!lock.tryLock(5000)) return;
   try {
     // Fetch and validate all inputs before making any writes.
-    const files = prepareMirror(download);
-    const changed = applyMirror(DriveApp.getFolderById(TARGET_FOLDER_ID), files);
-    console.log("Mirror updated: " + JSON.stringify(changed));
+    const folder = DriveApp.getFolderById(TARGET_FOLDER_ID);
+    const patrol = {};
+    const modified = [];
+    let inbox = null;
+    try {
+      const files = prepareMirror(download, patrol);
+      const changed = applyMirror(folder, files);
+      console.log("Mirror updated: " + JSON.stringify(changed));
+      for (const name of Object.keys(files)) {
+        const matches = folder.getFilesByName(name);
+        modified.push(matches.next().getLastUpdated().getTime());
+        if (matches.hasNext()) throw new Error("Duplicate mirror filename " + name);
+      }
+      inbox = readInbox();
+      patrol.complete = true;
+    } finally {
+      applyMirror(folder, {
+        "PATROL_TODAY.md": generatePatrolStatus(Date.now(), patrol, modified, inbox),
+      });
+    }
   } finally {
     lock.releaseLock();
   }

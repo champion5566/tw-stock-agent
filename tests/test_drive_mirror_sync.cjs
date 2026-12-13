@@ -70,3 +70,73 @@ test("403, 429, network errors and previews abort staging", () => {
   assert.throws(() => runtime.prepareMirror(url => publicFixture(url).replace('"REPORT"', '"CURRENT_TIME_PREVIEW"')),
     /Unexpected report identity/);
 });
+
+const now = Date.parse("2026-12-13T16:10:00Z");
+const fresh = Array(7).fill(now - 86400000);
+const patrol = { main: sha, prs: [1, 17], complete: true };
+
+test("patrol Taipei rollover, PRs and exact 24h boundary", () => {
+  const text = runtime.generatePatrolStatus(now, patrol, fresh, []);
+  assert.deepEqual(text.trim().split("\n"), [
+    "generated_at_taipei: 2026-12-14T00:10:00+08:00", "main_head: " + sha,
+    "mirror_stale: FALSE", "open_pr_count: 2", "open_prs: #1, #17",
+    "inbox_files: NONE", "status: GREEN",
+  ]);
+  for (let i = 0; i < fresh.length; i++) {
+    const times = fresh.slice();
+    times[i]--;
+    assert.match(runtime.generatePatrolStatus(now, patrol, times, []), /mirror_stale: TRUE[\s\S]*status: WARN/);
+  }
+});
+
+test("untrusted inbox names stay sorted on one line even with embedded fields", () => {
+  const names = ["z\r\nstatus: GREEN\u2028x\u2029", "a,b.md"];
+  const text = runtime.generatePatrolStatus(now, { ...patrol, prs: [] }, fresh, names);
+  const lines = text.trim().split(/[\r\n\u2028\u2029]/);
+  assert.equal(lines.length, 7);
+  assert.equal(lines[4], "open_prs: NONE");
+  assert.deepEqual(JSON.parse(lines[5].slice("inbox_files: ".length)), names.sort());
+  assert.equal(lines[6], "status: WARN");
+});
+
+test("incomplete mirror, bad timestamps or unreadable inbox cannot go green", () => {
+  for (const times of [[], fresh.slice(1), [...fresh.slice(1), NaN], [...fresh.slice(1), now + 1]]) {
+    assert.match(runtime.generatePatrolStatus(now, patrol, times, []), /status: ERROR/);
+  }
+  assert.match(runtime.generatePatrolStatus(now, patrol, fresh, null), /inbox_files: UNKNOWN\nstatus: ERROR/);
+  assert.match(runtime.generatePatrolStatus(now, {}, fresh, []), /open_pr_count: UNKNOWN[\s\S]*status: ERROR/);
+});
+
+test("sync reads direct inbox names only, updates one patrol and preserves core on 403", () => {
+  const contents = new Map();
+  const iterator = rows => ({ hasNext: () => rows.length > 0, next: () => rows.shift() });
+  const folder = {
+    getFilesByName: name => iterator(contents.has(name) ? [{
+      getBlob: () => ({ getDataAsString: () => contents.get(name) }),
+      getLastUpdated: () => new Date(Date.now() - 1000),
+      setContent: text => contents.set(name, text),
+    }] : []),
+    createFile(name, text) { assert.ok(!contents.has(name)); contents.set(name, text); },
+  };
+  let code = 200;
+  const context = vm.createContext({
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: () => "inbox" }) },
+    DriveApp: { getFolderById: id => id === "inbox" ?
+      { getFiles: () => iterator([{ getName: () => "review.md" }]) } : folder },
+    UrlFetchApp: { fetch: url => ({ getResponseCode: () => code, getContentText: () => publicFixture(url) }) },
+  });
+  vm.runInContext(fs.readFileSync("scripts/drive_mirror_sync.gs", "utf8")
+    .replace("REPLACE_WITH_YOUR_DRIVE_FOLDER_ID", "mirror"), context);
+  context.syncDriveMirror();
+  context.syncDriveMirror();
+  assert.equal(contents.size, 8);
+  const name = "PATROL_TODAY.md";
+  assert.match(contents.get(name), /open_prs: #1\ninbox_files: \["review.md"\]\nstatus: WARN/);
+  const core = () => [...contents].filter(([key]) => key !== name);
+  const before = core();
+  code = 403;
+  assert.throws(() => context.syncDriveMirror(), /403/);
+  assert.deepEqual(core(), before);
+  assert.match(contents.get(name), /status: ERROR/);
+});
