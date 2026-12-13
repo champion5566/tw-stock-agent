@@ -67,6 +67,11 @@ function prepareMirror(fetchText, patrol = {}) {
   patrol.main = main;
   const snapshots = revision("data/snapshots", getJson);
   const paths = latestReports(snapshots, getJson);
+  patrol.paths = paths;
+  patrol.requests = getJson(API + "/git/trees/" + main + "?recursive=1");
+  if (patrol.requests.truncated || !Array.isArray(patrol.requests.tree)) {
+    throw new Error("Incomplete preparation request tree");
+  }
   const files = {};
   for (const path of MAIN_FILES) {
     files[path.split("/").pop()] = fetchText(RAW + "/" + main + "/" + path);
@@ -101,11 +106,29 @@ function applyMirror(folder, files) {
   return changes.map(change => change.name);
 }
 
-function generatePatrolStatus(now, patrol, modified, inbox) {
+function dueReports(now, entries) {
+  const due = {};
+  for (const entry of entries) {
+    const match = /^preparation\/requests\/(\d{4}-\d{2}-\d{2})\/(morning|evening)\.json$/.exec(entry.path);
+    if (!match || entry.type !== "blob") continue;
+    const [, day, slot] = match;
+    const target = slot === "morning" ? "08:40" : "23:00";
+    if (Date.parse(day + "T" + target + ":00+08:00") <= now && (!due[slot] || day > due[slot])) {
+      due[slot] = day;
+    }
+  }
+  return due;
+}
+
+function generatePatrolStatus(now, patrol, verified, inbox) {
   const generated = new Date(now + 8 * 3600000).toISOString().slice(0, 19) + "+08:00";
-  const stale = modified.some(t => now - t > 86400000);
-  const invalid = modified.length !== MAIN_FILES.length + 3
-    || modified.some(t => !Number.isFinite(t) || t > now);
+  const stale = verified.some(t => now - t > 86400000);
+  const invalid = verified.length !== MAIN_FILES.length + 3
+    || verified.some(t => !Number.isFinite(t) || t > now);
+  const due = dueReports(now, patrol.requests ? patrol.requests.tree : []);
+  const slots = ["morning", "evening"];
+  const unknown = slots.some(slot => !due[slot] || !patrol.paths || !patrol.paths[slot]);
+  const behind = !unknown && slots.some(slot => patrol.paths[slot].split("/")[1] < due[slot]);
   const error = invalid || inbox === null || !patrol.complete;
   // JSON-quote names so line breaks and delimiters cannot introduce new fields.
   const names = inbox === null ? "UNKNOWN" : inbox.length
@@ -118,7 +141,12 @@ function generatePatrolStatus(now, patrol, modified, inbox) {
     "open_pr_count: " + (patrol.prs ? patrol.prs.length : "UNKNOWN"),
     "open_prs: " + (patrol.prs ? patrol.prs.map(n => "#" + n).join(", ") || "NONE" : "UNKNOWN"),
     "inbox_files: " + names,
-    "status: " + (error ? "ERROR" : stale || inbox.length ? "WARN" : "GREEN"),
+    "sync_health: " + (error ? "ERROR" : "OK"),
+    "content_match: " + (invalid ? "UNKNOWN" : "TRUE"),
+    "expected_report_date: " + slots.map(slot => slot + "=" + (due[slot] || "UNKNOWN")).join(", "),
+    "report_freshness: " + (unknown ? "UNKNOWN" : behind ? "STALE" : "CURRENT"),
+    "delivery_ack: UNKNOWN",
+    "status: " + (error ? "ERROR" : stale || unknown || behind || inbox.length ? "WARN" : "GREEN"),
   ].join("\n") + "\n";
 }
 
@@ -141,7 +169,7 @@ function syncDriveMirror() {
     // Fetch and validate all inputs before making any writes.
     const folder = DriveApp.getFolderById(TARGET_FOLDER_ID);
     const patrol = {};
-    const modified = [];
+    const verified = [];
     let inbox = null;
     try {
       const files = prepareMirror(download, patrol);
@@ -149,14 +177,17 @@ function syncDriveMirror() {
       console.log("Mirror updated: " + JSON.stringify(changed));
       for (const name of Object.keys(files)) {
         const matches = folder.getFilesByName(name);
-        modified.push(matches.next().getLastUpdated().getTime());
+        if (matches.next().getBlob().getDataAsString("UTF-8") !== files[name]) {
+          throw new Error("Mirror readback mismatch " + name);
+        }
+        verified.push(Date.now());
         if (matches.hasNext()) throw new Error("Duplicate mirror filename " + name);
       }
       inbox = readInbox();
       patrol.complete = true;
     } finally {
       applyMirror(folder, {
-        "PATROL_TODAY.md": generatePatrolStatus(Date.now(), patrol, modified, inbox),
+        "PATROL_TODAY.md": generatePatrolStatus(Date.now(), patrol, verified, inbox),
       });
     }
   } finally {

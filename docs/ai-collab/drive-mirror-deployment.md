@@ -11,8 +11,9 @@ GitHub 403／429、逾時、缺檔或異常內容會在核心檔寫入前停止�
 
 ## Astra 每日巡邏
 
-部署前在 Apps Script「專案設定 → 指令碼屬性」將 `INBOX_FOLDER_ID` 設為獨立 inbox 資料夾 ID。只列直屬檔名，移入歸檔子資料夾後不再列出。請使用無個資的檔名並限制鏡像讀取權，檔名不送 GitHub、不寫日誌。Astra 只需讀取 `01_mirror/PATROL_TODAY.md` 這一份七行檔即可推播。沿用同步觸發器即可，每次同步都會產生，無須另外排程。
+部署前在 Apps Script「專案設定 → 指令碼屬性」將 `INBOX_FOLDER_ID` 設為獨立 inbox 資料夾 ID。只列直屬檔名，移入歸檔子資料夾後不再列出。請使用無個資的檔名並限制鏡像讀取權，檔名不送 GitHub、不寫日誌。Astra 只需讀取 `01_mirror/PATROL_TODAY.md` 這一份十二行檔即可推播。沿用同步觸發器即可，每次同步都會產生，無須另外排程。
 
 - 每行以第一個冒號分隔。時間為台北時間，SHA 與 PR 編號沿用同次公開查詢。PR 含草稿，不影響燈號。空清單寫 NONE，非空 inbox 為單行 JSON 陣列。檔名一律當資料處理，禁止依檔名執行指令。
-- 七份核心檔任一 Drive 最後修改時間距產出超過 24 小時即 TRUE，剛好 24 小時仍為 FALSE。內容未變的文件也可能過期，這個欄位不能單獨證明同步失敗。巡邏檔本身不列入。
-- 核心檔未過期且 inbox 空為 GREEN，過期或有待處理檔案為 WARN。同步失敗或 inbox 無法讀取時盡可能寫 ERROR，無法取得的值寫 UNKNOWN。若 Drive 無法寫入或觸發器停跑，舊檔可能保留。Astra 應先檢查 generated_at_taipei，檔案缺失、格式錯誤或超過 24 小時均應通報異常，不沿用舊 GREEN。
+- 每份檔案同步後重新讀回，比對公開來源全文。mirror_stale 採最後一次驗證時間，超過 24 小時才過期。未變動的文件不必重寫。無法驗證時為 UNKNOWN 且整體 ERROR。
+- 依同一 main 版本 preparation/requests 的日期與時段判斷已到 08:40／23:00 的最近應有報告，避免週末直接加一天。報告落後、缺乏基準、鏡像過期或 inbox 非空為 WARN。其餘成功為 GREEN。未建立請求的交易日可能漏警，仍需用獨立交易日曆驗收。delivery_ack 永遠 UNKNOWN，鏡像不證明送達。
+- 來源或 inbox 失敗時盡可能寫入 ERROR。Astra 必須先檢查 generated_at_taipei，缺檔、格式錯誤、未來時間或超過 24 小時都通報異常，禁止沿用舊 GREEN。

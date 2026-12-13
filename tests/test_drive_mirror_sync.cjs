@@ -7,7 +7,12 @@ const runtime = vm.createContext({});
 vm.runInContext(fs.readFileSync("scripts/drive_mirror_sync.gs", "utf8"), runtime);
 const sha = "a".repeat(40);
 
+const tree = ["morning", "evening"].map(slot => ({
+  type: "blob", path: "preparation/requests/2026-12-11/" + slot + ".json",
+}));
+
 function publicFixture(url) {
+  if (url.includes("/git/trees/")) return JSON.stringify({ tree });
   if (url.includes("/commits/")) return JSON.stringify({ sha });
   if (url.includes("/contents/reports?")) return JSON.stringify([
     { type: "dir", name: "2026-12-11" }, { type: "dir", name: "2026-12-12" },
@@ -73,14 +78,17 @@ test("403, 429, network errors and previews abort staging", () => {
 
 const now = Date.parse("2026-12-13T16:10:00Z");
 const fresh = Array(7).fill(now - 86400000);
-const patrol = { main: sha, prs: [1, 17], complete: true };
+const patrol = { main: sha, prs: [1, 17], complete: true, requests: { tree },
+  paths: { morning: "reports/2026-12-11/morning.json", evening: "reports/2026-12-11/evening.json" } };
 
 test("patrol Taipei rollover, PRs and exact 24h boundary", () => {
   const text = runtime.generatePatrolStatus(now, patrol, fresh, []);
   assert.deepEqual(text.trim().split("\n"), [
     "generated_at_taipei: 2026-12-14T00:10:00+08:00", "main_head: " + sha,
     "mirror_stale: FALSE", "open_pr_count: 2", "open_prs: #1, #17",
-    "inbox_files: NONE", "status: GREEN",
+    "inbox_files: NONE", "sync_health: OK", "content_match: TRUE",
+    "expected_report_date: morning=2026-12-11, evening=2026-12-11",
+    "report_freshness: CURRENT", "delivery_ack: UNKNOWN", "status: GREEN",
   ]);
   for (let i = 0; i < fresh.length; i++) {
     const times = fresh.slice();
@@ -93,17 +101,17 @@ test("untrusted inbox names stay sorted on one line even with embedded fields", 
   const names = ["z\r\nstatus: GREEN\u2028x\u2029", "a,b.md"];
   const text = runtime.generatePatrolStatus(now, { ...patrol, prs: [] }, fresh, names);
   const lines = text.trim().split(/[\r\n\u2028\u2029]/);
-  assert.equal(lines.length, 7);
+  assert.equal(lines.length, 12);
   assert.equal(lines[4], "open_prs: NONE");
   assert.deepEqual(JSON.parse(lines[5].slice("inbox_files: ".length)), names.sort());
-  assert.equal(lines[6], "status: WARN");
+  assert.equal(lines[11], "status: WARN");
 });
 
 test("incomplete mirror, bad timestamps or unreadable inbox cannot go green", () => {
   for (const times of [[], fresh.slice(1), [...fresh.slice(1), NaN], [...fresh.slice(1), now + 1]]) {
     assert.match(runtime.generatePatrolStatus(now, patrol, times, []), /status: ERROR/);
   }
-  assert.match(runtime.generatePatrolStatus(now, patrol, fresh, null), /inbox_files: UNKNOWN\nstatus: ERROR/);
+  assert.match(runtime.generatePatrolStatus(now, patrol, fresh, null), /inbox_files: UNKNOWN[\s\S]*status: ERROR/);
   assert.match(runtime.generatePatrolStatus(now, {}, fresh, []), /open_pr_count: UNKNOWN[\s\S]*status: ERROR/);
 });
 
@@ -132,11 +140,23 @@ test("sync reads direct inbox names only, updates one patrol and preserves core 
   context.syncDriveMirror();
   assert.equal(contents.size, 8);
   const name = "PATROL_TODAY.md";
-  assert.match(contents.get(name), /open_prs: #1\ninbox_files: \["review.md"\]\nstatus: WARN/);
+  assert.match(contents.get(name), /open_prs: #1\ninbox_files: \["review.md"\][\s\S]*status: WARN/);
   const core = () => [...contents].filter(([key]) => key !== name);
   const before = core();
   code = 403;
   assert.throws(() => context.syncDriveMirror(), /403/);
   assert.deepEqual(core(), before);
   assert.match(contents.get(name), /status: ERROR/);
+});
+
+test("only due requests advance report expectations, even across a weekend", () => {
+  const monday = { ...patrol, requests: { tree: [...tree, {
+    type: "blob", path: "preparation/requests/2026-12-14/morning.json",
+  }] } };
+  const due = Date.parse("2026-12-14T08:40:00+08:00");
+  const report = t => runtime.generatePatrolStatus(t, monday, Array(7).fill(now), []);
+  assert.match(report(due - 1), /status: GREEN/);
+  assert.match(report(due), /report_freshness: STALE[\s\S]*status: WARN/);
+  assert.throws(() => runtime.prepareMirror(url => url.includes("/git/trees/") ?
+    '{"truncated":true,"tree":[]}' : publicFixture(url)), /Incomplete/);
 });
