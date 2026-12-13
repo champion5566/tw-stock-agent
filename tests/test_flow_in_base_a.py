@@ -45,3 +45,11 @@ class BaseATests(TestCase):
         self.assertEqual(groups[0]["cohort"], "restriction_data_gap")
         self.assertEqual((groups[0]["candidates"]["n"], groups[0]["controls"]["n"]), (2, 1))
         self.assertEqual(counts["RESTRICTION_DATA_GAP"], 4)
+
+    def test_exclusions_distinguish_missing_result_and_invalid_values(self):
+        from flow_in_base_a import dated_outcome
+        row = {"stock_id": "2330", "date": "2026-12-11", "open": 100, "max": 102, "min": 99, "close": 101}
+        target = ("2026-12-11", "2330")
+        self.assertEqual(dated_outcome({**row, "date": "2026-12-10"}, {}, *target)[0], "MISSING_T_CLOSE")
+        self.assertEqual(dated_outcome({**row, "min": 102}, {"close": 100}, *target)[0], "INVALID_T_OHLC")
+        self.assertEqual(dated_outcome(row, {}, *target)[0], "OTHER_OUTCOME_GAP")

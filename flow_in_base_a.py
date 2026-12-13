@@ -12,14 +12,25 @@ from daytrade_flow_in import ASSUMPTIONS, by_session, numeric, screen_stock
 from session_calendar import calendar
 
 COST = Decimal("0.00521")
+GAP_REASONS = {
+    "MISSING_T_CLOSE": "缺 T 日收盤結果",
+    "COLLECTED_AT_OR_AFTER_OPEN": "採集不早於 T 日開盤",
+    "INVALID_T_OHLC": "T 日 OHLC 無效",
+    "OTHER_OUTCOME_GAP": "其他（如前收缺漏或開盤前發布證據不足）",
+}
+
+
+def evidence_time(stamp):
+    try:
+        recorded = datetime.fromisoformat(stamp)
+        return recorded if recorded.tzinfo is not None else None
+    except (TypeError, ValueError):
+        return None
 
 
 def available(stamp, cutoff):
-    try:
-        recorded = datetime.fromisoformat(stamp)
-        return recorded.tzinfo is not None and recorded < cutoff
-    except (TypeError, ValueError):
-        return False
+    recorded = evidence_time(stamp)
+    return recorded is not None and recorded < cutoff
 
 
 def outcome(row, prior):
@@ -33,6 +44,17 @@ def outcome(row, prior):
     return "VALID", {"mfe": (high - opening) / opening, "mae": (low - opening) / opening,
                      "open_to_close_net": (close - opening) / opening - COST,
                      "gap_gt_4pct": (opening - previous) / previous > Decimal("0.04")}
+
+
+def dated_outcome(row, prior, trade_date, symbol):
+    if row.get("date") != trade_date or row.get("stock_id") != symbol or row.get("close") is None:
+        return "MISSING_T_CLOSE", None
+    status, metrics = outcome(row, prior)
+    if status != "INVALID_OHLC_OR_PREVIOUS_CLOSE":
+        return status, metrics
+    # Test T OHLC independently; the actual calculation still requires T−1 close.
+    t_quality, _ = outcome(row, {"close": 1})
+    return ("INVALID_T_OHLC" if t_quality == status else "OTHER_OUTCOME_GAP"), None
 
 
 def summarize(rows):
@@ -56,23 +78,28 @@ def assess_day(trade_date, morning, publication, evening, identity):
         t_minus_one - timedelta(days=90), t_minus_one)[-count:]]
     groups, audits = defaultdict(list), []
     counts = Counter()
-    if not (available(publication, cutoff)
-            and available(morning.get("collection_completed_at_taipei"), cutoff)
-            and datetime.fromisoformat(morning["collection_completed_at_taipei"]) <= datetime.fromisoformat(publication)):
-        return [], {"SIGNAL_NOT_VERIFIED_BEFORE_OPEN": 1}
-    for symbol, stock in sorted(morning.get("stocks", {}).items()):
-        if len(symbol) != 4 or not symbol.isdecimal() or symbol.startswith("0"):
-            continue
+    stocks = {symbol: stock for symbol, stock in morning.get("stocks", {}).items()
+              if len(symbol) == 4 and symbol.isascii() and symbol.isdecimal() and not symbol.startswith("0")}
+    received = evidence_time(morning.get("collection_completed_at_taipei"))
+    published = evidence_time(publication)
+    if not (received and published and received <= published < cutoff):
+        counts["SIGNAL_NOT_VERIFIED_BEFORE_OPEN"] += 1
+        if stocks:
+            # A missing or malformed clock differs from a proven late collection.
+            key = "COLLECTED_AT_OR_AFTER_OPEN" if received and received >= cutoff else "OTHER_OUTCOME_GAP"
+            counts[key] += len(stocks)
+        return [], dict(counts)
+    for symbol, stock in sorted(stocks.items()):
         prices = by_session(stock.get("daily_ohlcv", {}).get("history", []), symbol, days)
         flows = by_session(stock.get("institutional", {}).get("history", []), symbol, days)
         checks = screen_stock(days, prices, flows)["checks"]
         target = evening.get("stocks", {}).get(symbol, {}).get("daily_ohlcv", {})
         row = target.get("data") or {}
-        if row.get("date") != trade_date or row.get("stock_id") != symbol:
-            row = {}
-        quality, metrics = outcome(row, prices.get(days[-1], {}))
+        quality, metrics = dated_outcome(row, prices.get(days[-1], {}), trade_date, symbol)
         counts[quality] += 1
         record = identity.get(symbol, {})
+        if record.get("snapshot_status") == "PREVIEW_ONLY":
+            record = {}
         industry = record.get("industry") if (record.get("source")
                    and available(record.get("observed_at"), cutoff)) else None
         restricted = record.get("restriction")
@@ -123,6 +150,7 @@ def main():
     parser.add_argument("--start", required=True, type=date.fromisoformat)
     parser.add_argument("--end", required=True, type=date.fromisoformat)
     parser.add_argument("--identity", type=Path, help="Dated industry and restriction evidence JSON keyed by trade date and symbol")
+    parser.add_argument("--gap-table", action="store_true", help="Print the outcome exclusions as a Markdown table")
     args = parser.parse_args()
     revision = git("rev-parse", "--verify", "--end-of-options", args.data_ref + "^{commit}")
     identity = json.loads(args.identity.read_text()) if args.identity else {}
@@ -135,11 +163,18 @@ def main():
         groups_for_day, audit = assess_day(day, morning, publication, evening, identity.get(day, {}))
         groups.extend(groups_for_day)
         counts.update(audit)
+    gaps = {key: counts[key] for key in GAP_REASONS}
+    if args.gap_table:
+        print("| 排除原因 | 筆數 |\n|---|---:|")
+        for key, label in GAP_REASONS.items():
+            print(f"| {label} | {gaps[key]} |")
+        print(f"| 一價盤（另列） | {counts['ONE_PRICE_SESSION']} |")
+        return
     print(json.dumps({"data_revision": revision, "start": args.start.isoformat(),
                       "end": args.end.isoformat(), "status": "UNVERIFIED",
                       "cost_bps_assumption": 52.1, "thresholds": "ASSUMPTION",
                       "limitation": "Daily OHLC cannot verify VWAP/ORB or order of intraday extremes.",
-                      "counts": counts, "matched_groups": groups}, ensure_ascii=False, indent=2))
+                      "counts": counts, "outcome_gap_breakdown": gaps, "matched_groups": groups}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
