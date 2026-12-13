@@ -9,6 +9,21 @@ from scripts.publish_overlay import overlay
 
 
 class AsiaScheduleTests(TestCase):
+    def test_topix_fallback_preserves_original_clock_and_declared_delay(self):
+        now = datetime.fromisoformat("2026-12-11T09:10+08:00")
+        clock = "2026-12-11T10:01:15+09:00"
+        naver = {"status": "PASS", "source": "Naver world index quote", "price": 3779.24,
+                 "trade_time": clock, "provider_delay_minutes": 15}
+        with patch("collect_asia_intraday.japan_quote", return_value={"status": "NO_TIMESTAMP"}), \
+                patch("collect_asia_intraday.naver_world", return_value=naver):
+            bundle = collect(lambda: now, dict, lambda ticker: {"status": "ERROR", "ticker": ticker})
+        quote = bundle["markets"]["jp"]["TOPIX"]
+        self.assertEqual(quote["status"], "DELAYED_REFERENCE")
+        self.assertEqual(quote["regional_selection"]["selection_status"], "DELAYED_REFERENCE")
+        self.assertEqual(quote["trade_time"], clock)
+        self.assertEqual(quote["provider_delay_minutes"], 15)
+        self.assertFalse(quote["is_live"])
+
     def test_xTai_window_excludes_holidays_and_night(self):
         for stamp, expected in (("2026-12-11T09:00", True), ("2026-12-11T13:30", True),
                                 ("2026-12-12T09:00", False), ("2026-12-11T13:40", False),

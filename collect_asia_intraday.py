@@ -39,7 +39,14 @@ def actual_topix(checked):
             candidates.append(fetch(code, checked))
         except Exception as exc:
             candidates.append({"status": "ERROR", "error_type": type(exc).__name__})
-    return select_regional(candidates[0], candidates[1], checked)
+    selected = select_regional(candidates[0], candidates[1], checked)
+    if selected["status"] in ("PASS", "DELAYED_REFERENCE"):
+        # Regional quote feeds are observations, even when their timestamp meets
+        # the freshness window. Preserve the provider clock and declared delay.
+        selected["status"] = "DELAYED_REFERENCE"
+        selected["regional_selection"]["selection_status"] = "DELAYED_REFERENCE"
+    return {"source": None, "trade_time": None, "provider_delay_minutes": None,
+            **selected, "is_live": False}
 
 
 def collect(clock, load_tw=mis, load_yahoo=observe, load_topix=actual_topix):
