@@ -47,10 +47,11 @@
 - `2026-12-10 Asia/Taipei`｜`GitHub API 限流 429`｜第一個失敗／未驗證步驟：核對 9 個 PR 時 GitHub MCP 回 429｜實際錯誤：HTTP 429 rate limit｜影響：#43 的 diff、main 部分檔案未讀到，#43／#42／#76／#45／#57 部分主張標未驗證｜證據：核對報告 workspace/verify-pr-dispositions-20261210.md｜恢復條件：限流解除後重查清單內的檔案
 - `2026-12-10 Asia/Taipei`｜`本地 verify.sh 跑不起來`｜第一個失敗／未驗證步驟：Muse 電腦的執行風險檢查攔阻 clone 內容的執行與測試｜實際錯誤：系統禁止執行、測試或在該目錄跑 git 指令｜影響：本地無測試數可用｜證據：Cp 09:20 同意仍被攔阻｜恢復條件：改在 GitHub Actions 跑，以 Actions 實際測試數驗收
 - `2026-12-10 Asia/Taipei`｜`Dot→Muse 自動轉交未驗證`｜第一個失敗／未驗證步驟：Dot 12/9 排了單次驗收，但未驗證能自動轉交 Muse｜實際錯誤：無，屬未驗證｜影響：Dot 線索仍需 Cp 轉貼｜證據：Dot 審查 H14｜恢復條件：驗證通過前不寫成已打通
-- `2026-12-10 Asia/Taipei`｜`Gemini 無 GitHub 權限`｜第一個失敗／未驗證步驟：Gemini 網頁／App 無 GitHub OAuth／API，不能寫入 repo，也不能保證讀到最新原始檔｜實際錯誤：無，屬權限邊界｜影響：Gemini 開工讀不到最新交接檔｜證據：Gemini 2026-12-10 回覆｜恢復條件：Muse 每日 09:00（晨報後）把檔案鏡像到 Drive「AI 協作／01_mirror」資料夾（排程 ai-collab-drive-mirror-sync），PR 合併後再手動同步一次，Gemini 在 Drive 讀
+- `2026-12-10 Asia/Taipei`｜`Gemini 無 GitHub 權限`｜第一個失敗／未驗證步驟：Gemini 網頁／App 無 GitHub OAuth／API，不能寫入 repo，也不能保證讀到最新原始檔｜實際錯誤：無，屬權限邊界｜影響：Gemini 開工讀不到最新交接檔｜證據：Gemini 2026-12-10 回覆｜恢復條件：Drive「AI 協作／01_mirror」預定由 Muse 每日 09:00 Asia/Taipei 同步（排程名稱 `ai-collab-drive-mirror-sync`），PR 合併後再手動同步一次。repo 無該排程設定，外部排程狀態須從實際排程設定與執行紀錄查核。
 
 ## 已決定的事（不要重開）
 
+- `2026-12-10 Asia/Taipei`｜授權邊界稽核：PR #91（`4c00473`）記錄 Muse 對純文件 PR 的 Ready、合併、刪分支、同步及回報授權。Cp 後續要求依 [AGENTS.md](../../AGENTS.md#純說明文件-pr-的有限授權) 的檔案白名單與合併條件執行。原先涵蓋 `docs/ai-collab/` 的說法由此收斂，交接區與所有治理、授權或排程變更須由 Cp 人工確認。#91 未變更 Actions 權限或 token scope。
 - `2026-12-12 Asia/Taipei`｜v3 工程分工與控制面｜程式、YAML、資料異常由 Codex 第一線鑑識，使用 Python 整理數據及自檢證據。策略假設、統計檢定、治理及架構取捨才交 Neon 審查。功能／修復 PR 的摘要放 PR Description，兩份共用交接檔由獨立純文件 PR 更新。確定性的鏡像同步與 CI 檢查交腳本，Muse 核對證據包、依 Cp 決定操作合併並跨系統通知。Codex 不自行合併、改治理紅線或調策略參數，未驗證的模型假設維持原標示。
 
 - `2026-12-10 Asia/Taipei`｜決定：授權擴大——純文件／交接紀錄更新 PR（docs/ai-collab/、策略紀錄）只要 CI 全綠、無衝突、未動 workflows 與排程、無私人敏感資料，Muse 直接轉 Ready、合併、刪分支、同步 01_mirror，做完給 Cp 3 行結果，不用等點頭｜原因與依據：Cp 2026-12-10 正式調整授權原則，以省時間為優先｜適用範圍：純文件 PR｜只有在 Cp 明確收回時重議
@@ -78,7 +79,7 @@
 | --- | --- | --- | --- |
 | 分工表 | Drive「AI 協作」／三個 AI 分工表.xlsx | v3，2026-12-10 | 主責只憑證據改 |
 | 共用交接區 | docs/ai-collab/CONTINUITY.md、NEXT_ACTION.md、HANDOFF.md | main，PR #84（0c13f16） | 真相來源在 GitHub |
-| Drive 鏡像 | Drive「AI 協作／01_mirror」／CONTINUITY.md、NEXT_ACTION.md、晨夜報 JSON、daytrade-flow-in-v0.1.md、open_prs_summary.md | 每日 09:00 同步＋合併後手動同步 | 只供 Gemini 讀，不在 Drive 改 |
+| Drive 鏡像 | Drive「AI 協作／01_mirror」／CONTINUITY.md、NEXT_ACTION.md、晨夜報 JSON、daytrade-flow-in-v0.1.md、open_prs_summary.md | 目標每日 09:00 Asia/Taipei（01:00 UTC）＋合併後手動同步。外部排程尚未核實 | 只供 Gemini 讀，不在 Drive 改 |
 | 晨夜報 | reports/2026-12-10/morning.json 等，data/snapshots 分支 | 2026-12-10 晨報 DATA_PARTIAL（日經 DELAYED） | 送達 ACK 為 UNKNOWN，不謊稱已送達 |
 | 模型狀態 | ledger/model_scoreboard.json | UNCALIBRATED，formal_sample_eligible=false | 不當預測 |
 
