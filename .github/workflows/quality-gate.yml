@@ -28,3 +28,36 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate shell syntax
         run: bash -n scripts/publish_snapshots.sh
+  handoff-boundary:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reject mixed handoff changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+          before=$(gh api "$endpoint" --jq '[.head.sha, .base.sha, .changed_files] | @tsv')
+          read -r head base count <<< "$before"
+          if [[ "$head" != "$PR_HEAD" || "$base" != "$PR_BASE" ]]; then
+            echo "::error::PR 版本已更新，請使用新版本的 CI 檢查。"
+            exit 1
+          fi
+          gh api --paginate --slurp "$endpoint/files?per_page=100" > "$RUNNER_TEMP/pr-files.json"
+          after=$(gh api "$endpoint" --jq '[.head.sha, .base.sha, .changed_files] | @tsv')
+          if [[ "$before" != "$after" ]]; then
+            echo "::error::取得檔案清單時 PR 發生變更，請重跑。"
+            exit 1
+          fi
+          python scripts/check_handoff_pr.py --expected-count "$count" < "$RUNNER_TEMP/pr-files.json"
