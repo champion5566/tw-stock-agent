@@ -9,6 +9,22 @@ const MAIN_FILES = [
   "docs/strategy/daytrade-flow-in-v0.1.md",
 ];
 
+// Export only bounded numbers. A 403 alone does not identify a rate limit.
+function quotaEvidence(response) {
+  const headers = {};
+  for (const [name, value] of Object.entries(response.getHeaders())) {
+    if (/^\d{1,10}$/.test(String(value)) && !Array.isArray(value)) {
+      headers[name.toLowerCase()] = Number(value);
+    }
+  }
+  const remaining = headers["x-ratelimit-remaining"] ?? null;
+  const retry = headers["retry-after"] ?? null;
+  return {
+    signal: remaining === 0 ? "QUOTA_EXHAUSTED" : retry !== null ? "RETRY_AFTER" : "UNKNOWN",
+    remaining, reset_epoch: headers["x-ratelimit-reset"] ?? null, retry_seconds: retry,
+  };
+}
+
 function download(url) {
   let response;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -21,6 +37,11 @@ function download(url) {
     }
     const status = response.getResponseCode();
     if (status === 200) break;
+    if (status === 403 || status === 429) {
+      const error = new Error("HTTP " + status);
+      if (response.getHeaders) error.quota = quotaEvidence(response);
+      throw error;
+    }
     if (attempt || ![502, 503, 504].includes(status)) throw new Error("HTTP " + status);
     Utilities.sleep(1000);
   }
@@ -250,6 +271,8 @@ function generatePatrolStatus(now, patrol, verified, inbox) {
     "report_freshness: " + (unknown ? "UNKNOWN" : behind ? "STALE" : "CURRENT"),
     "delivery_ack: UNKNOWN",
     "intraday: " + JSON.stringify(watch),
+    "patrol_version: 2",
+    ...(patrol.quota ? ["http_quota: " + JSON.stringify(patrol.quota)] : []),
     "alert_codes: " + (patrol.failure || alerts.join(",") || "NONE"),
     "status: " + (error ? "ERROR" : alerts.length ? "WARN" : "GREEN"),
   ].join("\n") + "\n";
@@ -298,6 +321,7 @@ function syncDriveMirror() {
       patrol.complete = true;
     } catch (error) {
       // Never export an exception message, Drive ID or unverified downstream alarms.
+      patrol.quota = error.quota;
       const http = /^HTTP (\d{3})$/.exec(error.message);
       patrol.failure = patrol.stage + (http ? "_HTTP_" + http[1] :
         error.message === "FETCH_FAILED" ? "_FETCH_FAILED" : "_ERROR");

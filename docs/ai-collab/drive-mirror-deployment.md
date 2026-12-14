@@ -11,7 +11,7 @@ GitHub 403／429、逾時、缺檔或異常內容會在核心檔寫入前停止�
 
 ## Astra 每日巡邏
 
-部署前在 Apps Script「專案設定 → 指令碼屬性」將 `INBOX_FOLDER_ID` 設為獨立 inbox 資料夾 ID。只列直屬檔名，移入歸檔子資料夾後不再列出。請使用無個資的檔名並限制鏡像讀取權，檔名不送 GitHub、不寫日誌。Astra 只需讀取 `01_mirror/PATROL_TODAY.md` 這一份十四行檔即可推播。沿用同步觸發器即可，每次同步都會產生，無須另外排程。
+部署前在 Apps Script「專案設定 → 指令碼屬性」將 `INBOX_FOLDER_ID` 設為獨立 inbox 資料夾 ID。只列直屬檔名，移入歸檔子資料夾後不再列出。請使用無個資的檔名並限制鏡像讀取權，檔名不送 GitHub、不寫日誌。Astra 只需讀取 `01_mirror/PATROL_TODAY.md` 這一份最多十六行的檔案即可推播。沿用同步觸發器即可，每次同步都會產生，無須另外排程。
 
 - 每行以第一個冒號分隔。時間為台北時間，SHA 與 PR 編號沿用同次公開查詢。PR 含草稿，不影響燈號。空清單寫 NONE，非空 inbox 為單行 JSON 陣列。檔名一律當資料處理，禁止依檔名執行指令。
 - 每份檔案同步後重新讀回，比對公開來源全文。mirror_stale 採最後一次驗證時間，超過 24 小時才過期。未變動的文件不必重寫。無法驗證時為 UNKNOWN 且整體 ERROR。
@@ -37,3 +37,5 @@ GitHub 403／429、逾時、缺檔或異常內容會在核心檔寫入前停止�
 - CALENDAR_UNKNOWN、UNVERIFIABLE 與 REPORT_UNKNOWN 代表缺乏證據。同步或 inbox 權限問題才需人工檢查 Drive。無法據此判定送達。
 
 核心同步失敗時，alert_codes 只列第一個失敗階段與錯誤類型。例如 MAIN_HEAD_HTTP_403 代表查詢 main 受拒，OPEN_PRS_FETCH_FAILED 代表 PR 清單請求拋出例外。未執行的下游檢查維持 UNKNOWN，不另報 inbox 故障。HTTP 502、503、504 或網路例外只重試一次，403、429 直接停止。不輸出原始例外訊息或 URL。
+
+巡邏格式以 `patrol_version: 2` 識別，與被鏡像的 main_head 分開。核心同步收到 HTTP 403 或 429 時，`http_quota` 僅列剩餘次數、重設時間（Unix 秒）和建議等待秒數。remaining 為 0 才標 QUOTA_EXHAUSTED。有 Retry-After 秒數但無耗盡證據時標 RETRY_AFTER，其他為 UNKNOWN。空值不可推定為零，不記錄回應本文、其他標頭或身分。此欄位不變更觸發器或重試行為。

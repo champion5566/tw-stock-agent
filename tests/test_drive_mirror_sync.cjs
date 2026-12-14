@@ -86,7 +86,7 @@ test("patrol Taipei rollover, PRs and exact 24h boundary", () => {
     "mirror_stale: FALSE", "open_pr_count: 2", "open_prs: #1, #17",
     "inbox_files: NONE", "sync_health: OK", "content_match: TRUE",
     "expected_report_date: morning=2026-12-11, evening=2026-12-11",
-    "report_freshness: CURRENT", "delivery_ack: UNKNOWN", 'intraday: {"status":"NOT_DUE"}', "alert_codes: NONE", "status: GREEN",
+    "report_freshness: CURRENT", "delivery_ack: UNKNOWN", 'intraday: {"status":"NOT_DUE"}', "patrol_version: 2", "alert_codes: NONE", "status: GREEN",
   ]);
   for (let i = 0; i < fresh.length; i++) {
     const times = fresh.slice();
@@ -99,10 +99,10 @@ test("untrusted inbox names stay sorted on one line even with embedded fields", 
   const names = ["z\r\nstatus: GREEN\u2028x\u2029", "a,b.md"];
   const text = runtime.generatePatrolStatus(now, { ...patrol, prs: [] }, fresh, names);
   const lines = text.trim().split(/[\r\n\u2028\u2029]/);
-  assert.equal(lines.length, 14);
+  assert.equal(lines.length, 15);
   assert.equal(lines[4], "open_prs: NONE");
   assert.deepEqual(JSON.parse(lines[5].slice("inbox_files: ".length)), names.sort());
-  assert.equal(lines[13], "status: WARN");
+  assert.equal(lines[14], "status: WARN");
 });
 
 test("incomplete mirror, bad timestamps or unreadable inbox cannot go green", () => {
@@ -130,7 +130,9 @@ test("sync reads direct inbox names only, updates one patrol and preserves core 
     PropertiesService: { getScriptProperties: () => ({ getProperty: () => "inbox" }) },
     DriveApp: { getFolderById: id => id === "inbox" ?
       { getFiles: () => iterator([{ getName: () => "review.md" }]) } : folder },
-    UrlFetchApp: { fetch: url => ({ getResponseCode: () => code, getContentText: () => publicFixture(url) }) },
+    UrlFetchApp: { fetch: url => ({ getResponseCode: () => code,
+      getHeaders: () => ({ "X-RateLimit-Remaining": "0", "Set-Cookie": "private detail" }),
+      getContentText: () => publicFixture(url) }) },
   });
   vm.runInContext(fs.readFileSync("scripts/drive_mirror_sync.gs", "utf8")
     .replace("REPLACE_WITH_YOUR_DRIVE_FOLDER_ID", "mirror"), context);
@@ -145,6 +147,9 @@ test("sync reads direct inbox names only, updates one patrol and preserves core 
   assert.throws(() => context.syncDriveMirror(), /403/);
   assert.deepEqual(core(), before);
   assert.match(contents.get(name), /alert_codes: MAIN_HEAD_HTTP_403\nstatus: ERROR/);
+  assert.match(contents.get(name), /http_quota: .*QUOTA_EXHAUSTED/);
+  assert.doesNotMatch(contents.get(name), /private detail|Set-Cookie/);
+  assert.equal(contents.get(name).trim().split("\n").length, 16);
   context.UrlFetchApp.fetch = url => {
     if (url.includes("/pulls?")) throw new Error("private detail");
     return { getResponseCode: () => 200, getContentText: () => publicFixture(url) };
@@ -266,4 +271,19 @@ test("transient failures retry once at most, permission and rate errors stop", (
     else assert.equal(ctx.download("fixture"), "ok");
     assert.equal(calls, code < 500 ? 1 : 2);
   }
+});
+
+test("quota signals require evidence and never echo untrusted headers", () => {
+  const quota = headers => runtime.quotaEvidence({ getHeaders: () => headers });
+  assert.equal(quota({}).signal, "UNKNOWN");
+  assert.equal(quota({ "X-RateLimit-Remaining": "17" }).signal, "UNKNOWN");
+  const retry = quota({ "Retry-After": "60", "X-Ratelimit-Reset": "1797238244" });
+  assert.equal(retry.signal, "RETRY_AFTER");
+  assert.equal(retry.retry_seconds, 60);
+  assert.equal(retry.reset_epoch, 1797238244);
+  const invalid = quota({ "retry-after": "10\nstatus: GREEN", "x-ratelimit-remaining": "",
+    "x-ratelimit-reset": ["0"], Authorization: "private detail" });
+  assert.equal(invalid.signal, "UNKNOWN");
+  assert.equal(invalid.reset_epoch, null);
+  assert.doesNotMatch(JSON.stringify(invalid), /GREEN|private/);
 });
