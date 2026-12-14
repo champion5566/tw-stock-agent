@@ -10,9 +10,20 @@ const MAIN_FILES = [
 ];
 
 function download(url) {
-  const response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-  const status = response.getResponseCode();
-  if (status !== 200) throw new Error("HTTP " + status + " " + url);
+  let response;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    } catch (error) {
+      if (attempt) throw new Error("FETCH_FAILED");
+      Utilities.sleep(1000);
+      continue;
+    }
+    const status = response.getResponseCode();
+    if (status === 200) break;
+    if (attempt || ![502, 503, 504].includes(status)) throw new Error("HTTP " + status);
+    Utilities.sleep(1000);
+  }
   const body = response.getContentText("UTF-8");
   if (!body.trim()) throw new Error("Empty body " + url);
   return body;
@@ -24,22 +35,20 @@ function revision(branch, getJson) {
   return sha;
 }
 
-function latestReports(sha, getJson) {
-  const base = API + "/contents/reports";
-  const days = getJson(base + "?ref=" + sha)
-    .filter(item => item.type === "dir" && /^\d{4}-\d{2}-\d{2}$/.test(item.name))
-    .map(item => item.name).sort().reverse();
+function treeAt(sha, getJson) {
+  const result = getJson(API + "/git/trees/" + sha + "?recursive=1");
+  if (result.truncated !== false || !Array.isArray(result.tree)) throw new Error("Incomplete Git tree");
+  return result.tree;
+}
+
+function latestReports(entries) {
   const paths = {};
-  for (const day of days) {
-    const entries = getJson(base + "/" + day + "?ref=" + sha);
-    for (const slot of ["morning", "evening"]) {
-      if (!paths[slot] && entries.some(item => item.type === "file" && item.name === slot + ".json")) {
-        paths[slot] = "reports/" + day + "/" + slot + ".json";
-      }
-    }
-    if (paths.morning && paths.evening) return paths;
+  for (const { type, path } of entries) {
+    const match = /^reports\/\d{4}-\d{2}-\d{2}\/(morning|evening)\.json$/.exec(path);
+    if (type === "blob" && match && path > (paths[match[1]] || "")) paths[match[1]] = path;
   }
-  throw new Error("Missing published morning or evening report");
+  if (!paths.morning || !paths.evening) throw new Error("Missing published morning or evening report");
+  return paths;
 }
 
 function openPrSummary(getJson, patrol) {
@@ -63,19 +72,24 @@ function openPrSummary(getJson, patrol) {
 
 function prepareMirror(fetchText, patrol = {}) {
   const getJson = url => JSON.parse(fetchText(url));
+  patrol.stage = "MAIN_HEAD";
   const main = revision("main", getJson);
   patrol.main = main;
+  patrol.stage = "SNAPSHOT_HEAD";
   const snapshots = revision("data/snapshots", getJson);
-  const paths = latestReports(snapshots, getJson);
+  patrol.snapshots = snapshots;
+  patrol.stage = "SNAPSHOT_TREE";
+  patrol.entries = treeAt(snapshots, getJson);
+  const paths = latestReports(patrol.entries);
   patrol.paths = paths;
-  patrol.requests = getJson(API + "/git/trees/" + main + "?recursive=1");
-  if (patrol.requests.truncated || !Array.isArray(patrol.requests.tree)) {
-    throw new Error("Incomplete preparation request tree");
-  }
+  patrol.stage = "MAIN_TREE";
+  patrol.requests = treeAt(main, getJson);
   const files = {};
+  patrol.stage = "DOCUMENTS";
   for (const path of MAIN_FILES) {
     files[path.split("/").pop()] = fetchText(RAW + "/" + main + "/" + path);
   }
+  patrol.stage = "REPORTS";
   for (const slot of ["morning", "evening"]) {
     const body = fetchText(RAW + "/" + snapshots + "/" + paths[slot]);
     const report = JSON.parse(body);
@@ -85,6 +99,7 @@ function prepareMirror(fetchText, patrol = {}) {
     }
     files[slot + "-latest.json"] = body;
   }
+  patrol.stage = "OPEN_PRS";
   files["open_prs_summary.md"] = openPrSummary(getJson, patrol);
   return files;
 }
@@ -106,13 +121,21 @@ function applyMirror(folder, files) {
   return changes.map(change => change.name);
 }
 
-function dueReports(now, entries) {
+function dueReports(now, entries, session) {
   const due = {};
+  const today = new Date(now + 8 * 3600000).toISOString().slice(0, 10);
+  const deadlines = { morning: "08:40", evening: "23:00" };
+  if (session === "SESSION") {
+    for (const [slot, deadline] of Object.entries(deadlines)) {
+      if (now >= Date.parse(today + "T" + deadline + ":00+08:00")) due[slot] = today;
+    }
+  }
   for (const entry of entries) {
     const match = /^preparation\/requests\/(\d{4}-\d{2}-\d{2})\/(morning|evening)\.json$/.exec(entry.path);
     if (!match || entry.type !== "blob") continue;
     const [, day, slot] = match;
-    const target = slot === "morning" ? "08:40" : "23:00";
+    if (day === today && session === "MARKET_CLOSED") continue;
+    const target = deadlines[slot];
     if (Date.parse(day + "T" + target + ":00+08:00") <= now && (!due[slot] || day > due[slot])) {
       due[slot] = day;
     }
@@ -120,15 +143,95 @@ function dueReports(now, entries) {
   return due;
 }
 
+// Monitor from the existing mirror trigger, independently of the collector runner.
+// Slots describe actual observation time, never an inferred GitHub scheduled time.
+function intradayCoverage(now, day, runs, samples) {
+  const start = Date.parse(day + "T09:00:00+08:00");
+  const width = 600000;
+  const due = Math.max(0, Math.min(28, Math.floor((now - start) / width)));
+  const seen = new Map();
+  for (const sample of samples) {
+    const stamp = sample.collected_at_taipei;
+    const index = Math.floor((Date.parse(stamp) - start) / width);
+    if (sample.schema_version !== "asia-intraday-v1" || !/\+08:00$/.test(stamp)
+        || !Number.isInteger(index) || index < 0 || index >= 28
+        || !["PARTIAL", "PASS"].includes(sample.status)) throw new Error("Invalid observation");
+    if (index < due && seen.get(index) !== "PASS") seen.set(index, sample.status);
+  }
+  const gaps = [];
+  for (let i = 0; i < due; i++) {
+    if (!seen.has(i)) gaps.push(new Date(start + i * width + 8 * 3600000).toISOString().slice(11, 16));
+  }
+  const partial = [...seen.values()].filter(status => status === "PARTIAL").length;
+  const status = !due ? "NOT_DUE" : !runs.length ? "NO_RUN" :
+    !seen.size ? "NO_SNAPSHOT" : gaps.length ? "GAPS" : "COVERED";
+  return { status, runs: runs.length, due, observed: seen.size, partial, gaps };
+}
+
+function sessionStatus(now, snapshots, fetchText) {
+  const local = new Date(now + 8 * 3600000);
+  const day = local.toISOString().slice(0, 10);
+  if ([0, 6].includes(local.getUTCDay())) return "MARKET_CLOSED";
+  if (now < Date.parse(day + "T08:40:00+08:00")) return "NOT_DUE";
+  try {
+    const daily = JSON.parse(fetchText(RAW + "/" + snapshots + "/evaluations/daily-audit-latest.json"));
+    if (daily.date === day && ["SESSION", "MARKET_CLOSED"].includes(daily.session_status)) {
+      return daily.session_status;
+    }
+    return "CALENDAR_UNKNOWN";
+  } catch (error) {
+    return "UNVERIFIABLE";
+  }
+}
+
+function intradayWatch(now, patrol, fetchText) {
+  if (patrol.session !== "SESSION") return { status: patrol.session };
+  const day = new Date(now + 8 * 3600000).toISOString().slice(0, 10);
+  if (now < Date.parse(day + "T09:10:00+08:00")) return { status: "NOT_DUE" };
+  try {
+    const get = url => JSON.parse(fetchText(url));
+    const page = get(API + "/actions/workflows/asia-intraday.yml/runs?branch=main&event=schedule&per_page=100&created=" + day);
+    const runs = page.workflow_runs;
+    if (!Array.isArray(runs) || runs.length !== page.total_count) throw new Error("Incomplete run list");
+    if (!runs.length) return intradayCoverage(now, day, runs, []);
+    const prefix = day + "/observations/asia-intraday/";
+    const ids = new Set(runs.map(run => String(run.id)));
+    const samples = [];
+    for (const { type, path } of patrol.entries) {
+      if (type !== "blob" || !path.startsWith(prefix)) continue;
+      const match = /^(\d+)-\d+-[a-f0-9]{32}\.json$/.exec(path.slice(prefix.length));
+      if (match && ids.has(match[1])) samples.push(get(RAW + "/" + patrol.snapshots + "/" + path));
+    }
+    return intradayCoverage(now, day, runs, samples);
+  } catch (error) {
+    // A separate telemetry failure must not interrupt the seven-file mirror.
+    return { status: "UNVERIFIABLE" };
+  }
+}
+
 function generatePatrolStatus(now, patrol, verified, inbox) {
   const generated = new Date(now + 8 * 3600000).toISOString().slice(0, 19) + "+08:00";
   const stale = verified.some(t => now - t > 86400000);
   const invalid = verified.length !== MAIN_FILES.length + 3
     || verified.some(t => !Number.isFinite(t) || t > now);
-  const due = dueReports(now, patrol.requests ? patrol.requests.tree : []);
+  const due = dueReports(now, patrol.requests || [], patrol.session);
   const slots = ["morning", "evening"];
   const unknown = slots.some(slot => !due[slot] || !patrol.paths || !patrol.paths[slot]);
   const behind = !unknown && slots.some(slot => patrol.paths[slot].split("/")[1] < due[slot]);
+  const watch = patrol.intraday || { status: "UNVERIFIABLE" };
+  const alerts = [];
+  if (invalid || !patrol.complete) alerts.push("SYNC_ERROR");
+  if (inbox === null) alerts.push("INBOX_UNREADABLE");
+  else if (inbox.length) alerts.push("INBOX_PENDING");
+  if (stale) alerts.push("MIRROR_STALE");
+  if (unknown) alerts.push("REPORT_UNKNOWN");
+  else if (behind) {
+    for (const slot of slots) {
+      if (patrol.paths[slot].split("/")[1] < due[slot]) alerts.push(slot.toUpperCase() + "_BEHIND");
+    }
+  }
+  if (!["MARKET_CLOSED", "NOT_DUE", "COVERED"].includes(watch.status)) alerts.push(watch.status);
+  if (watch.partial) alerts.push("PARTIAL_QUOTES");
   const error = invalid || inbox === null || !patrol.complete;
   // JSON-quote names so line breaks and delimiters cannot introduce new fields.
   const names = inbox === null ? "UNKNOWN" : inbox.length
@@ -146,7 +249,9 @@ function generatePatrolStatus(now, patrol, verified, inbox) {
     "expected_report_date: " + slots.map(slot => slot + "=" + (due[slot] || "UNKNOWN")).join(", "),
     "report_freshness: " + (unknown ? "UNKNOWN" : behind ? "STALE" : "CURRENT"),
     "delivery_ack: UNKNOWN",
-    "status: " + (error ? "ERROR" : stale || unknown || behind || inbox.length ? "WARN" : "GREEN"),
+    "intraday: " + JSON.stringify(watch),
+    "alert_codes: " + (patrol.failure || alerts.join(",") || "NONE"),
+    "status: " + (error ? "ERROR" : alerts.length ? "WARN" : "GREEN"),
   ].join("\n") + "\n";
 }
 
@@ -170,11 +275,13 @@ function syncDriveMirror() {
     const folder = DriveApp.getFolderById(TARGET_FOLDER_ID);
     const patrol = {};
     const verified = [];
-    let inbox = null;
+    let inbox = null, checkedAt;
     try {
       const files = prepareMirror(download, patrol);
+      patrol.stage = "DRIVE_WRITE";
       const changed = applyMirror(folder, files);
       console.log("Mirror updated: " + JSON.stringify(changed));
+      patrol.stage = "DRIVE_READBACK";
       for (const name of Object.keys(files)) {
         const matches = folder.getFilesByName(name);
         if (matches.next().getBlob().getDataAsString("UTF-8") !== files[name]) {
@@ -183,11 +290,21 @@ function syncDriveMirror() {
         verified.push(Date.now());
         if (matches.hasNext()) throw new Error("Duplicate mirror filename " + name);
       }
+      patrol.stage = "INBOX";
       inbox = readInbox();
+      checkedAt = Date.now();
+      patrol.session = sessionStatus(checkedAt, patrol.snapshots, download);
+      patrol.intraday = intradayWatch(checkedAt, patrol, download);
       patrol.complete = true;
+    } catch (error) {
+      // Never export an exception message, Drive ID or unverified downstream alarms.
+      const http = /^HTTP (\d{3})$/.exec(error.message);
+      patrol.failure = patrol.stage + (http ? "_HTTP_" + http[1] :
+        error.message === "FETCH_FAILED" ? "_FETCH_FAILED" : "_ERROR");
+      throw error;
     } finally {
       applyMirror(folder, {
-        "PATROL_TODAY.md": generatePatrolStatus(Date.now(), patrol, verified, inbox),
+        "PATROL_TODAY.md": generatePatrolStatus(checkedAt || Date.now(), patrol, verified, inbox),
       });
     }
   } finally {
