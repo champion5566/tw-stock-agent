@@ -211,10 +211,15 @@ function intradayWatch(now, patrol, fetchText) {
   if (now < Date.parse(day + "T09:10:00+08:00")) return { status: "NOT_DUE" };
   try {
     const get = url => JSON.parse(fetchText(url));
-    const page = get(API + "/actions/workflows/asia-intraday.yml/runs?branch=main&event=schedule&per_page=100&created=" + day);
-    const runs = page.workflow_runs;
-    if (!Array.isArray(runs) || runs.length !== page.total_count) throw new Error("Incomplete run list");
-    if (!runs.length) return intradayCoverage(now, day, runs, []);
+    const page = get(API + "/actions/runs?branch=main&event=schedule&per_page=100&created=" + day);
+    // One request for both the collector and its schedule context. No causal inference.
+    const scheduled = page.workflow_runs;
+    if (!Array.isArray(scheduled) || scheduled.length !== page.total_count ||
+        scheduled.some(r => !Number.isSafeInteger(r.id) || r.id <= 0 || !r.path ||
+          r.event !== "schedule" || r.head_branch !== "main" || !r.created_at.startsWith(day + "T"))) {
+      throw new Error("Incomplete or unexpected run list");
+    }
+    const runs = scheduled.filter(r => r.path === ".github/workflows/asia-intraday.yml");
     const prefix = day + "/observations/asia-intraday/";
     const ids = new Set(runs.map(run => String(run.id)));
     const samples = [];
@@ -223,9 +228,10 @@ function intradayWatch(now, patrol, fetchText) {
       const match = /^(\d+)-\d+-[a-f0-9]{32}\.json$/.exec(path.slice(prefix.length));
       if (match && ids.has(match[1])) samples.push(get(RAW + "/" + patrol.snapshots + "/" + path));
     }
-    return intradayCoverage(now, day, runs, samples);
+    return { ...intradayCoverage(now, day, runs, samples), main_scheduled_runs_utc: scheduled.length };
   } catch (error) {
     // A separate telemetry failure must not interrupt the seven-file mirror.
+    if (error.quota) patrol.quota = error.quota;
     return { status: "UNVERIFIABLE" };
   }
 }

@@ -175,6 +175,10 @@ test("only due requests advance report expectations, even across a weekend", () 
 
 const day = "2026-12-14";
 const at = hhmm => Date.parse(day + "T" + hhmm + ":00+08:00");
+const scheduled = (id, workflow = "asia-intraday") => ({
+  id, path: ".github/workflows/" + workflow + ".yml", event: "schedule",
+  head_branch: "main", created_at: day + "T01:01:00Z",
+});
 const sample = (time, status = "PARTIAL") => ({
   schema_version: "asia-intraday-v1", collected_at_taipei: day + "T" + time + ":00+08:00", status,
 });
@@ -202,8 +206,8 @@ test("no run, no write, archived partial and unknown are distinct", () => {
     entries: [{ type: "blob", path: day + "/observations/asia-intraday/1-1-" + "a".repeat(32) + ".json" }],
   }, fn);
   assert.equal(check(get([])).status, "NO_RUN");
-  assert.equal(check(get([{ id: 2 }])).status, "NO_SNAPSHOT");
-  assert.equal(check(get([{ id: 1 }])).partial, 1);
+  assert.equal(check(get([scheduled(2)])).status, "NO_SNAPSHOT");
+  assert.equal(check(get([scheduled(1)])).partial, 1);
   assert.equal(check(get([], "MARKET_CLOSED")).status, "MARKET_CLOSED");
   assert.equal(check(get([], "UNKNOWN")).status, "CALENDAR_UNKNOWN");
   assert.equal(check(() => { throw new Error("403"); }).status, "UNVERIFIABLE");
@@ -246,6 +250,7 @@ test("one pinned tree per branch and one alert for 28 missed slots", () => {
   assert.equal(calls.filter(u => u.includes("daily-audit")).length, 1);
   assert.equal(calls.filter(u => u.includes("/contents/")).length, 0);
   assert.equal(p.intraday.gaps.length, 28);
+  assert.equal(p.intraday.main_scheduled_runs_utc, 0);
   assert.match(runtime.generatePatrolStatus(at("14:00"), p, Array(7).fill(now), []),
     /alert_codes: NO_RUN\nstatus: WARN/);
 });
@@ -286,4 +291,21 @@ test("quota signals require evidence and never echo untrusted headers", () => {
   assert.equal(invalid.signal, "UNKNOWN");
   assert.equal(invalid.reset_epoch, null);
   assert.doesNotMatch(JSON.stringify(invalid), /GREEN|private/);
+});
+
+test("unrelated schedules cannot certify intraday runs or hide missing evidence", () => {
+  const check = (runs, total = runs.length) => runtime.intradayWatch(at("10:00"),
+    { session: "SESSION", entries: [] }, url => {
+      assert.match(url, /actions\/runs\?branch=main&event=schedule&per_page=100&created=2026-12-14$/);
+      return JSON.stringify({ workflow_runs: runs, total_count: total });
+    });
+  const other = scheduled(8, "market-data");
+  assert.equal(check([other]).status, "NO_RUN");
+  assert.equal(check([other]).main_scheduled_runs_utc, 1);
+  assert.equal(check([other, scheduled(9)]).runs, 1);
+  assert.equal(check([other], 101).status, "UNVERIFIABLE");
+  for (const invalid of [{ path: null }, { event: "push" }, { head_branch: "dev" },
+                         { created_at: "2026-12-13T01:01:00Z" }]) {
+    assert.equal(check([{ ...scheduled(7), ...invalid }]).status, "UNVERIFIABLE");
+  }
 });

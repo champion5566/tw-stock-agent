@@ -38,4 +38,6 @@ GitHub 403／429、逾時、缺檔或異常內容會在核心檔寫入前停止�
 
 核心同步失敗時，alert_codes 只列第一個失敗階段與錯誤類型。例如 MAIN_HEAD_HTTP_403 代表查詢 main 受拒，OPEN_PRS_FETCH_FAILED 代表 PR 清單請求拋出例外。未執行的下游檢查維持 UNKNOWN，不另報 inbox 故障。HTTP 502、503、504 或網路例外只重試一次，403、429 直接停止。不輸出原始例外訊息或 URL。
 
-巡邏格式以 `patrol_version: 2` 識別，與被鏡像的 main_head 分開。核心同步收到 HTTP 403 或 429 時，`http_quota` 僅列剩餘次數、重設時間（Unix 秒）和建議等待秒數。remaining 為 0 才標 QUOTA_EXHAUSTED。有 Retry-After 秒數但無耗盡證據時標 RETRY_AFTER，其他為 UNKNOWN。空值不可推定為零，不記錄回應本文、其他標頭或身分。此欄位不變更觸發器或重試行為。
+巡邏格式以 `patrol_version: 2` 識別，與被鏡像的 main_head 分開。核心同步或盤中執行紀錄查詢收到 HTTP 403 或 429 時，`http_quota` 僅列剩餘次數、重設時間（Unix 秒）和建議等待秒數。remaining 為 0 才標 QUOTA_EXHAUSTED。有 Retry-After 秒數但無耗盡證據時標 RETRY_AFTER，其他為 UNKNOWN。空值不可推定為零，不記錄回應本文、其他標頭或身分。此欄位不變更觸發器或重試行為。
+
+盤中查詢沿用一次 GitHub REST 呼叫。intraday.main_scheduled_runs_utc 為當天 UTC 00:00（台北 08:00）起 main 上所有 schedule 執行紀錄數，包含盤中收集器。runs 僅計 asia-intraday.yml。同為零時先查整體排程，只有 runs 為零時優先查收集器排程。兩種狀況均保留 NO_RUN，不推斷平台故障或永久取消。清單不完整或分支、日期、事件不符時為 UNVERIFIABLE。push 成功不抵銷排程缺口。
