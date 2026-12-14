@@ -9,6 +9,7 @@ import re
 import subprocess
 from zoneinfo import ZoneInfo
 
+from snapshot_io import git, original, resolve_commit
 from opening_review import model_revision, review
 from scripts.repair_session import session as repair_session
 from paper_actions import evaluate, summarize
@@ -16,18 +17,6 @@ from teacher_audit import DATED_URL, fetch_official_month, official_open
 
 TW = ZoneInfo("Asia/Taipei")
 MODELS = {"V0-CARRY", "V1-TX-ZERO-BASIS", "V2-CROSS-BLEND", "V3-SHRINK-075"}
-
-
-def git(*args):
-    return subprocess.check_output(["git", *args], text=True, stderr=subprocess.DEVNULL).strip()
-
-
-def original(ref, path):
-    history = git("log", "--first-parent", "--format=%H %cI", "--diff-filter=A", ref, "--", path)
-    if not history:
-        return None
-    commit, timestamp = history.splitlines()[-1].split(" ", 1)
-    return {"ref": f"{commit}:{path}", "published": timestamp, "text": git("show", f"{commit}:{path}")}
 
 
 def block(text, name):
@@ -496,7 +485,7 @@ def main():
     parser.add_argument("--missing-probe-status", type=int)
     parser.add_argument("--replay-evidence", type=Path)
     args = parser.parse_args()
-    ref = git("rev-parse", "--verify", "--end-of-options", args.data_ref + "^{commit}")
+    ref = resolve_commit(args.data_ref)
     teacher = json.loads(args.replay_evidence.read_text()) if args.replay_evidence else {}
     result = audit(ref, args.as_of, missing_probe_status=args.missing_probe_status,
                    replay_rows=teacher.get("replays"),
