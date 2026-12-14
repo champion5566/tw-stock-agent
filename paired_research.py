@@ -6,8 +6,9 @@ from collections import defaultdict
 from datetime import date
 from statistics import mean, median
 
-from model_scoreboard import BASELINE, MODELS
-from report_handoff import git
+from report_handoff import MODELS, git
+
+BASELINE = "V0-CARRY"
 
 
 def rank(values, q):
