@@ -9,6 +9,9 @@ on:
       - paper_actions.py
       - opening_review.py
       - model_scoreboard.py
+      - teacher_context.py
+      - paired_research.py
+      - ledger_window_audit.py
       - stock_close_regression.py
       - scripts/publish_overlay.py
       - scripts/publish_snapshots.sh
@@ -23,6 +26,9 @@ on:
       - paper_actions.py
       - opening_review.py
       - model_scoreboard.py
+      - teacher_context.py
+      - paired_research.py
+      - ledger_window_audit.py
       - stock_close_regression.py
       - scripts/publish_overlay.py
       - scripts/publish_snapshots.sh
@@ -50,6 +56,11 @@ jobs:
           ref: data/snapshots
           path: snapshots
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing XTAI calendar dependencies
+        run: python -m pip install 'exchange_calendars>=4.5,<5' 'pandas>=2,<3' 'numpy>=1.26,<3'
       - name: Run teacher evidence audit
         run: |
           set -euo pipefail

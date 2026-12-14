@@ -212,7 +212,10 @@ def published(ref, day, slot):
     try:
         stamp, bundle = publication(ref, path)
     except (ValueError, subprocess.CalledProcessError):
-        return {"status": "MISSING", "report": path}, {}
+        exists = git("ls-tree", "--name-only", ref, "--", path)
+        return {"status": "INVALID" if exists else "MISSING", "report": path}, {}
+    if not isinstance(bundle, dict) or bundle.get("scenario") != slot:
+        return {"status": "INVALID", "report": path}, {}
     readiness = bundle.get("readiness", {})
     cutoff = timestamp(readiness.get("cutoff_taipei"))
     actual = local_time(stamp)
@@ -231,9 +234,21 @@ def generate(ref, as_of, handoff, out, now):
     result = score(formal_records(ref, as_of).values(), replay_records(ref, as_of), loader)
     morning_timing, _ = published(ref, as_of, "morning")
     evening_timing, evening = published(ref, as_of, "evening")
-    actual = loader(as_of)
-    if evening.get("target_session_date") == as_of:
+    # Keep calendar dependencies out of the morning lock entry point.
+    from teacher_context import recent_links, research, session_state, timing
+
+    session = session_state(as_of)
+    morning_timing = timing(morning_timing, as_of, "morning", now, session)
+    evening_timing = timing(evening_timing, as_of, "evening", now, session)
+    actual = loader(as_of) if session == "SESSION" else {"status": session}
+    if session != "SESSION":
+        closes = {"status": session, "target_session_date": as_of,
+                  "symbols": {code: {"status": session} for code in REPORT_STOCKS}}
+    elif evening.get("target_session_date") == as_of:
         closes = audit_closes(evening, lambda day: load_official_closes(day, REPORT_STOCKS), REPORT_STOCKS)
+    elif evening_timing["status"] == "NOT_DUE":
+        closes = {"status": "NOT_DUE", "target_session_date": as_of,
+                  "symbols": {code: {"status": "NOT_DUE"} for code in REPORT_STOCKS}}
     else:
         closes = audit_closes({"target_session_date": as_of},
                               lambda day: load_official_closes(day, REPORT_STOCKS), REPORT_STOCKS)
@@ -245,7 +260,9 @@ def generate(ref, as_of, handoff, out, now):
     identity = {"date": as_of, "generated_at_taipei": now.isoformat(), "data_revision": ref}
     write_json(out / "ledger/model_scoreboard.json", {**identity, **result,
                "stock_close_regression": closes, "opening_source_errors": errors})
-    daily = {**identity, "stock_close_regression": closes,
+    daily = {**identity, "stock_close_regression": closes, "session_status": session,
+             "research": research(result["formal"]),
+             "last_five_sessions": recent_links(ref, as_of, now),
              "opening_settlement": actual or {"status": "PENDING"},
              "report_timing": {"morning": morning_timing, "evening": evening_timing},
              "repair_queue": handoff["repair_gate"], "checkpoints": handoff["checkpoints"]}
@@ -265,12 +282,13 @@ def summary(result, daily):
             values = ["—" if row[field] is None else f"{row[field]:.2f}" for field in ("mae", "mae_vs_v0")]
             lines.append(f"| {label} | {key} | {row['n']} | {' | '.join(values)} |")
         lines.append(f"| {label} | **{window['leading_model']}** | {window['leading_model_paired_n']} | — | — |")
-    lines += ["", "## 今日異常工單", "", "| 項目 | 狀態或下一步 |", "|---|---|"]
+    normal = {"PASS", "MARKET_CLOSED", "NOT_DUE"}
+    lines += ["", f"交易日狀態：{daily.get('session_status', 'UNKNOWN')}", "", "## 今日異常工單", "", "| 項目 | 狀態或下一步 |", "|---|---|"]
     lines.extend(f"| 收盤 {code} | {row.get('reason') or row['status']} |"
-                 for code, row in daily["stock_close_regression"]["symbols"].items() if row["status"] != "PASS")
+                 for code, row in daily["stock_close_regression"]["symbols"].items() if row["status"] not in normal)
     lines.extend(f"| {slot} | {row['status']} |" for slot, row in daily["report_timing"].items()
-                 if row["status"] != "PASS")
-    if daily["opening_settlement"]["status"] != "PASS":
+                 if row["status"] not in normal)
+    if daily["opening_settlement"]["status"] not in normal:
         lines.append(f"| 官方開盤結算 | {daily['opening_settlement']['status']} |")
     for key, item in daily["checkpoints"].items():
         lines.append(f"| {key} | {item['blocker'] or item['next_step'] or 'Await evidence'} |")
