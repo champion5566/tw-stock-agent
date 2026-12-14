@@ -66,6 +66,7 @@ function prepareMirror(fetchText, patrol = {}) {
   const main = revision("main", getJson);
   patrol.main = main;
   const snapshots = revision("data/snapshots", getJson);
+  patrol.snapshots = snapshots;
   const paths = latestReports(snapshots, getJson);
   patrol.paths = paths;
   patrol.requests = getJson(API + "/git/trees/" + main + "?recursive=1");
@@ -120,6 +121,71 @@ function dueReports(now, entries) {
   return due;
 }
 
+// Monitor from the existing mirror trigger, independently of the collector runner.
+// Slots describe actual observation time, never an inferred GitHub scheduled time.
+function intradayCoverage(now, day, runs, samples) {
+  const start = Date.parse(day + "T09:00:00+08:00");
+  const width = 600000;
+  const due = Math.max(0, Math.min(28, Math.floor((now - start) / width)));
+  const seen = new Map();
+  for (const sample of samples) {
+    const stamp = sample.collected_at_taipei;
+    const index = Math.floor((Date.parse(stamp) - start) / width);
+    if (sample.schema_version !== "asia-intraday-v1" || !/\+08:00$/.test(stamp)
+        || !Number.isInteger(index) || index < 0 || index >= 28
+        || !["PARTIAL", "PASS"].includes(sample.status)) throw new Error("Invalid observation");
+    if (index < due && seen.get(index) !== "PASS") seen.set(index, sample.status);
+  }
+  const gaps = [];
+  for (let i = 0; i < due; i++) {
+    if (!seen.has(i)) gaps.push(new Date(start + i * width + 8 * 3600000).toISOString().slice(11, 16));
+  }
+  const partial = [...seen.values()].filter(status => status === "PARTIAL").length;
+  const status = !due ? "NOT_DUE" : !runs.length ? "NO_RUN" :
+    !seen.size ? "NO_SNAPSHOT" : gaps.length ? "GAPS" : "COVERED";
+  return { status, runs: runs.length, due, observed: seen.size, partial, gaps };
+}
+
+function intradayWatch(now, snapshots, fetchText) {
+  const local = new Date(now + 8 * 3600000);
+  const day = local.toISOString().slice(0, 10);
+  if ([0, 6].includes(local.getUTCDay())) return { status: "MARKET_CLOSED" };
+  if (now < Date.parse(day + "T09:10:00+08:00")) return { status: "NOT_DUE" };
+  try {
+    const get = url => JSON.parse(fetchText(url));
+    const daily = get(RAW + "/" + snapshots + "/evaluations/daily-audit-latest.json");
+    if (daily.date !== day || !["SESSION", "MARKET_CLOSED"].includes(daily.session_status)) {
+      return { status: "CALENDAR_UNKNOWN" };
+    }
+    if (daily.session_status === "MARKET_CLOSED") return { status: "MARKET_CLOSED" };
+    const page = get(API + "/actions/workflows/asia-intraday.yml/runs?branch=main&event=schedule&per_page=100&created=" + day);
+    const runs = page.workflow_runs;
+    if (!Array.isArray(runs) || runs.length !== page.total_count) throw new Error("Incomplete run list");
+    if (!runs.length) return intradayCoverage(now, day, runs, []);
+    const root = day + "/observations";
+    const list = path => {
+      const entries = get(API + "/contents/" + path + "?ref=" + snapshots);
+      if (!Array.isArray(entries) || entries.length >= 1000) throw new Error("Incomplete tree");
+      return entries;
+    };
+    const samples = [];
+    if (list(root).some(item => item.name === "asia-intraday" && item.type === "dir")) {
+      const path = root + "/asia-intraday";
+      const ids = new Set(runs.map(run => String(run.id)));
+      for (const item of list(path)) {
+        const match = /^(\d+)-\d+-[a-f0-9]{32}\.json$/.exec(item.name);
+        if (item.type === "file" && match && ids.has(match[1])) {
+          samples.push(get(RAW + "/" + snapshots + "/" + path + "/" + item.name));
+        }
+      }
+    }
+    return intradayCoverage(now, day, runs, samples);
+  } catch (error) {
+    // A separate telemetry failure must not interrupt the seven-file mirror.
+    return { status: "UNVERIFIABLE" };
+  }
+}
+
 function generatePatrolStatus(now, patrol, verified, inbox) {
   const generated = new Date(now + 8 * 3600000).toISOString().slice(0, 19) + "+08:00";
   const stale = verified.some(t => now - t > 86400000);
@@ -129,6 +195,8 @@ function generatePatrolStatus(now, patrol, verified, inbox) {
   const slots = ["morning", "evening"];
   const unknown = slots.some(slot => !due[slot] || !patrol.paths || !patrol.paths[slot]);
   const behind = !unknown && slots.some(slot => patrol.paths[slot].split("/")[1] < due[slot]);
+  const watch = patrol.intraday || { status: "UNVERIFIABLE" };
+  const alert = !["MARKET_CLOSED", "NOT_DUE", "COVERED"].includes(watch.status);
   const error = invalid || inbox === null || !patrol.complete;
   // JSON-quote names so line breaks and delimiters cannot introduce new fields.
   const names = inbox === null ? "UNKNOWN" : inbox.length
@@ -146,7 +214,8 @@ function generatePatrolStatus(now, patrol, verified, inbox) {
     "expected_report_date: " + slots.map(slot => slot + "=" + (due[slot] || "UNKNOWN")).join(", "),
     "report_freshness: " + (unknown ? "UNKNOWN" : behind ? "STALE" : "CURRENT"),
     "delivery_ack: UNKNOWN",
-    "status: " + (error ? "ERROR" : stale || unknown || behind || inbox.length ? "WARN" : "GREEN"),
+    "intraday: " + JSON.stringify(watch),
+    "status: " + (error ? "ERROR" : stale || unknown || behind || alert || inbox.length ? "WARN" : "GREEN"),
   ].join("\n") + "\n";
 }
 
@@ -184,6 +253,7 @@ function syncDriveMirror() {
         if (matches.hasNext()) throw new Error("Duplicate mirror filename " + name);
       }
       inbox = readInbox();
+      patrol.intraday = intradayWatch(Date.now(), patrol.snapshots, download);
       patrol.complete = true;
     } finally {
       applyMirror(folder, {

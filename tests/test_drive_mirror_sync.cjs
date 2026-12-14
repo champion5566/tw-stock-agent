@@ -78,7 +78,7 @@ test("403, 429, network errors and previews abort staging", () => {
 
 const now = Date.parse("2026-12-13T16:10:00Z");
 const fresh = Array(7).fill(now - 86400000);
-const patrol = { main: sha, prs: [1, 17], complete: true, requests: { tree },
+const patrol = { main: sha, prs: [1, 17], intraday: { status: "NOT_DUE" }, complete: true, requests: { tree },
   paths: { morning: "reports/2026-12-11/morning.json", evening: "reports/2026-12-11/evening.json" } };
 
 test("patrol Taipei rollover, PRs and exact 24h boundary", () => {
@@ -88,7 +88,7 @@ test("patrol Taipei rollover, PRs and exact 24h boundary", () => {
     "mirror_stale: FALSE", "open_pr_count: 2", "open_prs: #1, #17",
     "inbox_files: NONE", "sync_health: OK", "content_match: TRUE",
     "expected_report_date: morning=2026-12-11, evening=2026-12-11",
-    "report_freshness: CURRENT", "delivery_ack: UNKNOWN", "status: GREEN",
+    "report_freshness: CURRENT", "delivery_ack: UNKNOWN", 'intraday: {"status":"NOT_DUE"}', "status: GREEN",
   ]);
   for (let i = 0; i < fresh.length; i++) {
     const times = fresh.slice();
@@ -101,10 +101,10 @@ test("untrusted inbox names stay sorted on one line even with embedded fields", 
   const names = ["z\r\nstatus: GREEN\u2028x\u2029", "a,b.md"];
   const text = runtime.generatePatrolStatus(now, { ...patrol, prs: [] }, fresh, names);
   const lines = text.trim().split(/[\r\n\u2028\u2029]/);
-  assert.equal(lines.length, 12);
+  assert.equal(lines.length, 13);
   assert.equal(lines[4], "open_prs: NONE");
   assert.deepEqual(JSON.parse(lines[5].slice("inbox_files: ".length)), names.sort());
-  assert.equal(lines[11], "status: WARN");
+  assert.equal(lines[12], "status: WARN");
 });
 
 test("incomplete mirror, bad timestamps or unreadable inbox cannot go green", () => {
@@ -159,4 +159,40 @@ test("only due requests advance report expectations, even across a weekend", () 
   assert.match(report(due), /report_freshness: STALE[\s\S]*status: WARN/);
   assert.throws(() => runtime.prepareMirror(url => url.includes("/git/trees/") ?
     '{"truncated":true,"tree":[]}' : publicFixture(url)), /Incomplete/);
+});
+
+const day = "2026-12-14";
+const at = hhmm => Date.parse(day + "T" + hhmm + ":00+08:00");
+const sample = (time, status = "PARTIAL") => ({
+  schema_version: "asia-intraday-v1", collected_at_taipei: day + "T" + time + ":00+08:00", status,
+});
+
+test("missed intervals are visible even if a later run succeeds twice", () => {
+  const watch = runtime.intradayCoverage(at("09:36"), day, [{ id: 1 }],
+    [sample("09:12"), sample("09:14"), sample("09:30")]);
+  assert.equal(watch.status, "GAPS");
+  assert.equal(watch.partial, 1);
+  assert.equal(watch.gaps.join(","), "09:00,09:20");
+  assert.match(runtime.generatePatrolStatus(now, { ...patrol, intraday: watch }, fresh, []), /status: WARN/);
+  assert.equal(runtime.intradayCoverage(at("13:40"), day, [], []).due, 28);
+  assert.equal(runtime.intradayCoverage(at("17:00"), day, [], []).due, 28);
+  assert.throws(() => runtime.intradayCoverage(at("10:00"), day, [], [sample("08:59")]));
+});
+
+test("no run, no write, archived partial and unknown are distinct", () => {
+  const get = (runs, session = "SESSION") => url => {
+    if (url.includes("daily-audit")) return JSON.stringify({ date: day, session_status: session });
+    if (url.includes("/runs?")) return JSON.stringify({ workflow_runs: runs, total_count: runs.length });
+    if (url.includes("observations?")) return '[{"name":"asia-intraday","type":"dir"}]';
+    if (url.includes("asia-intraday?")) return JSON.stringify([{ name: "1-1-" + "a".repeat(32) + ".json", type: "file" }]);
+    return JSON.stringify(sample("09:05"));
+  };
+  const check = fn => runtime.intradayWatch(at("09:10"), sha, fn);
+  assert.equal(check(get([])).status, "NO_RUN");
+  assert.equal(check(get([{ id: 2 }])).status, "NO_SNAPSHOT");
+  assert.equal(check(get([{ id: 1 }])).partial, 1);
+  assert.equal(check(get([], "MARKET_CLOSED")).status, "MARKET_CLOSED");
+  assert.equal(check(get([], "UNKNOWN")).status, "CALENDAR_UNKNOWN");
+  assert.equal(check(() => { throw new Error("403"); }).status, "UNVERIFIABLE");
+  assert.equal(runtime.intradayWatch(at("09:09"), sha, get([])).status, "NOT_DUE");
 });
