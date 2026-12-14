@@ -10,7 +10,7 @@ from urllib.error import HTTPError
 
 from alpaca_quotes import fetch_iex_snapshots
 from calibration_tracker import track
-from collect_cross_market import ASSETS, observe, regular_close
+from collect_cross_market import US_SYMBOLS as US_UNIVERSE, observe, regular_close
 from factor_scoring import factor_cards
 from futures_settlement import OPENAPI_SOURCE, reference
 from instruments import REPORT_STOCKS, WATCH_STOCKS
@@ -25,8 +25,7 @@ from stock_metrics import number, rows_to
 WATERMARK = "⚠️ AD_HOC_SANDBOX_ONLY｜非正式帳本，僅供盤前／週末戰略參考"
 US_NAMES = ("SP500", "NASDAQ", "SOX", "VIX", "TSM_ADR", "NVDA", "AMD", "AVGO",
             "MU", "GOOG", "TSLA", "QQQ", "TLT")
-US_SYMBOLS = {name: ticker for group in ASSETS["us"].values()
-              for name, ticker in group.items() if name in US_NAMES}
+US_SYMBOLS = {name: US_UNIVERSE[name] for name in US_NAMES}
 CODES = REPORT_STOCKS + WATCH_STOCKS
 TX_URL = "https://openapi.taifex.com.tw/v1/DailyMarketReportFut"
 MODEL_NAMES = ("V0-CARRY", "V1-TX-ZERO-BASIS", "V2-CROSS-BLEND", "V3-SHRINK-075")
@@ -109,7 +108,7 @@ def snapshot_inputs(paths, read, now, tw_day):
                 closed = stamp(row.get("cash_session_closed_at"))
                 if (row.get("status") == "PASS" and row.get("session_completed") is True
                         and closed and closed <= received and positive_price(row.get("price")) is not None):
-                    completed_us.setdefault((name, row.get("source_date")), row)
+                    completed_us.setdefault((name, row.get("source_date")), {**row, "snapshot_path": path})
             official = data.get("taifex", {}).get("official_daily_market_futures", {})
             if official.get("status") == "PASS":
                 tx_rows.extend(official.get("data") or [])
@@ -207,6 +206,8 @@ def collect_us(now, market_open, previous, archived, archived_bars):
     iex, error = call(fetch_iex_snapshots, [ticker for ticker in US_SYMBOLS.values() if not ticker.startswith("^")]) if market_open else ({}, None)
     iex = (iex or {}).get("quotes", {})
 
+    session = completed_session("XNYS", now)
+
     def fetch(name):
         ticker = US_SYMBOLS[name]
         active = iex.get(ticker, {})
@@ -216,11 +217,22 @@ def collect_us(now, market_open, previous, archived, archived_bars):
             active = active or {}
             if failure:
                 issue.append(f"Yahoo 5m {failure}")
-        bar, failure = call(regular_close, ticker, now)
-        if failure:
-            issue.append(f"Yahoo 1d {failure}")
-        if not bar or bar.get("status") != "PASS":
-            bar = archived_bars.get((name, previous), {})
+        cached = archived_bars.get((name, previous), {})
+        if not (cached.get("ticker") == ticker and cached.get("status") == "PASS"
+                and cached.get("session_completed") is True and cached.get("source_date") == previous == session["date"]
+                and stamp(cached.get("cash_session_closed_at")) == stamp(session["closed_at"])
+                and positive_price(cached.get("price")) is not None):
+            cached = {}
+        if cached.get("change_status") == "PASS" and number(cached.get("change_pct")) is not None:
+            bar = cached
+        else:
+            bar, failure = call(regular_close, ticker, now)
+            if failure:
+                issue.append(f"Yahoo 1d {failure}")
+            if not bar or bar.get("status") != "PASS":
+                bar = cached
+        if cached and bar is cached:
+            bar = {**cached, "source": f"{cached.get('source')} (snapshot {cached.get('snapshot_path')})"}
         if not active and name in archived:
             _, old, path = archived[name]
             # Always label persisted quotes as archived, even when a provider

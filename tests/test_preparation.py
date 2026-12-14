@@ -130,3 +130,20 @@ class PreparationTests(unittest.TestCase):
             finmind.assert_not_called()
             output = next(Path('out').glob('*/cross-evening.json'))
             self.assertEqual(json.loads(output.read_text())['history_profile'], 'report')
+
+    def test_empty_yahoo_bar_preserves_other_observations(self):
+        import collect_cross_market as collector
+        from contextlib import redirect_stdout
+        from io import StringIO
+        with tempfile.TemporaryDirectory() as tmp, in_directory(tmp), redirect_stdout(StringIO()), \
+             patch.dict("os.environ", {"COLLECTION_PROFILE": "report", "REPORT_SLOT": "evening"}), \
+             patch.object(collector, "ASSETS", {"us": {"indices": {"SOX": "^SOX"}}}), \
+             patch.object(collector, "observe", return_value={"status": "EMPTY", "ticker": "^SOX"}), \
+             patch.object(collector, "security_identity", return_value={}), \
+             patch.object(collector, "fetch_iex_snapshots", return_value={}), \
+             patch.object(collector, "collect_asia", return_value={}), \
+             patch.object(collector, "http_json", return_value=[]), patch.object(collector, "mcp"):
+            collector.main()
+            output = json.loads(next(Path("out").glob("*/cross-evening.json")).read_text())
+            self.assertEqual(output["assets"]["us"]["SOX"]["status"], "EMPTY")
+            self.assertEqual(output["taifex"]["official_daily_market_futures"]["status"], "EMPTY")

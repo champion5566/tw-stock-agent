@@ -27,13 +27,11 @@ ASSETS = {
         "indices": {"SP500":"^GSPC", "NASDAQ":"^IXIC", "SOX":"^SOX", "VIX":"^VIX"},
         "semiconductors": {"NVDA":"NVDA", "AMD":"AMD", "AVGO":"AVGO",
                             "MU":"MU", "TSM_ADR":"TSM"},
-        # Holdings explicitly supplied by the user in two brokerage screenshots.
-        # SPCX ticker identity must be verified against the current security master.
-        "user_holdings": {
+        "watchlist": {
             "AMZN": "AMZN", "BRK.B": "BRK-B", "GOOG": "GOOG",
-            "META": "META", "MU": "MU", "QCOM": "QCOM",
+            "META": "META", "QCOM": "QCOM",
             "SPCX": "SPCX", "TLT": "TLT", "TSLA": "TSLA",
-            "AVGO": "AVGO", "QQQ": "QQQ",
+            "QQQ": "QQQ",
         },
     },
     "jp": {
@@ -45,6 +43,9 @@ ASSETS = {
         "semiconductors": {"SAMSUNG":"005930.KS", "SK_HYNIX":"000660.KS"},
     },
 }
+
+
+US_SYMBOLS = {name: ticker for group in ASSETS["us"].values() for name, ticker in group.items()}
 
 
 def observe(ticker):
@@ -151,8 +152,7 @@ def main():
     identity_result = attempt(lambda:security_identity(now))
     out['security_identity'] = identity_result.get('data') or {'status':'UNVERIFIABLE','error':identity_result.get('error')}
     # Free IEX quote overlay; retain Yahoo observation as historical/fallback.
-    us_symbols = [ticker for group in ASSETS["us"].values()
-                  for ticker in group.values() if not ticker.startswith("^")]
+    us_symbols = sorted({t for t in US_SYMBOLS.values() if not t.startswith("^")})
     iex = attempt(lambda: fetch_iex_snapshots(us_symbols))
     iex_payload = iex.get("data", {}) if iex.get("status") == "PASS" else {}
     iex_quotes = iex_payload.get("quotes", {}) if iex_payload.get("status") == "PASS" else {}
@@ -168,6 +168,7 @@ def main():
                        if regional_usable(candidate, now) else attempt(lambda t=ticker: observe(t)))
                 if obs["status"] == "PASS":
                     obs = obs["data"]
+                if obs.get("status") == "PASS":
                     age_min = (now.astimezone(timezone.utc)
                                - datetime.fromisoformat(obs["latest_bar_utc"])).total_seconds()/60
                     obs["age_minutes"] = round(age_min, 1)
@@ -217,11 +218,9 @@ def main():
         # US daily OHLCV: FinMind first, Yahoo daily history as fallback.
         # Keep each provider and its source date separate from intraday IEX trades.
         out["us_daily"] = {}
-        symbols = sorted(set(t for group in ASSETS["us"].values()
-                             for t in group.values() if not t.startswith("^")))
         start = (now.date() - timedelta(days=365)).isoformat()
         end = now.date().isoformat()
-        for symbol in symbols:
+        for symbol in us_symbols:
             primary = attempt(lambda s=symbol: finmind("USStockPrice", s, start, end))
             rows = primary.get("data") if primary["status"] == "PASS" else None
             if isinstance(rows, list) and rows:
