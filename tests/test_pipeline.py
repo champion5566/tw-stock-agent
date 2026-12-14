@@ -128,7 +128,7 @@ class CollectorIntegrationTests(unittest.TestCase):
     def test_market_missing_last_with_current_date_is_not_pass(self):
         def mcp(method, params, call_id):
             return {} if method=='initialize' else {'quotes':[{
-                'date':'2026-10-22','time':'11:05:00','last':'-'}]}
+                'code':c,'date':'2026-10-22','time':'11:05:00','last':'-'} for c in params['arguments']['codes']]}
         rows = [{'date':'2026-10-21','close':100,'Trading_Volume':1000}]
         with tempfile.TemporaryDirectory() as tmp, in_directory(tmp), \
              patch.object(collect_market, 'mcp', side_effect=mcp), \
@@ -205,9 +205,6 @@ class PublisherIntegrationTests(unittest.TestCase):
                 self.assertEqual(self.git('worktree','list','--porcelain',cwd=workspace).count('worktree '),1)
 
 
-if __name__ == '__main__': unittest.main()
-
-
 class ResearchIntegrationTests(unittest.TestCase):
     def test_backtest_executes_real_engine_from_old_dated_snapshot(self):
         import backtest_baseline
@@ -244,3 +241,58 @@ class AlpacaContractTests(unittest.TestCase):
             self.assertEqual(result['status'],'NO_LAST_TRADE')
             self.assertIsNone(result['price'])
             self.assertFalse(result['is_live'])
+
+
+class StockBatchTests(unittest.TestCase):
+    def test_closed_and_holidays_skip_only_realtime(self):
+        with patch.object(collect_market, 'mcp') as client:
+            for stamp in (NOW.replace(hour=8), NOW.replace(hour=22), NOW.replace(day=23),
+                          NOW.replace(day=24), NOW.replace(day=26), NOW.replace(hour=13, minute=31)):
+                init, quotes = collect_market.stock_quotes(stamp)
+                self.assertEqual(init['status'], 'NOT_APPLICABLE')
+                self.assertEqual(quotes.keys(), collect_market.STOCKS.keys())
+                self.assertTrue(all(q['data'] is None and not q['is_live'] for q in quotes.values()))
+            client.assert_not_called()
+
+    def test_preopen_keeps_all_daily_calls_and_fails_if_all_fail(self):
+        with tempfile.TemporaryDirectory() as tmp, in_directory(tmp), \
+             patch.object(collect_market, 'mcp') as client, \
+             patch.object(collect_market, 'finmind', side_effect=OSError) as daily, \
+             patch.object(collect_market, 'datetime') as dt, \
+             patch.object(collect_market.time, 'sleep'), contextlib.redirect_stdout(io.StringIO()):
+            dt.now.return_value = NOW.replace(hour=8, minute=25)
+            with self.assertRaisesRegex(SystemExit, 'No valid quote source'):
+                collect_market.main()
+            self.assertEqual(daily.call_count, 3 * len(collect_market.STOCKS))
+            client.assert_not_called()
+
+    def test_market_batches_match_code_not_order(self):
+        def load(method, params, call_id):
+            if method == 'initialize':
+                return {}
+            codes = params['arguments']['codes']
+            return {'quotes': [dict(code=c, date='2026-10-22', time='11:05:00', last=100)
+                               for c in reversed(codes)]}
+        with patch.object(collect_market, 'mcp', side_effect=load) as client, \
+             patch.object(collect_market, 'datetime') as dt:
+            dt.now.return_value = NOW
+            _, quotes = collect_market.stock_quotes(NOW)
+            self.assertEqual(client.call_count, 3)
+            self.assertTrue(all(q['is_live'] and q['data']['code'] == c for c, q in quotes.items()))
+
+    def test_duplicate_missing_and_venue_failure_are_isolated(self):
+        def load(method, params, call_id):
+            if method == 'initialize':
+                return {}
+            if params['arguments']['market'] == 'otc':
+                raise OSError('unavailable')
+            return {'quotes': [{'code': c} for c in ('2330', '2330', '5483', '2313')]}
+        with patch.object(collect_market, 'mcp', side_effect=load):
+            _, quotes = collect_market.stock_quotes(NOW)
+            self.assertEqual(quotes['2330']['status'], 'DUPLICATE')
+            self.assertEqual(quotes['0050']['status'], 'EMPTY')
+            self.assertEqual(quotes['5483']['status'], 'FAIL')
+            self.assertEqual(quotes['2313']['status'], 'NO_LAST_TRADE')
+
+
+if __name__ == '__main__': unittest.main()
