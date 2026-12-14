@@ -12,13 +12,11 @@ const tree = ["morning", "evening"].map(slot => ({
 }));
 
 function publicFixture(url) {
-  if (url.includes("/git/trees/")) return JSON.stringify({ tree });
+  if (url.includes("/git/trees/")) return JSON.stringify({ truncated: false, tree: [
+    ...tree, { type: "blob", path: "reports/2026-12-11/evening.json" },
+    { type: "blob", path: "reports/2026-12-12/morning.json" },
+  ] });
   if (url.includes("/commits/")) return JSON.stringify({ sha });
-  if (url.includes("/contents/reports?")) return JSON.stringify([
-    { type: "dir", name: "2026-12-11" }, { type: "dir", name: "2026-12-12" },
-  ]);
-  if (url.includes("/contents/reports/2026-12-12")) return '[{"type":"file","name":"morning.json"}]';
-  if (url.includes("/contents/reports/2026-12-11")) return '[{"type":"file","name":"evening.json"}]';
   if (url.includes("/pulls?")) return '[{"number":1,"draft":true,"title":"example","html_url":"https://github.com/example"}]';
   if (url.endsWith(".md")) return "public documentation\n";
   const match = url.match(/(2026-12-\d{2})\/(morning|evening)\.json$/);
@@ -78,7 +76,7 @@ test("403, 429, network errors and previews abort staging", () => {
 
 const now = Date.parse("2026-12-13T16:10:00Z");
 const fresh = Array(7).fill(now - 86400000);
-const patrol = { main: sha, prs: [1, 17], intraday: { status: "NOT_DUE" }, complete: true, requests: { tree },
+const patrol = { main: sha, prs: [1, 17], intraday: { status: "NOT_DUE" }, complete: true, requests: tree,
   paths: { morning: "reports/2026-12-11/morning.json", evening: "reports/2026-12-11/evening.json" } };
 
 test("patrol Taipei rollover, PRs and exact 24h boundary", () => {
@@ -88,7 +86,7 @@ test("patrol Taipei rollover, PRs and exact 24h boundary", () => {
     "mirror_stale: FALSE", "open_pr_count: 2", "open_prs: #1, #17",
     "inbox_files: NONE", "sync_health: OK", "content_match: TRUE",
     "expected_report_date: morning=2026-12-11, evening=2026-12-11",
-    "report_freshness: CURRENT", "delivery_ack: UNKNOWN", 'intraday: {"status":"NOT_DUE"}', "status: GREEN",
+    "report_freshness: CURRENT", "delivery_ack: UNKNOWN", 'intraday: {"status":"NOT_DUE"}', "alert_codes: NONE", "status: GREEN",
   ]);
   for (let i = 0; i < fresh.length; i++) {
     const times = fresh.slice();
@@ -101,10 +99,10 @@ test("untrusted inbox names stay sorted on one line even with embedded fields", 
   const names = ["z\r\nstatus: GREEN\u2028x\u2029", "a,b.md"];
   const text = runtime.generatePatrolStatus(now, { ...patrol, prs: [] }, fresh, names);
   const lines = text.trim().split(/[\r\n\u2028\u2029]/);
-  assert.equal(lines.length, 13);
+  assert.equal(lines.length, 14);
   assert.equal(lines[4], "open_prs: NONE");
   assert.deepEqual(JSON.parse(lines[5].slice("inbox_files: ".length)), names.sort());
-  assert.equal(lines[12], "status: WARN");
+  assert.equal(lines[13], "status: WARN");
 });
 
 test("incomplete mirror, bad timestamps or unreadable inbox cannot go green", () => {
@@ -150,9 +148,9 @@ test("sync reads direct inbox names only, updates one patrol and preserves core 
 });
 
 test("only due requests advance report expectations, even across a weekend", () => {
-  const monday = { ...patrol, requests: { tree: [...tree, {
+  const monday = { ...patrol, requests: [...tree, {
     type: "blob", path: "preparation/requests/2026-12-14/morning.json",
-  }] } };
+  }] };
   const due = Date.parse("2026-12-14T08:40:00+08:00");
   const report = t => runtime.generatePatrolStatus(t, monday, Array(7).fill(now), []);
   assert.match(report(due - 1), /status: GREEN/);
@@ -183,16 +181,63 @@ test("no run, no write, archived partial and unknown are distinct", () => {
   const get = (runs, session = "SESSION") => url => {
     if (url.includes("daily-audit")) return JSON.stringify({ date: day, session_status: session });
     if (url.includes("/runs?")) return JSON.stringify({ workflow_runs: runs, total_count: runs.length });
-    if (url.includes("observations?")) return '[{"name":"asia-intraday","type":"dir"}]';
-    if (url.includes("asia-intraday?")) return JSON.stringify([{ name: "1-1-" + "a".repeat(32) + ".json", type: "file" }]);
     return JSON.stringify(sample("09:05"));
   };
-  const check = fn => runtime.intradayWatch(at("09:10"), sha, fn);
+  const check = (fn, clock = at("09:10")) => runtime.intradayWatch(clock, {
+    snapshots: sha, session: runtime.sessionStatus(clock, sha, fn),
+    entries: [{ type: "blob", path: day + "/observations/asia-intraday/1-1-" + "a".repeat(32) + ".json" }],
+  }, fn);
   assert.equal(check(get([])).status, "NO_RUN");
   assert.equal(check(get([{ id: 2 }])).status, "NO_SNAPSHOT");
   assert.equal(check(get([{ id: 1 }])).partial, 1);
   assert.equal(check(get([], "MARKET_CLOSED")).status, "MARKET_CLOSED");
   assert.equal(check(get([], "UNKNOWN")).status, "CALENDAR_UNKNOWN");
   assert.equal(check(() => { throw new Error("403"); }).status, "UNVERIFIABLE");
-  assert.equal(runtime.intradayWatch(at("09:09"), sha, get([])).status, "NOT_DUE");
+  assert.equal(check(get([]), at("09:09")).status, "NOT_DUE");
+});
+
+test("session deadlines still apply if preparation itself is missing", () => {
+  const today = { ...patrol, session: "SESSION" };
+  const status = (t, p = today) => runtime.generatePatrolStatus(at(t), p, Array(7).fill(now), []);
+  assert.match(status("08:39"), /status: GREEN/);
+  assert.match(status("08:40"), /alert_codes: MORNING_BEHIND\nstatus: WARN/);
+  assert.match(status("23:00"), /alert_codes: MORNING_BEHIND,EVENING_BEHIND/);
+  const holiday = { ...today, session: "MARKET_CLOSED", requests: [...tree,
+    { type: "blob", path: "preparation/requests/2026-12-14/morning.json" }] };
+  assert.match(status("10:00", holiday), /status: GREEN/);
+});
+
+test("partial quotes warn even with all time slots covered", () => {
+  const watch = runtime.intradayCoverage(at("09:10"), day, [{ id: 1 }], [sample("09:01")]);
+  assert.equal(watch.status, "COVERED");
+  assert.match(runtime.generatePatrolStatus(at("09:10"), { ...patrol, intraday: watch },
+    Array(7).fill(now), []), /alert_codes: PARTIAL_QUOTES\nstatus: WARN/);
+});
+
+test("one pinned tree per branch and one alert for 28 missed slots", () => {
+  const calls = [];
+  const fetch = url => {
+    calls.push(url);
+    if (url.includes("daily-audit")) return JSON.stringify({ date: day, session_status: "SESSION" });
+    if (url.includes("/runs?")) return '{"total_count":0,"workflow_runs":[]}';
+    return publicFixture(url);
+  };
+  const p = {};
+  runtime.prepareMirror(fetch, p);
+  p.complete = true;
+  p.paths.morning = "reports/2026-12-14/morning.json";
+  p.session = runtime.sessionStatus(at("14:00"), p.snapshots, fetch);
+  p.intraday = runtime.intradayWatch(at("14:00"), p, fetch);
+  assert.equal(calls.filter(u => u.includes("/git/trees/")).length, 2);
+  assert.equal(calls.filter(u => u.includes("daily-audit")).length, 1);
+  assert.equal(calls.filter(u => u.includes("/contents/")).length, 0);
+  assert.equal(p.intraday.gaps.length, 28);
+  assert.match(runtime.generatePatrolStatus(at("14:00"), p, Array(7).fill(now), []),
+    /alert_codes: NO_RUN\nstatus: WARN/);
+});
+
+test("yesterday's calendar never certifies today", () => {
+  const load = () => JSON.stringify({ date: "2026-12-11", session_status: "SESSION" });
+  assert.equal(runtime.sessionStatus(at("08:40"), sha, load), "CALENDAR_UNKNOWN");
+  assert.equal(runtime.sessionStatus(at("08:39"), sha, load), "NOT_DUE");
 });
