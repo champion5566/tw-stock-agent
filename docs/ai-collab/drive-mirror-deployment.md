@@ -35,3 +35,5 @@ GitHub 403／429、逾時、缺檔或異常內容會在核心檔寫入前停止�
 - NO_RUN、NO_SNAPSHOT、GAPS 交工程端查啟動與落檔。缺 28 段也只列一個 NO_RUN。盤後復原檔不能抵銷缺口。
 - MORNING_BEHIND、EVENING_BEHIND 先查準備請求及正式包。PARTIAL_QUOTES 另查來源品質，不代表漏跑。
 - CALENDAR_UNKNOWN、UNVERIFIABLE 與 REPORT_UNKNOWN 代表缺乏證據。同步或 inbox 權限問題才需人工檢查 Drive。無法據此判定送達。
+
+核心同步失敗時，alert_codes 只列第一個失敗階段與錯誤類型。例如 MAIN_HEAD_HTTP_403 代表查詢 main 受拒，OPEN_PRS_FETCH_FAILED 代表 PR 清單請求拋出例外。未執行的下游檢查維持 UNKNOWN，不另報 inbox 故障。HTTP 502、503、504 或網路例外只重試一次，403、429 直接停止。不輸出原始例外訊息或 URL。

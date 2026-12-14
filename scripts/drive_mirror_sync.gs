@@ -10,9 +10,20 @@ const MAIN_FILES = [
 ];
 
 function download(url) {
-  const response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-  const status = response.getResponseCode();
-  if (status !== 200) throw new Error("HTTP " + status + " " + url);
+  let response;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    } catch (error) {
+      if (attempt) throw new Error("FETCH_FAILED");
+      Utilities.sleep(1000);
+      continue;
+    }
+    const status = response.getResponseCode();
+    if (status === 200) break;
+    if (attempt || ![502, 503, 504].includes(status)) throw new Error("HTTP " + status);
+    Utilities.sleep(1000);
+  }
   const body = response.getContentText("UTF-8");
   if (!body.trim()) throw new Error("Empty body " + url);
   return body;
@@ -61,18 +72,24 @@ function openPrSummary(getJson, patrol) {
 
 function prepareMirror(fetchText, patrol = {}) {
   const getJson = url => JSON.parse(fetchText(url));
+  patrol.stage = "MAIN_HEAD";
   const main = revision("main", getJson);
   patrol.main = main;
+  patrol.stage = "SNAPSHOT_HEAD";
   const snapshots = revision("data/snapshots", getJson);
   patrol.snapshots = snapshots;
+  patrol.stage = "SNAPSHOT_TREE";
   patrol.entries = treeAt(snapshots, getJson);
   const paths = latestReports(patrol.entries);
   patrol.paths = paths;
+  patrol.stage = "MAIN_TREE";
   patrol.requests = treeAt(main, getJson);
   const files = {};
+  patrol.stage = "DOCUMENTS";
   for (const path of MAIN_FILES) {
     files[path.split("/").pop()] = fetchText(RAW + "/" + main + "/" + path);
   }
+  patrol.stage = "REPORTS";
   for (const slot of ["morning", "evening"]) {
     const body = fetchText(RAW + "/" + snapshots + "/" + paths[slot]);
     const report = JSON.parse(body);
@@ -82,6 +99,7 @@ function prepareMirror(fetchText, patrol = {}) {
     }
     files[slot + "-latest.json"] = body;
   }
+  patrol.stage = "OPEN_PRS";
   files["open_prs_summary.md"] = openPrSummary(getJson, patrol);
   return files;
 }
@@ -232,7 +250,7 @@ function generatePatrolStatus(now, patrol, verified, inbox) {
     "report_freshness: " + (unknown ? "UNKNOWN" : behind ? "STALE" : "CURRENT"),
     "delivery_ack: UNKNOWN",
     "intraday: " + JSON.stringify(watch),
-    "alert_codes: " + (alerts.join(",") || "NONE"),
+    "alert_codes: " + (patrol.failure || alerts.join(",") || "NONE"),
     "status: " + (error ? "ERROR" : alerts.length ? "WARN" : "GREEN"),
   ].join("\n") + "\n";
 }
@@ -260,8 +278,10 @@ function syncDriveMirror() {
     let inbox = null, checkedAt;
     try {
       const files = prepareMirror(download, patrol);
+      patrol.stage = "DRIVE_WRITE";
       const changed = applyMirror(folder, files);
       console.log("Mirror updated: " + JSON.stringify(changed));
+      patrol.stage = "DRIVE_READBACK";
       for (const name of Object.keys(files)) {
         const matches = folder.getFilesByName(name);
         if (matches.next().getBlob().getDataAsString("UTF-8") !== files[name]) {
@@ -270,11 +290,18 @@ function syncDriveMirror() {
         verified.push(Date.now());
         if (matches.hasNext()) throw new Error("Duplicate mirror filename " + name);
       }
+      patrol.stage = "INBOX";
       inbox = readInbox();
       checkedAt = Date.now();
       patrol.session = sessionStatus(checkedAt, patrol.snapshots, download);
       patrol.intraday = intradayWatch(checkedAt, patrol, download);
       patrol.complete = true;
+    } catch (error) {
+      // Never export an exception message, Drive ID or unverified downstream alarms.
+      const http = /^HTTP (\d{3})$/.exec(error.message);
+      patrol.failure = patrol.stage + (http ? "_HTTP_" + http[1] :
+        error.message === "FETCH_FAILED" ? "_FETCH_FAILED" : "_ERROR");
+      throw error;
     } finally {
       applyMirror(folder, {
         "PATROL_TODAY.md": generatePatrolStatus(checkedAt || Date.now(), patrol, verified, inbox),

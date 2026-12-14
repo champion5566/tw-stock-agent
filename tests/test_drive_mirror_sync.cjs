@@ -144,7 +144,16 @@ test("sync reads direct inbox names only, updates one patrol and preserves core 
   code = 403;
   assert.throws(() => context.syncDriveMirror(), /403/);
   assert.deepEqual(core(), before);
-  assert.match(contents.get(name), /status: ERROR/);
+  assert.match(contents.get(name), /alert_codes: MAIN_HEAD_HTTP_403\nstatus: ERROR/);
+  context.UrlFetchApp.fetch = url => {
+    if (url.includes("/pulls?")) throw new Error("private detail");
+    return { getResponseCode: () => 200, getContentText: () => publicFixture(url) };
+  };
+  context.Utilities = { sleep() {} };
+  assert.throws(() => context.syncDriveMirror(), /FETCH_FAILED/);
+  assert.match(contents.get(name), /alert_codes: OPEN_PRS_FETCH_FAILED\nstatus: ERROR/);
+  assert.doesNotMatch(contents.get(name), /private detail|INBOX_UNREADABLE/);
+  assert.deepEqual(core(), before);
 });
 
 test("only due requests advance report expectations, even across a weekend", () => {
@@ -240,4 +249,21 @@ test("yesterday's calendar never certifies today", () => {
   const load = () => JSON.stringify({ date: "2026-12-11", session_status: "SESSION" });
   assert.equal(runtime.sessionStatus(at("08:40"), sha, load), "CALENDAR_UNKNOWN");
   assert.equal(runtime.sessionStatus(at("08:39"), sha, load), "NOT_DUE");
+});
+
+test("transient failures retry once at most, permission and rate errors stop", () => {
+  for (const code of [403, 429, 502, 503, 504]) {
+    let calls = 0;
+    const ctx = vm.createContext({
+      UrlFetchApp: { fetch: () => {
+        calls++;
+        return { getResponseCode: () => calls === 1 ? code : 200, getContentText: () => "ok" };
+      } },
+      Utilities: { sleep() {} },
+    });
+    vm.runInContext(fs.readFileSync("scripts/drive_mirror_sync.gs", "utf8"), ctx);
+    if (code < 500) assert.throws(() => ctx.download("fixture"), /HTTP 4/);
+    else assert.equal(ctx.download("fixture"), "ok");
+    assert.equal(calls, code < 500 ? 1 : 2);
+  }
 });
