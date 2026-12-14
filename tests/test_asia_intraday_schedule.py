@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from collect_asia_intraday import collect, regional, scheduled_window
+from collect_asia_intraday import collect, index_preview, regional, scheduled_window
 from scripts.publish_overlay import overlay
 
 
@@ -16,7 +16,8 @@ class AsiaScheduleTests(TestCase):
                  "trade_time": clock, "provider_delay_minutes": 15}
         with patch("collect_asia_intraday.japan_quote", return_value={"status": "NO_TIMESTAMP"}), \
                 patch("collect_asia_intraday.naver_world", return_value=naver):
-            bundle = collect(lambda: now, dict, lambda ticker: {"status": "ERROR", "ticker": ticker})
+            bundle = collect(lambda: now, dict, lambda ticker: {"status": "ERROR", "ticker": ticker},
+                             load_index=lambda day: {})
         quote = bundle["markets"]["jp"]["TOPIX"]
         self.assertEqual(quote["status"], "DELAYED_REFERENCE")
         self.assertEqual(quote["regional_selection"]["selection_status"], "DELAYED_REFERENCE")
@@ -37,7 +38,7 @@ class AsiaScheduleTests(TestCase):
         def source(ticker):
             return {"status": "MISSING", "ticker": ticker}
         bundle = collect(lambda: now, missing, source,
-                         lambda at: {"status": "PASS", "source": "Naver .TOPX"})
+                         lambda at: {"status": "PASS", "source": "Naver .TOPX"}, load_index=lambda day: {})
         self.assertEqual(bundle["markets"]["jp"]["TOPIX"]["source"], "Naver .TOPX")
         self.assertEqual(bundle["markets"]["jp"]["TOPIX"]["yahoo_observation"]["ticker"], "^TOPX")
         self.assertEqual(bundle["status"], "PARTIAL")
@@ -55,3 +56,43 @@ class AsiaScheduleTests(TestCase):
             overlay(source, destination)
             self.assertEqual(report.read_text(), '{"preserved": true}')
             self.assertEqual(len(list(destination.glob("*/observations/asia-intraday/*.json"))), 1)
+
+
+class TaiwanPreviewTests(TestCase):
+    now = datetime.fromisoformat("2026-12-14T09:46:00+08:00")
+    quote = dict(source="Yahoo Finance ^TWII", status="PASS", quote_grade="DELAYED_PREVIEW",
+                 price=37000, open=36900, trade_time="2026-12-14T09:25:00+08:00")
+
+    def test_mis_503_keeps_partial(self):
+        from urllib.error import HTTPError
+
+        def offline():
+            raise HTTPError("unused", 503, "unavailable", {}, None)
+
+        result = collect(lambda: self.now, offline, lambda ticker: {"status": "MISSING"},
+                         lambda checked: {"status": "MISSING"}, lambda day: self.quote)
+        tw = result["markets"]["tw"]
+        self.assertEqual(result["errors"][0]["http_status"], 503)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(tw["TPEX"]["status"], "MISSING")
+        self.assertEqual(tw["TAIEX"]["status"], "DELAYED_REFERENCE")
+        self.assertEqual(tw["TAIEX"]["freshness"], "STALE")
+        self.assertEqual(tw["TAIEX"]["age_seconds"], 1260)
+        self.assertFalse(tw["TAIEX"]["is_live"])
+        self.assertFalse(tw["TAIEX"]["formal_sample_eligible"])
+
+    def test_bad_fallback_not_substituted(self):
+        primary = {"status": "MISSING"}
+        for change in (dict(price=None), dict(open=0), dict(source="ETF"),
+                       dict(trade_time="2026-12-11T09:25+08:00"),
+                       dict(trade_time="2026-12-14T09:47+08:00"), dict(trade_time=None)):
+            errors = []
+            row = index_preview(primary, lambda: self.now, lambda day: dict(self.quote, **change), errors)
+            self.assertIs(row, primary)
+            self.assertTrue(errors)
+
+    def test_no_downgrade(self):
+        primary = {"status": "PASS"}
+        self.assertIs(index_preview(primary, lambda: self.now, self.fail, []), primary)
+        newer = dict(status="STALE", price=37001, trade_time="2026-12-14T09:33+08:00")
+        self.assertIs(index_preview(newer, lambda: self.now, lambda day: self.quote, []), newer)
