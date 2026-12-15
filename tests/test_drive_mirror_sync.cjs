@@ -127,7 +127,7 @@ test("sync reads direct inbox names only, updates one patrol and preserves core 
   let code = 200;
   const context = vm.createContext({
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: () => "inbox" }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: key => key === "INBOX_FOLDER_ID" ? "inbox" : null }) },
     DriveApp: { getFolderById: id => id === "inbox" ?
       { getFiles: () => iterator([{ getName: () => "review.md" }]) } : folder },
     UrlFetchApp: { fetch: url => ({ getResponseCode: () => code,
@@ -307,5 +307,45 @@ test("unrelated schedules cannot certify intraday runs or hide missing evidence"
   for (const invalid of [{ path: null }, { event: "push" }, { head_branch: "dev" },
                          { created_at: "2026-12-13T01:01:00Z" }]) {
     assert.equal(check([{ ...scheduled(7), ...invalid }]).status, "UNVERIFIABLE");
+  }
+});
+
+test("mirror authenticates only the fixed repository API and refuses authenticated redirects", () => {
+  const requests = [];
+  let token = "fixture-only", status = 200;
+  const ctx = vm.createContext({
+    PropertiesService: { getScriptProperties: () => ({ getProperty: key => {
+      assert.equal(key, "GITHUB_TOKEN");
+      return token;
+    } }) },
+    UrlFetchApp: { fetch: (url, options) => {
+      requests.push(options);
+      return { getResponseCode: () => status, getContentText: () => "ok" };
+    } },
+  });
+  vm.runInContext(fs.readFileSync("scripts/drive_mirror_sync.gs", "utf8"), ctx);
+  const repo = "champion5566/tw-stock-agent";
+  const api = "https://api.github.com/repos/" + repo;
+  for (const path of ["/commits/main", "/git/trees/ref", "/pulls", "/actions/runs"]) {
+    ctx.download(api + path);
+    assert.equal(requests.at(-1).headers.Authorization, "Bearer fixture-only");
+    assert.equal(requests.at(-1).followRedirects, false);
+  }
+  for (const url of ["https://raw.githubusercontent.com/" + repo + "/main/doc.md",
+    api + "-other/commits/main", api.replace(".com/", ".com.invalid/") + "/pulls",
+    api.replace("https:", "http:") + "/pulls"]) {
+    ctx.download(url);
+    assert.equal(requests.at(-1).headers, undefined);
+  }
+  for (const code of [302, 401, 403]) {
+    const before = requests.length;
+    status = code;
+    assert.throws(() => ctx.download(api + "/commits/main"), e => e.message === "HTTP " + code);
+    assert.equal(requests.length, before + 1);
+  }
+  status = 200;
+  for (token of [null, "  "]) {
+    ctx.download(api + "/commits/main");
+    assert.equal(requests.at(-1).headers, undefined);
   }
 });

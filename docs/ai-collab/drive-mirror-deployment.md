@@ -2,12 +2,19 @@
 
 1. 在自己的 Google Apps Script 專案貼入 `scripts/drive_mirror_sync.gs`。
 2. 只在該專案把 `TARGET_FOLDER_ID` 換成已核准的 01_mirror 目錄 ID。私人 ID 不寫入 GitHub。
-3. 手動執行一次 `syncDriveMirror`，審核 Apps Script 要求的網路與 Drive 權限。比對實際目錄與執行日誌。第二次執行若來源相同，七份核心檔更新清單應為空，巡邏檔會刷新時間。
+3. 在「專案設定 → 指令碼屬性」設定下述 GITHUB_TOKEN，再手動執行一次 `syncDriveMirror`，審核 Apps Script 要求的網路與 Drive 權限。比對實際目錄與執行日誌。第二次執行若來源相同，七份核心檔更新清單應為空，巡邏檔會刷新時間。
 4. 在 Apps Script 選「觸發條件 → 新增觸發條件」，函式選 `syncDriveMirror`，來源選時間驅動，時間類型選每小時，間隔選每小時。這是外部獨立觸發器；先由 Cp 選定誰管理作業，既有鏡像任務需另行協調。
 
 預設拉取四份研究／交接說明、最新已發布晨夜報各一份，以及公開 open PR 摘要。每次固定兩個 Git commit 後找檔。最新晨報與晚報可能屬不同日期，請看 JSON 自帶的 timestamp。篩選正常報告身分，預覽包不會覆寫鏡像。
 
 GitHub 403／429、逾時、缺檔或異常內容會在核心檔寫入前停止，保留既有鏡像並嘗試更新巡邏檔為 ERROR。重名 Drive 檔也會停止。Drive 寫入中途失敗時可能已更新部分檔案，下次同一作業會逐檔比對重試。部署前可執行 `node --test tests/test_drive_mirror_sync.cjs` 驗證純邏輯，該測試不需要 Google 帳號或正式資料夾。
+
+## GitHub 唯讀憑證與換發
+
+- 目前的 fine-grained PAT 於 **2027-03-14 到期，請在該日前完成換發**。僅選本儲存庫，沿用 Contents、Metadata 唯讀。不得授予寫入權。僅存於 Apps Script 指令碼屬性 `GITHUB_TOKEN`，限制專案編輯者，不貼入程式碼、Drive 文件、日誌或對話。
+- 僅本庫的 HTTPS GitHub API 請求帶 Bearer 驗證，不跟隨帶憑證的重新導向。公開 raw 檔一律匿名。屬性空白時維持公開匿名查詢，受共用 IP 額度限制。已設定但回傳 401 或 403 時，不另發匿名請求。
+- 換發時先建立同範圍新憑證，替換屬性，保留原資料夾設定和每小時觸發器。執行一次 `syncDriveMirror`，核對 PATROL_TODAY.md 的新時間、sync_health 為 OK、content_match 為 TRUE，並確認 PR 清單和盤中查詢均能讀取。確認後撤銷舊憑證，更新到期紀錄。若失敗且舊憑證仍安全有效，可先恢復原設定。
+- 若僅 PR 或 Actions 查詢受拒，先確認該端點所需唯讀權限及回應證據，不自行擴權。NO_RUN 代表查詢成功但無盤中排程紀錄，與驗證失敗分開處理。
 
 ## Astra 每日巡邏
 

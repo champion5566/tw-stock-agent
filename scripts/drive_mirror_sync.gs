@@ -26,10 +26,19 @@ function quotaEvidence(response) {
 }
 
 function download(url) {
+  const options = { muteHttpExceptions: true };
+  // Keep credentials off raw downloads, other repositories and redirect targets.
+  if (url.startsWith(API + "/")) {
+    const token = (PropertiesService.getScriptProperties().getProperty("GITHUB_TOKEN") || "").trim();
+    if (token) {
+      options.headers = { Authorization: "Bearer " + token };
+      options.followRedirects = false;
+    }
+  }
   let response;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      response = UrlFetchApp.fetch(url, options);
     } catch (error) {
       if (attempt) throw new Error("FETCH_FAILED");
       Utilities.sleep(1000);
