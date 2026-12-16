@@ -1,7 +1,7 @@
 {
   "date": "2026-12-16",
-  "generated_at_taipei": "2026-12-16T12:49:17.866946+08:00",
-  "data_revision": "0258c4ec9500c38c3e599b49a8d661614ac17cae",
+  "generated_at_taipei": "2026-12-16T15:12:50.070465+08:00",
+  "data_revision": "e3ff7909cf78d171233dfe3905db01578ce2b829",
   "stock_close_regression": {
     "status": "NOT_DUE",
     "target_session_date": "2026-12-16",
@@ -32,20 +32,20 @@
     "calibration": "UNVERIFIED",
     "eligibility_rule": "Qualified preopen ledger or original morning prediction. A report bundle cannot certify itself. Evening text is not the scoring source.",
     "latest_formal": {
-      "date": "2026-12-15",
-      "original_ref": "71bc33e2e503a60f7f6db86705cf207ae0947998:ledger/opening/2026-12-15.json"
+      "date": "2026-12-16",
+      "original_ref": "cb6ec838e8196f85ee4581a7ad03fec26ce87e3f:ledger/opening/2026-12-16.json"
     },
     "paired_metrics": {
       "V0-CARRY": {
-        "n": 10,
-        "settled_n": 10,
+        "n": 11,
+        "settled_n": 11,
         "status": "INSUFFICIENT_SAMPLE",
-        "mae": 458.89599999999916,
-        "median_ae": 471.24999999999636,
-        "paired_v0_mae": 458.89599999999916,
-        "rmse": 541.3671819569411,
+        "mae": 437.73636363636285,
+        "median_ae": 467.1999999999971,
+        "paired_v0_mae": 437.73636363636285,
+        "rmse": 520.6572382008233,
         "p90_ae": 722.3399999999965,
-        "bias": 56.744000000000234,
+        "bias": 72.14363636363652,
         "direction_rate": 0,
         "mae_vs_v0": 0.0,
         "expanding_coverage": {
@@ -60,17 +60,17 @@
         }
       },
       "V1-TX-ZERO-BASIS": {
-        "n": 8,
-        "settled_n": 10,
+        "n": 9,
+        "settled_n": 11,
         "status": "INSUFFICIENT_SAMPLE",
-        "mae": 261.15567273986017,
-        "median_ae": 215.74852898508834,
-        "paired_v0_mae": 455.80875000000015,
-        "rmse": 327.28745563714847,
+        "mae": 235.41581388941106,
+        "median_ae": 153.8304934337284,
+        "paired_v0_mae": 430.2900000000001,
+        "rmse": 308.726181913667,
         "p90_ae": 595.957601232396,
-        "bias": 167.41792915806764,
-        "direction_rate": 0.75,
-        "mae_vs_v0": -194.65307726013998,
+        "bias": 152.09337515003992,
+        "direction_rate": 0.7777777777777778,
+        "mae_vs_v0": -194.874186110589,
         "expanding_coverage": {
           "0.5": {
             "n": 0,
@@ -83,17 +83,17 @@
         }
       },
       "V2-CROSS-BLEND": {
-        "n": 10,
-        "settled_n": 10,
+        "n": 11,
+        "settled_n": 11,
         "status": "INSUFFICIENT_SAMPLE",
-        "mae": 314.0675850223677,
-        "median_ae": 345.0163590882148,
-        "paired_v0_mae": 458.89599999999916,
-        "rmse": 356.71302544579186,
+        "mae": 296.6798250026206,
+        "median_ae": 305.5121560744883,
+        "paired_v0_mae": 437.73636363636285,
+        "rmse": 342.1220159326462,
         "p90_ae": 501.2279523935431,
-        "bias": 59.98773494364141,
+        "bias": 43.37046587556952,
         "direction_rate": 1,
-        "mae_vs_v0": -144.82841497763147,
+        "mae_vs_v0": -141.05653863374226,
         "expanding_coverage": {
           "0.5": {
             "n": 0,
@@ -106,17 +106,17 @@
         }
       },
       "V3-SHRINK-075": {
-        "n": 10,
-        "settled_n": 10,
+        "n": 11,
+        "settled_n": 11,
         "status": "INSUFFICIENT_SAMPLE",
-        "mae": 142.07086535560376,
-        "median_ae": 127.94174735861816,
-        "paired_v0_mae": 458.89599999999916,
-        "rmse": 170.85392312762824,
+        "mae": 132.3886656508998,
+        "median_ae": 78.28159196746856,
+        "paired_v0_mae": 437.73636363636285,
+        "rmse": 163.25541015581908,
         "p90_ae": 257.0959642951566,
-        "bias": 59.17680120773148,
+        "bias": 50.56375849758677,
         "direction_rate": 1,
-        "mae_vs_v0": -316.82513464439546,
+        "mae_vs_v0": -305.34769798546307,
         "expanding_coverage": {
           "0.5": {
             "n": 0,
@@ -183,7 +183,11 @@
     ]
   },
   "opening_settlement": {
-    "status": "PENDING"
+    "status": "PASS",
+    "source_date": "2026-12-16",
+    "source": "TWSE MI_5MINS_HIST direct",
+    "open": 35875.92,
+    "ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json"
   },
   "report_timing": {
     "morning": {
@@ -250,14 +254,14 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-16T12:49:15.258293+08:00",
+      "updated_at": "2026-12-16T15:12:46.692164+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-16T12:49:15.258293+08:00",
+      "updated_at": "2026-12-16T15:12:46.692164+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
@@ -266,7 +270,7 @@
       ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-16T12:49:15.258293+08:00",
+      "updated_at": "2026-12-16T15:12:46.692164+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -300,7 +304,7 @@
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-16T12:49:15.258293+08:00",
+      "updated_at": "2026-12-16T15:12:46.692164+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -319,7 +323,7 @@
       }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-16T12:49:15.258293+08:00",
+      "updated_at": "2026-12-16T15:12:46.692164+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -357,7 +361,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-16T12:49:15.258293+08:00",
+      "updated_at": "2026-12-16T15:12:46.692164+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
@@ -370,7 +374,7 @@
       }
     },
     "us-regular-close-table-adoption": {
-      "updated_at": "2026-12-16T12:49:15.258293+08:00",
+      "updated_at": "2026-12-16T15:12:46.692164+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
