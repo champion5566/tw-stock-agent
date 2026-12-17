@@ -1,6 +1,6 @@
 """Verify locked opening forecasts with same-session, provisional quote evidence."""
 import argparse
-from datetime import datetime, time
+from datetime import date, datetime, time, timedelta
 import json
 from math import isfinite
 from pathlib import Path
@@ -114,19 +114,25 @@ def hypothesis_checks(research, previous_day, stocks):
     return rows
 
 
-def yahoo_taiex(day):
-    """Use the opening and latest timestamped one-minute bars for the preview."""
+def yahoo_minutes(ticker, day, *, latest=False):
+    """One Taiwan-day observation window, with exchange timestamps normalized to Taipei."""
     import yfinance as yf
 
-    bars = yf.Ticker("^TWII").history(period="1d", interval="1m", prepost=False,
+    window = {"period": "1d"} if latest else {
+        "start": day, "end": (date.fromisoformat(day) + timedelta(days=1)).isoformat()}
+    bars = yf.Ticker(ticker).history(**window, interval="1m", prepost=False,
                                       auto_adjust=False, raise_errors=True, timeout=8)
-    eligible = []
     for index, row in bars.iterrows():
         if index.tzinfo is None:
             continue
         observed = index.to_pydatetime().astimezone(TW)
         if observed.date().isoformat() == day and time(9) <= observed.time() <= time(13, 30):
-            eligible.append((observed, row))
+            yield observed, row
+
+
+def yahoo_taiex(day):
+    """Use the opening and latest timestamped one-minute bars for the preview."""
+    eligible = list(yahoo_minutes("^TWII", day, latest=True))
     if not eligible or eligible[0][0].time() != time(9):
         return {"status": "NO_SAME_SESSION_OPEN", "source": "Yahoo Finance ^TWII"}
     observed, last = eligible[-1]

@@ -79,3 +79,20 @@ session observer or self-learning hook is enabled.
 ## Source-gap maintenance
 
 Apply `PROVIDER_POLICY.md` to all existing and future gaps. The source matrix and acceptance evidence live there and in `SOURCE_ACCEPTANCE.md`. The report bundle now includes actual market_context, completed US closes, regional selection/time provenance and a separate current security identity. Quotes can use regional primary plus independent fallback. Calendar-confirmed Asia holidays are MARKET_CLOSED. Source repairs never relax source-date, cutoff, units, ledger or delivery-evidence requirements.
+
+## Manual intraday history recovery (research only)
+
+After XTAI closes, run `python -m scripts.recover_intraday 2026-12-14` with the required Taiwan trading date.
+Use recent dates within Yahoo's one-minute retention window. Recheck after delayed feeds catch up.
+The command reads unadjusted one-minute bars for Taiwan and the existing Japan/Korea watchlist.
+It saves sampled closes under `out/adhoc/intraday-history/YYYY-MM-DD/<content-hash>.json`.
+Identical input retains the first file. Changed observations create a separate version.
+The snapshot publisher excludes this directory. No automatic schedule or Git write is involved.
+
+- Taipei 09:00–13:30 at ten-minute spacing, excluding exchange holidays and breaks. A label is
+  the **start** of the sampled minute. Its close was unavailable at that instant. The 09:00
+  close cannot substitute for the opening print. A missing 13:30 sample stays missing.
+- Missing, invalid, conflicting and unsupported observations remain gaps. TOPIX and the TPEx
+  index have no verified minute feed here. A fresh quote cannot replace a historical bar.
+- RETROSPECTIVE_ONLY cannot count as a timely observation, a successful scheduled run,
+  official settlement or a pre-trade signal. Keep original outages visible.
