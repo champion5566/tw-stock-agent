@@ -1,7 +1,7 @@
 {
   "date": "2026-12-17",
-  "generated_at_taipei": "2026-12-17T06:24:33.570202+08:00",
-  "data_revision": "0539701259c33458f5d228b2affd7f55645f387f",
+  "generated_at_taipei": "2026-12-17T08:29:08.834269+08:00",
+  "data_revision": "a1094cb37af3caf4dcdac3f3d100ca236aa16141",
   "formal": {
     "n": 11,
     "dates": [
@@ -368,7 +368,9 @@
       }
     },
     "total_n": 13,
-    "pending_dates": [],
+    "pending_dates": [
+      "2026-12-17"
+    ],
     "rows": [
       {
         "date": "2026-11-25",
@@ -976,7 +978,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "0539701259c33458f5d228b2affd7f55645f387f:ledger/replay/2026-11-24.json",
+        "original_ref": "a1094cb37af3caf4dcdac3f3d100ca236aa16141:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
