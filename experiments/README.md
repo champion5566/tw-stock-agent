@@ -6,6 +6,7 @@
 
 | 新路徑 | 原路徑／最後變更 SHA（原始 blob） | 用途 |
 | --- | --- | --- |
+| `experiments/probes/fetch_quotes.py` | `fetch_quotes.py` @ `75c2713cdf1a73b539a5669cd92687020fffd16b`（`a4faeba29136adfba725d4acc90d24726e0fa66b`） | 已停用 stock-test 的三檔 MIS／Yahoo 探針。從根目錄執行 `python -m experiments.probes.fetch_quotes` 會連網並覆寫本機 quotes.json。正式盤中來源仍由 collect_intraday.py 管理。 |
 | `experiments/probes/probe_fugle_tx.py` | `probe_fugle_tx.py` @ `be49cf99532a9b38c61a6a4bad1f4f0ec6f762d5`（`11644441623fb50722026562a0179e29d1453aca`） | Fugle 期貨盤後唯讀詢價；需選填憑證設定。 |
 | `experiments/probes/probe_ieobserve_telegram.py` | `probe_ieobserve_telegram.py` @ `71407449bd70d4c0c7a33bd49d0b87b98a13e889`（`ce4cef871c01d61d6834ae0d00a9df011df16def`） | Telegram 公開頁日期、分頁與關鍵字探測；保留離線 parser 測試。 |
 | `experiments/probes/probe_ieobserve_twscrape_noauth.py` | `probe_ieobserve_twscrape_noauth.py` @ `2da143054211fc8ac54a013822a77c748510ad1d`（`e70f330b1046d6a9c4fc8c679c343cd87fe11e48`） | twscrape 無登入一次性來源試驗。 |
