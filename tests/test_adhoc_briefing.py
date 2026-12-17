@@ -162,3 +162,26 @@ class AdhocBriefingTest(unittest.TestCase):
         self.assertEqual(result["cards_path"], full)
         self.assertTrue(all(c["bars_available"] == 61 and c["trend"]["ma_alignment"] == "BULL"
                             for c in result["cards"].values()))
+
+
+class CompletedBarReuseTests(unittest.TestCase):
+    def test_exact_completed_bar_reused_only_for_matching_date_symbol_and_clock(self):
+        row = {"ticker": "^SOX", "status": "PASS", "session_completed": True, "source_date": "2026-12-04",
+               "price": 5000, "cash_session_closed_at": "2026-12-04T21:00:00Z", "source": "fixture",
+               "change_status": "PASS", "change_pct": 1, "snapshot_path": "cross.json"}
+        for change in ({}, {"ticker": "^VIX"}, {"cash_session_closed_at": "2026-12-04T20:00:00Z"},
+                       {"session_completed": False}, {"source_date": "2026-12-03"}, {"price": 0}):
+            with self.subTest(change=change), patch.object(adhoc, "US_NAMES", ("SOX",)), \
+                    patch.object(adhoc, "regular_close", side_effect=OSError) as fetch:
+                results, _ = adhoc.collect_us(WEEKEND, False, "2026-12-04", {},
+                                               {("SOX", "2026-12-04"): {**row, **change}})
+                self.assertEqual(fetch.call_count, int(bool(change)))
+                self.assertEqual(results["SOX"]["price"], None if change else 5000)
+                if not change:
+                    self.assertIn("cross.json", results["SOX"]["source"])
+
+    def test_watchlist_has_no_duplicate_queries(self):
+        from collect_cross_market import ASSETS
+        symbols = [ticker for group in ASSETS["us"].values() for ticker in group.values()]
+        self.assertEqual(len(set(symbols)), len(symbols))
+        self.assertEqual(set(adhoc.US_SYMBOLS), set(adhoc.US_NAMES))
