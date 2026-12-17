@@ -3,6 +3,7 @@ from datetime import datetime, time
 
 from collect_cross_market import ASSETS, observe
 from collect_intraday import mis
+from intraday_verify import taiex_usable, taipei, yahoo_taiex
 from quote_quality import TW, quote_status
 from regional_quotes import JP_CODES, japan_quote, naver_world, select_regional
 from session_calendar import calendar
@@ -49,7 +50,35 @@ def actual_topix(checked):
             **selected, "is_live": False}
 
 
-def collect(clock, load_tw=mis, load_yahoo=observe, load_topix=actual_topix):
+def index_preview(primary, clock, load_index, errors):
+    """Preserve the exchange observation; a delayed index bar can never pass the live gate."""
+    if primary.get("status") == "PASS":
+        return primary
+    checked = clock()
+    try:
+        row = load_index(checked.date().isoformat())
+        checked = clock()
+        if row.get("source") != "Yahoo Finance ^TWII" or not taiex_usable(row, checked):
+            errors.append({"provider": "Yahoo Finance ^TWII", "error_type": "INVALID_SESSION_QUOTE"})
+            return primary
+        stamp = taipei(row["trade_time"])
+        if primary.get("trade_time") and primary.get("price"):
+            try:
+                primary_stamp = taipei(primary["trade_time"])
+            except (ValueError, TypeError):
+                primary_stamp = None
+            if primary_stamp and stamp <= primary_stamp <= checked:
+                return primary
+        return {**row, "is_live": False, "status": "DELAYED_REFERENCE",
+                "freshness": quote_status(row["price"], stamp, checked),
+                "age_seconds": round((checked - stamp).total_seconds(), 1),
+                "data_kind": "bar", "formal_sample_eligible": False, "mis_observation": primary}
+    except Exception as exc:
+        errors.append({"provider": "Yahoo Finance ^TWII", "error_type": type(exc).__name__})
+        return primary
+
+
+def collect(clock, load_tw=mis, load_yahoo=observe, load_topix=actual_topix, load_index=yahoo_taiex):
     started = clock()
     try:
         tw = load_tw()
@@ -57,8 +86,11 @@ def collect(clock, load_tw=mis, load_yahoo=observe, load_topix=actual_topix):
     except Exception as exc:
         tw = {}
         errors = [{"provider": "TWSE_MIS", "error_type": type(exc).__name__}]
+        if isinstance(getattr(exc, "code", None), int):
+            errors[0]["http_status"] = exc.code
     markets = {"tw": {name: tw.get(name, {"status": "MISSING"})
                       for name in ("TAIEX", "TPEX")}}
+    markets["tw"]["TAIEX"] = index_preview(markets["tw"]["TAIEX"], clock, load_index, errors)
     for region, symbols in SYMBOLS.items():
         markets[region] = {name: regional(ticker, clock, load_yahoo)
                            for name, ticker in symbols.items()}
