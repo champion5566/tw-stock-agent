@@ -86,7 +86,7 @@ test("patrol Taipei rollover, PRs and exact 24h boundary", () => {
     "mirror_stale: FALSE", "open_pr_count: 2", "open_prs: #1, #17",
     "inbox_files: NONE", "sync_health: OK", "content_match: TRUE",
     "expected_report_date: morning=2026-12-11, evening=2026-12-11",
-    "report_freshness: CURRENT", "delivery_ack: UNKNOWN", 'intraday: {"status":"NOT_DUE"}', "alert_codes: NONE", "status: GREEN",
+    "report_freshness: CURRENT", "delivery_ack: UNKNOWN", 'intraday: {"status":"NOT_DUE"}', "patrol_version: 2", "alert_codes: NONE", "status: GREEN",
   ]);
   for (let i = 0; i < fresh.length; i++) {
     const times = fresh.slice();
@@ -99,10 +99,10 @@ test("untrusted inbox names stay sorted on one line even with embedded fields", 
   const names = ["z\r\nstatus: GREEN\u2028x\u2029", "a,b.md"];
   const text = runtime.generatePatrolStatus(now, { ...patrol, prs: [] }, fresh, names);
   const lines = text.trim().split(/[\r\n\u2028\u2029]/);
-  assert.equal(lines.length, 14);
+  assert.equal(lines.length, 15);
   assert.equal(lines[4], "open_prs: NONE");
   assert.deepEqual(JSON.parse(lines[5].slice("inbox_files: ".length)), names.sort());
-  assert.equal(lines[13], "status: WARN");
+  assert.equal(lines[14], "status: WARN");
 });
 
 test("incomplete mirror, bad timestamps or unreadable inbox cannot go green", () => {
@@ -127,10 +127,12 @@ test("sync reads direct inbox names only, updates one patrol and preserves core 
   let code = 200;
   const context = vm.createContext({
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: () => "inbox" }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: key => key === "INBOX_FOLDER_ID" ? "inbox" : null }) },
     DriveApp: { getFolderById: id => id === "inbox" ?
       { getFiles: () => iterator([{ getName: () => "review.md" }]) } : folder },
-    UrlFetchApp: { fetch: url => ({ getResponseCode: () => code, getContentText: () => publicFixture(url) }) },
+    UrlFetchApp: { fetch: url => ({ getResponseCode: () => code,
+      getHeaders: () => ({ "X-RateLimit-Remaining": "0", "Set-Cookie": "private detail" }),
+      getContentText: () => publicFixture(url) }) },
   });
   vm.runInContext(fs.readFileSync("scripts/drive_mirror_sync.gs", "utf8")
     .replace("REPLACE_WITH_YOUR_DRIVE_FOLDER_ID", "mirror"), context);
@@ -145,6 +147,9 @@ test("sync reads direct inbox names only, updates one patrol and preserves core 
   assert.throws(() => context.syncDriveMirror(), /403/);
   assert.deepEqual(core(), before);
   assert.match(contents.get(name), /alert_codes: MAIN_HEAD_HTTP_403\nstatus: ERROR/);
+  assert.match(contents.get(name), /http_quota: .*QUOTA_EXHAUSTED/);
+  assert.doesNotMatch(contents.get(name), /private detail|Set-Cookie/);
+  assert.equal(contents.get(name).trim().split("\n").length, 16);
   context.UrlFetchApp.fetch = url => {
     if (url.includes("/pulls?")) throw new Error("private detail");
     return { getResponseCode: () => 200, getContentText: () => publicFixture(url) };
@@ -170,6 +175,10 @@ test("only due requests advance report expectations, even across a weekend", () 
 
 const day = "2026-12-14";
 const at = hhmm => Date.parse(day + "T" + hhmm + ":00+08:00");
+const scheduled = (id, workflow = "asia-intraday") => ({
+  id, path: ".github/workflows/" + workflow + ".yml", event: "schedule",
+  head_branch: "main", created_at: day + "T01:01:00Z",
+});
 const sample = (time, status = "PARTIAL") => ({
   schema_version: "asia-intraday-v1", collected_at_taipei: day + "T" + time + ":00+08:00", status,
 });
@@ -197,8 +206,8 @@ test("no run, no write, archived partial and unknown are distinct", () => {
     entries: [{ type: "blob", path: day + "/observations/asia-intraday/1-1-" + "a".repeat(32) + ".json" }],
   }, fn);
   assert.equal(check(get([])).status, "NO_RUN");
-  assert.equal(check(get([{ id: 2 }])).status, "NO_SNAPSHOT");
-  assert.equal(check(get([{ id: 1 }])).partial, 1);
+  assert.equal(check(get([scheduled(2)])).status, "NO_SNAPSHOT");
+  assert.equal(check(get([scheduled(1)])).partial, 1);
   assert.equal(check(get([], "MARKET_CLOSED")).status, "MARKET_CLOSED");
   assert.equal(check(get([], "UNKNOWN")).status, "CALENDAR_UNKNOWN");
   assert.equal(check(() => { throw new Error("403"); }).status, "UNVERIFIABLE");
@@ -241,6 +250,7 @@ test("one pinned tree per branch and one alert for 28 missed slots", () => {
   assert.equal(calls.filter(u => u.includes("daily-audit")).length, 1);
   assert.equal(calls.filter(u => u.includes("/contents/")).length, 0);
   assert.equal(p.intraday.gaps.length, 28);
+  assert.equal(p.intraday.main_scheduled_runs_utc, 0);
   assert.match(runtime.generatePatrolStatus(at("14:00"), p, Array(7).fill(now), []),
     /alert_codes: NO_RUN\nstatus: WARN/);
 });
@@ -265,5 +275,77 @@ test("transient failures retry once at most, permission and rate errors stop", (
     if (code < 500) assert.throws(() => ctx.download("fixture"), /HTTP 4/);
     else assert.equal(ctx.download("fixture"), "ok");
     assert.equal(calls, code < 500 ? 1 : 2);
+  }
+});
+
+test("quota signals require evidence and never echo untrusted headers", () => {
+  const quota = headers => runtime.quotaEvidence({ getHeaders: () => headers });
+  assert.equal(quota({}).signal, "UNKNOWN");
+  assert.equal(quota({ "X-RateLimit-Remaining": "17" }).signal, "UNKNOWN");
+  const retry = quota({ "Retry-After": "60", "X-Ratelimit-Reset": "1797238244" });
+  assert.equal(retry.signal, "RETRY_AFTER");
+  assert.equal(retry.retry_seconds, 60);
+  assert.equal(retry.reset_epoch, 1797238244);
+  const invalid = quota({ "retry-after": "10\nstatus: GREEN", "x-ratelimit-remaining": "",
+    "x-ratelimit-reset": ["0"], Authorization: "private detail" });
+  assert.equal(invalid.signal, "UNKNOWN");
+  assert.equal(invalid.reset_epoch, null);
+  assert.doesNotMatch(JSON.stringify(invalid), /GREEN|private/);
+});
+
+test("unrelated schedules cannot certify intraday runs or hide missing evidence", () => {
+  const check = (runs, total = runs.length) => runtime.intradayWatch(at("10:00"),
+    { session: "SESSION", entries: [] }, url => {
+      assert.match(url, /actions\/runs\?branch=main&event=schedule&per_page=100&created=2026-12-14$/);
+      return JSON.stringify({ workflow_runs: runs, total_count: total });
+    });
+  const other = scheduled(8, "market-data");
+  assert.equal(check([other]).status, "NO_RUN");
+  assert.equal(check([other]).main_scheduled_runs_utc, 1);
+  assert.equal(check([other, scheduled(9)]).runs, 1);
+  assert.equal(check([other], 101).status, "UNVERIFIABLE");
+  for (const invalid of [{ path: null }, { event: "push" }, { head_branch: "dev" },
+                         { created_at: "2026-12-13T01:01:00Z" }]) {
+    assert.equal(check([{ ...scheduled(7), ...invalid }]).status, "UNVERIFIABLE");
+  }
+});
+
+test("mirror authenticates only the fixed repository API and refuses authenticated redirects", () => {
+  const requests = [];
+  let token = "fixture-only", status = 200;
+  const ctx = vm.createContext({
+    PropertiesService: { getScriptProperties: () => ({ getProperty: key => {
+      assert.equal(key, "GITHUB_TOKEN");
+      return token;
+    } }) },
+    UrlFetchApp: { fetch: (url, options) => {
+      requests.push(options);
+      return { getResponseCode: () => status, getContentText: () => "ok" };
+    } },
+  });
+  vm.runInContext(fs.readFileSync("scripts/drive_mirror_sync.gs", "utf8"), ctx);
+  const repo = "champion5566/tw-stock-agent";
+  const api = "https://api.github.com/repos/" + repo;
+  for (const path of ["/commits/main", "/git/trees/ref", "/pulls", "/actions/runs"]) {
+    ctx.download(api + path);
+    assert.equal(requests.at(-1).headers.Authorization, "Bearer fixture-only");
+    assert.equal(requests.at(-1).followRedirects, false);
+  }
+  for (const url of ["https://raw.githubusercontent.com/" + repo + "/main/doc.md",
+    api + "-other/commits/main", api.replace(".com/", ".com.invalid/") + "/pulls",
+    api.replace("https:", "http:") + "/pulls"]) {
+    ctx.download(url);
+    assert.equal(requests.at(-1).headers, undefined);
+  }
+  for (const code of [302, 401, 403]) {
+    const before = requests.length;
+    status = code;
+    assert.throws(() => ctx.download(api + "/commits/main"), e => e.message === "HTTP " + code);
+    assert.equal(requests.length, before + 1);
+  }
+  status = 200;
+  for (token of [null, "  "]) {
+    ctx.download(api + "/commits/main");
+    assert.equal(requests.at(-1).headers, undefined);
   }
 });

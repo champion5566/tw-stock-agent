@@ -9,11 +9,36 @@ const MAIN_FILES = [
   "docs/strategy/daytrade-flow-in-v0.1.md",
 ];
 
+// Export only bounded numbers. A 403 alone does not identify a rate limit.
+function quotaEvidence(response) {
+  const headers = {};
+  for (const [name, value] of Object.entries(response.getHeaders())) {
+    if (/^\d{1,10}$/.test(String(value)) && !Array.isArray(value)) {
+      headers[name.toLowerCase()] = Number(value);
+    }
+  }
+  const remaining = headers["x-ratelimit-remaining"] ?? null;
+  const retry = headers["retry-after"] ?? null;
+  return {
+    signal: remaining === 0 ? "QUOTA_EXHAUSTED" : retry !== null ? "RETRY_AFTER" : "UNKNOWN",
+    remaining, reset_epoch: headers["x-ratelimit-reset"] ?? null, retry_seconds: retry,
+  };
+}
+
 function download(url) {
+  const options = { muteHttpExceptions: true };
+  // Keep credentials off raw downloads, other repositories and redirect targets.
+  if (url.startsWith(API + "/")) {
+    const token = (PropertiesService.getScriptProperties().getProperty("GITHUB_TOKEN") || "").trim();
+    if (token) {
+      options.headers = { Authorization: "Bearer " + token };
+      options.followRedirects = false;
+    }
+  }
   let response;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      response = UrlFetchApp.fetch(url, options);
     } catch (error) {
       if (attempt) throw new Error("FETCH_FAILED");
       Utilities.sleep(1000);
@@ -21,6 +46,11 @@ function download(url) {
     }
     const status = response.getResponseCode();
     if (status === 200) break;
+    if (status === 403 || status === 429) {
+      const error = new Error("HTTP " + status);
+      if (response.getHeaders) error.quota = quotaEvidence(response);
+      throw error;
+    }
     if (attempt || ![502, 503, 504].includes(status)) throw new Error("HTTP " + status);
     Utilities.sleep(1000);
   }
@@ -190,10 +220,15 @@ function intradayWatch(now, patrol, fetchText) {
   if (now < Date.parse(day + "T09:10:00+08:00")) return { status: "NOT_DUE" };
   try {
     const get = url => JSON.parse(fetchText(url));
-    const page = get(API + "/actions/workflows/asia-intraday.yml/runs?branch=main&event=schedule&per_page=100&created=" + day);
-    const runs = page.workflow_runs;
-    if (!Array.isArray(runs) || runs.length !== page.total_count) throw new Error("Incomplete run list");
-    if (!runs.length) return intradayCoverage(now, day, runs, []);
+    const page = get(API + "/actions/runs?branch=main&event=schedule&per_page=100&created=" + day);
+    // One request for both the collector and its schedule context. No causal inference.
+    const scheduled = page.workflow_runs;
+    if (!Array.isArray(scheduled) || scheduled.length !== page.total_count ||
+        scheduled.some(r => !Number.isSafeInteger(r.id) || r.id <= 0 || !r.path ||
+          r.event !== "schedule" || r.head_branch !== "main" || !r.created_at.startsWith(day + "T"))) {
+      throw new Error("Incomplete or unexpected run list");
+    }
+    const runs = scheduled.filter(r => r.path === ".github/workflows/asia-intraday.yml");
     const prefix = day + "/observations/asia-intraday/";
     const ids = new Set(runs.map(run => String(run.id)));
     const samples = [];
@@ -202,9 +237,10 @@ function intradayWatch(now, patrol, fetchText) {
       const match = /^(\d+)-\d+-[a-f0-9]{32}\.json$/.exec(path.slice(prefix.length));
       if (match && ids.has(match[1])) samples.push(get(RAW + "/" + patrol.snapshots + "/" + path));
     }
-    return intradayCoverage(now, day, runs, samples);
+    return { ...intradayCoverage(now, day, runs, samples), main_scheduled_runs_utc: scheduled.length };
   } catch (error) {
     // A separate telemetry failure must not interrupt the seven-file mirror.
+    if (error.quota) patrol.quota = error.quota;
     return { status: "UNVERIFIABLE" };
   }
 }
@@ -250,6 +286,8 @@ function generatePatrolStatus(now, patrol, verified, inbox) {
     "report_freshness: " + (unknown ? "UNKNOWN" : behind ? "STALE" : "CURRENT"),
     "delivery_ack: UNKNOWN",
     "intraday: " + JSON.stringify(watch),
+    "patrol_version: 2",
+    ...(patrol.quota ? ["http_quota: " + JSON.stringify(patrol.quota)] : []),
     "alert_codes: " + (patrol.failure || alerts.join(",") || "NONE"),
     "status: " + (error ? "ERROR" : alerts.length ? "WARN" : "GREEN"),
   ].join("\n") + "\n";
@@ -298,6 +336,7 @@ function syncDriveMirror() {
       patrol.complete = true;
     } catch (error) {
       // Never export an exception message, Drive ID or unverified downstream alarms.
+      patrol.quota = error.quota;
       const http = /^HTTP (\d{3})$/.exec(error.message);
       patrol.failure = patrol.stage + (http ? "_HTTP_" + http[1] :
         error.message === "FETCH_FAILED" ? "_FETCH_FAILED" : "_ERROR");
