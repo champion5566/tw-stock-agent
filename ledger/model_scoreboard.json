@@ -1,7 +1,7 @@
 {
   "date": "2026-12-18",
-  "generated_at_taipei": "2026-12-18T13:44:17.430750+08:00",
-  "data_revision": "a2a4dc35b23c1bd4d0b4a6e8e8dadba238e004d7",
+  "generated_at_taipei": "2026-12-18T13:50:18.177261+08:00",
+  "data_revision": "a83dfdf853b0e7cdaac1f1db2627eeb3cd402755",
   "formal": {
     "n": 13,
     "dates": [
@@ -773,7 +773,7 @@
       {
         "date": "2026-12-18",
         "actual": 39030.44,
-        "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json",
+        "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-18",
         "original_ref": "fddbba39a1f1e7b6c5bfa41ef7885a86f3dc0356:ledger/opening/2026-12-18.json",
         "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
         "scores": {
@@ -1038,7 +1038,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "a2a4dc35b23c1bd4d0b4a6e8e8dadba238e004d7:ledger/replay/2026-11-24.json",
+        "original_ref": "a83dfdf853b0e7cdaac1f1db2627eeb3cd402755:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
