@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-19",
-  "generated_at_taipei": "2026-12-19T08:52:33.758011+08:00",
-  "data_revision": "c43c2ff885647a7e02572028d150688c30837325",
+  "date": "2026-12-21",
+  "generated_at_taipei": "2026-12-21T08:29:02.135240+08:00",
+  "data_revision": "c67c0440e15a141475ea20f47aaa7d3167f50ade",
   "formal": {
     "n": 13,
     "dates": [
@@ -372,7 +372,9 @@
       }
     },
     "total_n": 15,
-    "pending_dates": [],
+    "pending_dates": [
+      "2026-12-21"
+    ],
     "rows": [
       {
         "date": "2026-11-25",
@@ -1038,7 +1040,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "c43c2ff885647a7e02572028d150688c30837325:ledger/replay/2026-11-24.json",
+        "original_ref": "c67c0440e15a141475ea20f47aaa7d3167f50ade:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
@@ -1066,26 +1068,26 @@
     ]
   },
   "stock_close_regression": {
-    "status": "MARKET_CLOSED",
-    "target_session_date": "2026-12-19",
+    "status": "NOT_DUE",
+    "target_session_date": "2026-12-21",
     "symbols": {
       "0050": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       },
       "006208": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       },
       "00631L": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       },
       "2330": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       },
       "3707": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       },
       "5483": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       }
     }
   },

@@ -1,32 +1,32 @@
 {
-  "date": "2026-12-19",
-  "generated_at_taipei": "2026-12-19T08:52:33.758011+08:00",
-  "data_revision": "c43c2ff885647a7e02572028d150688c30837325",
+  "date": "2026-12-21",
+  "generated_at_taipei": "2026-12-21T08:29:02.135240+08:00",
+  "data_revision": "c67c0440e15a141475ea20f47aaa7d3167f50ade",
   "stock_close_regression": {
-    "status": "MARKET_CLOSED",
-    "target_session_date": "2026-12-19",
+    "status": "NOT_DUE",
+    "target_session_date": "2026-12-21",
     "symbols": {
       "0050": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       },
       "006208": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       },
       "00631L": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       },
       "2330": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       },
       "3707": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       },
       "5483": {
-        "status": "MARKET_CLOSED"
+        "status": "NOT_DUE"
       }
     }
   },
-  "session_status": "MARKET_CLOSED",
+  "session_status": "SESSION",
   "research": {
     "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
     "calibration": "UNVERIFIED",
@@ -131,20 +131,13 @@
     }
   },
   "last_five_sessions": {
-    "start": "2026-12-14",
-    "end": "2026-12-18",
-    "verified_parent_links": 3,
-    "timely_packages": 9,
-    "pending": 0,
+    "start": "2026-12-15",
+    "end": "2026-12-21",
+    "verified_parent_links": 2,
+    "timely_packages": 7,
+    "pending": 2,
     "acceptance": "REVIEW_REQUIRED",
     "exceptions": [
-      {
-        "date": "2026-12-14",
-        "slot": "evening",
-        "package": "ON_TIME",
-        "chain": "UNVERIFIABLE",
-        "reason": "CHILD_MISSING"
-      },
       {
         "date": "2026-12-15",
         "slot": "morning",
@@ -190,16 +183,18 @@
     ]
   },
   "opening_settlement": {
-    "status": "MARKET_CLOSED"
+    "status": "PENDING"
   },
   "report_timing": {
     "morning": {
-      "status": "MARKET_CLOSED",
-      "report": "reports/2026-12-19/morning.json"
+      "status": "PASS",
+      "report": "reports/2026-12-21/morning.json",
+      "published_at_taipei": "2026-12-21T08:28:27+08:00"
     },
     "evening": {
-      "status": "MARKET_CLOSED",
-      "report": "reports/2026-12-19/evening.json"
+      "status": "NOT_DUE",
+      "report": "reports/2026-12-21/evening.json",
+      "due_at": "2026-12-21T23:00:00+08:00"
     }
   },
   "repair_queue": {
@@ -255,21 +250,23 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-19T08:52:30.263760+08:00",
+      "updated_at": "2026-12-21T08:28:58.950229+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-19T08:52:30.263760+08:00",
+      "updated_at": "2026-12-21T08:28:58.950229+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
-      "evidence": []
+      "evidence": [
+        "BREADTH-2026-12-21"
+      ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-19T08:52:30.263760+08:00",
+      "updated_at": "2026-12-21T08:28:58.950229+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -299,26 +296,38 @@
           "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
         },
         "source_errors": {},
-        "report": "reports/2026-12-18/evening.json"
+        "report": "reports/2026-12-21/morning.json"
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-19T08:52:30.263760+08:00",
+      "updated_at": "2026-12-21T08:28:58.950229+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
-      "evidence": null
+      "evidence": {
+        "status": "PARTIAL",
+        "items": {
+          "jp/NIKKEI225": "DELAYED",
+          "jp/TOPIX": "PASS",
+          "jp/ADVANTEST": "PASS",
+          "jp/TOKYO_ELECTRON": "PASS",
+          "kr/KOSPI": "PASS",
+          "kr/KOSDAQ": "PASS",
+          "kr/SAMSUNG": "PASS",
+          "kr/SK_HYNIX": "PASS"
+        }
+      }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-19T08:52:30.263760+08:00",
+      "updated_at": "2026-12-21T08:28:58.950229+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
       "evidence": {
         "current": {
-          "date": "2026-12-19",
-          "report_path": "reports/2026-12-19/evening.json",
-          "ledger_path": "predictions/2026-12-19/evening.md",
+          "date": "2026-12-21",
+          "report_path": "reports/2026-12-21/evening.json",
+          "ledger_path": "predictions/2026-12-21/evening.md",
           "tracked": [],
           "original_ref": null,
           "timely_bundle": false,
@@ -327,7 +336,7 @@
             "EVENING_ORIGINAL_MISSING"
           ],
           "status": "NOT_DUE",
-          "retry": "After 2026-12-19T23:00:00+08:00, repin the branch and inspect scheduled execution and both paths."
+          "retry": "After 2026-12-21T23:00:00+08:00, repin the branch and inspect scheduled execution and both paths."
         },
         "incident_2026_11_16": {
           "date": "2026-11-16",
@@ -348,7 +357,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-19T08:52:30.263760+08:00",
+      "updated_at": "2026-12-21T08:28:58.950229+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
@@ -361,7 +370,7 @@
       }
     },
     "us-regular-close-table-adoption": {
-      "updated_at": "2026-12-19T08:52:30.263760+08:00",
+      "updated_at": "2026-12-21T08:28:58.950229+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
