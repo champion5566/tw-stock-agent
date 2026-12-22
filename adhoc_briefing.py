@@ -20,6 +20,7 @@ from opening_baseline import forecast
 from quote_quality import TW, positive_price, quote_status
 from session_calendar import calendar, completed_session
 from shioaji_quotes import collect_quotes
+from snapshot_io import snapshot_texts
 from stock_metrics import number, rows_to
 
 WATERMARK = "⚠️ AD_HOC_SANDBOX_ONLY｜非正式帳本，僅供盤前／週末戰略參考"
@@ -48,10 +49,6 @@ def stamp(value):
         return None
 
 
-def git(*args):
-    return subprocess.check_output(["git", *args], text=True, stderr=subprocess.DEVNULL)
-
-
 def snapshot_reader(root, ref):
     if root:
         root = root.resolve()
@@ -62,9 +59,8 @@ def snapshot_reader(root, ref):
             anchor = str(root)
         return {str(p.relative_to(root)) for p in root.rglob("*.json") if ".git" not in p.parts}, (
             lambda path: json.loads((root / path).read_bytes())), anchor
-    anchor = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").strip()
-    return set(git("ls-tree", "-r", "--name-only", anchor).splitlines()), (
-        lambda path: json.loads(git("show", f"{anchor}:{path}"))), anchor
+    paths, load, anchor = snapshot_texts(ref)
+    return set(paths), lambda path: json.loads(load(path)), anchor
 
 
 def snapshot_inputs(paths, read, now, tw_day):

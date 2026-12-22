@@ -162,3 +162,38 @@ class ReportHandoffTest(unittest.TestCase):
                          "NO_EXECUTION_EVIDENCE")
         late = datetime.fromisoformat("2026-11-25T09:10:00+08:00")
         self.assertEqual(evaluate(action, late, quote, "2026-11-26")["status"], "INVALID_RULE")
+
+
+class SnapshotReadTests(unittest.TestCase):
+    def test_tree_is_pinned_and_original_is_first_publication(self):
+        from contextlib import chdir
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from snapshot_io import git, original, snapshot_texts
+
+        with TemporaryDirectory() as tmp, chdir(tmp):
+            git("init", "-q")
+            for value in ("first", "second"):
+                Path("報告.md").write_text(f" {value}\n", encoding="utf-8")
+                git("add", ".")
+                git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", value)
+                if value == "first":
+                    names, read, revision = snapshot_texts("HEAD")
+            self.assertEqual(names, ("報告.md",))
+            self.assertEqual(read("報告.md"), " first\n")
+            self.assertIsNone(read("missing"))
+            self.assertNotEqual(revision, snapshot_texts("HEAD")[2])
+            entry = original("HEAD", "報告.md")
+            self.assertEqual(entry["ref"], revision + ":報告.md")
+            entry["text"] = "caller mutation"
+            self.assertEqual(original("HEAD", "報告.md")["text"], "first")
+
+    def test_identical_blobs_share_one_read_but_keep_both_paths(self):
+        from snapshot_io import snapshot_texts
+        listing = "100644 blob abc\ta.json\0" + "100644 blob abc\tb.json\0"
+        with patch("snapshot_io.git", side_effect=["revision", listing]), \
+                patch("snapshot_io.subprocess.check_output", return_value="{}") as load:
+            names, read, _ = snapshot_texts("branch")
+            self.assertEqual(names, ("a.json", "b.json"))
+            self.assertEqual(read("a.json"), read("b.json"))
+            load.assert_called_once()
