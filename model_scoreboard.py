@@ -320,7 +320,13 @@ def main():
     run.add_argument("--as-of")
     args = parser.parse_args()
     if args.command == "lock":
-        print(lock_opening(json.loads(args.report.read_text()), args.report.parent.name, args.out))
+        status = lock_opening(json.loads(args.report.read_text()), args.report.parent.name, args.out)
+        print(status)
+        # A qualified report missing the required models violates its lock contract.
+        # The workflow records this step error but still publishes the data package.
+        # NOT_QUALIFIED is expected for preview/late/ineligible inputs; it is not an error.
+        if status == "MISSING_VALID_FOUR_MODELS":
+            raise SystemExit(2)
     else:
         now = datetime.now(TW)
         ref = git("rev-parse", "--verify", "--end-of-options", args.data_ref + "^{commit}")

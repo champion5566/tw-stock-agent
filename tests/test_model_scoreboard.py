@@ -2,6 +2,7 @@ from datetime import datetime
 import json
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -186,6 +187,37 @@ class ScoreboardTests(unittest.TestCase):
                     overlay(out, target, now)
                     self.assertTrue(json.loads((target / report_path).read_text())["timing_eligible_at_publish_check"])
                     self.assertFalse((target / ledger_path).exists())
+
+    def test_lock_cli_status_for_qualified_incomplete_report(self):
+        script = Path(__file__).resolve().parents[1] / "model_scoreboard.py"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report_path = root / DAY / "morning.json"
+            report_path.parent.mkdir()
+            report = {"scenario": "morning", "execution_kind": "REPORT",
+                      "generated_at_taipei": f"{DAY}T08:30:00+08:00",
+                      "readiness": {"sections": {"cutoff": {"status": "PASS"}}},
+                      "execution_evidence": {"run_id": "123"},
+                      "opening_forecast": forecast()}
+            def run(payload):
+                report_path.write_text(json.dumps(payload))
+                return subprocess.run([sys.executable, str(script), "lock", str(report_path),
+                                       "--out", str(root / "out")], capture_output=True, text=True)
+            incomplete = dict(report, opening_forecast={"previous_close": 100, "models": {}})
+            for payload, code, expected in (
+                (dict(incomplete, execution_kind="CURRENT_TIME_PREVIEW"), 0, "NOT_QUALIFIED"),
+                (dict(incomplete, generated_at_taipei=f"{DAY}T08:39:00+08:00"), 0, "NOT_QUALIFIED"),
+                (incomplete, 2, "MISSING_VALID_FOUR_MODELS"),
+            ):
+                with self.subTest(expected=expected):
+                    result = run(payload)
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    self.assertEqual(result.stdout.strip(), expected)
+                    self.assertFalse((root / "out").exists())
+            self.assertEqual((result := run(report)).returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), "CREATED")
+            self.assertEqual((result := run(report)).returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), "EXISTS")
 
     def test_forecast_includes_model_revision(self):
         from opening_baseline import forecast as opening_forecast
