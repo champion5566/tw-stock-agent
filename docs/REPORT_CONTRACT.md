@@ -5,11 +5,9 @@ Executable authority: `report_contract.py`. All times are Asia/Taipei.
 | Scenario | Collection window | Data cutoff | Report target |
 |---|---|---|---|
 | Morning | Never before 08:20 | 08:38 | 08:40 |
-| Evening | Request may arrive from 22:45; collection never before 22:50; native backup 22:52 | 22:58 | 23:00 |
+| Evening | Request at 22:50; native backup 22:52 | 22:58 | 23:00 |
 
-Preparation requests are independent of GitHub cron; both are best effort. PR #124 allows
-valid early evening requests from 22:45 to wait in the runner until 22:50.
-The collection and cutoff windows do not change; lateness still cannot qualify a report.
+Morning preparation requests are independent of GitHub cron; both are best effort.
 Nightclose (05:35 Tue–Sat) stores historical night observations, not live morning ticks.
 Native Taiwan background refresh remains 08:25/22:15. The former weekly report is cancelled;
 the report teacher reviews and corrects morning/evening output daily at 19:00.

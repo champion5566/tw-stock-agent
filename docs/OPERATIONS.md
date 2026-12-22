@@ -23,9 +23,8 @@ resolved slot must match; check source steps, artifact, publication and exact re
 A create-file response proves the request commit, not successful collection. If late,
 still diagnose the run and preserve evidence; never backdate the request or forecast.
 
-Morning request 08:20 weekdays; evening request target 22:50 weekdays. The merged #124
-runner accepts validated evening requests from 22:45 and waits until 22:50 before collecting.
-At invocation confirm the current slot/window. If already past cutoff, do not trigger collection just to backfill an
+Morning request 08:20 weekdays; evening request 22:50 weekdays. At invocation confirm the
+current slot/window. If already past cutoff, do not trigger collection just to backfill an
 on-time forecast. Report the late trigger and retain native backup diagnostics.
 Native 08:30/08:35 and 22:52 schedules remain available; all cross-market runs serialize
 broker sessions through their existing concurrency group. GitHub permits only one pending
