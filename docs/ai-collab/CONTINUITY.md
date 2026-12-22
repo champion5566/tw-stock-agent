@@ -13,6 +13,9 @@
 
 <!-- 最新在前；只有符合驗收條件才放這裡。 -->
 
+- `2026-12-22 11:17 Asia/Taipei`｜PR #124 已合併（`5c69d97e0cd6c0920f55367d1dcf31be2daaf388`）｜夜報備料請求可於 22:45–22:49 提前送達，runner 等到 22:50 才允許採集；22:58 截止與 23:00 目標不變。Quality Gate [50961362003](https://github.com/champion5566/tw-stock-agent/actions/runs/50961362003) 通過；首個實際晚間驗收仍待 12/22 出報。
+- `2026-12-22 14:59 Asia/Taipei`｜正式晨包與四模型 lock 可回讀，`f5789264aaa040830e1a2386b8cfbe5e12a921f3:ledger/opening/2026-12-22.json`；晨包首次發布 08:28:25，晨報原稿 `ea7ae36aba8486c126c87a9d5fecf2703637dfc0:predictions/2026-12-22/morning.md` 08:38:26 新增；前夜原稿缺失，手機送達仍 UNKNOWN。
+
 - `2026-12-12 Asia/Taipei`｜PR #101 已合併（`14e0476`）｜四項殘項移轉至 #41，#24 已以 superseded 關閉；追蹤仍開啟。
 - `2026-12-12 Asia/Taipei`｜PR #100 已合併（`bfacede`）｜#43／#42 發布保護從主線查證；收集失敗僅以離線重播驗收。
 - `2026-12-12 Asia/Taipei`｜PR #99 已合併（`d9126bb`）｜已揭露且逾 15 至 30 分鐘的 VIX 延遲非阻擋，其餘時效規則維持。
@@ -36,6 +39,10 @@
 - `2026-12-10 Asia/Taipei`｜`三個 AI 分工表 v3`｜完成範圍：14 項主責、邊界、成本上限 $39.99/月、大腦與神經系統模型、三方審查已彙整；Drive「AI 協作」資料夾有最新 xlsx，兩份交接檔鏡像與其他快照在「AI 協作／01_mirror」｜證據：Drive 檔案 ID `14h-5CkYmFJGEOypm9qbhyObbPlU_Hy9z`，本地 `ai-division-table.xlsx`｜限制：14 項主責不變；Codex 11 同意／3 不同意，三項副手擴列已採納
 
 ## 做到一半
+
+- `2026-12-22 Asia/Taipei`｜原稿連續性與準時不是同一件事。14:59 稽核數據 revision `2e9b5ce96da04802e9c49ff318b68e49803976f0`、`evaluations/daily-audit-latest.json` blob `47ac32edec9ec7dd80b05ab09802255b18795d58`：最近五交易日 8 個準時資料包、僅 3 個已驗證父鏈、夜報待到時。12/16 AM/PM、12/17 AM 原稿、12/21 PM 資料包與原稿均缺；12/18 AM +229 秒、PM +329 秒、12/21 AM +133 秒的原稿遲到未列在既有父鏈異常中。刪除或補造歷史一律不可；獨立原稿時效稽核以真實 Git 時鐘及父鏈引用離線重播：原稿 1 準時、4 遲到（另 12/17 PM +231 秒）、4 缺、1 未到時；異常 6→9，8 個針對性測試通過；Draft [#125](https://github.com/champion5566/tw-stock-agent/pull/125) head `3ed238c27b048f1ac0e395afa6f8c4dcf10cf7a0`（另含適格開盤模型鎖定缺件告警）；Quality Gate [51041799525](https://github.com/champion5566/tw-stock-agent/actions/runs/51041799525) 278 tests OK；Teacher Evidence Audit [51041799524](https://github.com/champion5566/tw-stock-agent/actions/runs/51041799524) 真資料重演通過、未發布；待審未上線。
+- `2026-12-22 Asia/Taipei`｜研究底層因子日界錯配：`2026-12-22/research-morning.json` blob `78630500d76f494d8c85df6b2dc94d9a5d3a6ff4`（生成 14:53:33），9 檔有日線但法人／融資當日覆蓋為 0、因子 source_date 為 null；實際晨包完成交易日為 12/21。正式早包約 40 根日線，午後完整研究包約 177 根，不能用午後資料冒充盤前可得。修正重用既有資料，完成交易日與報告日期分開、保留缺值及時點限制。六份 12/18、12/21、12/22 早／晚晨包離線回放因子 source_date 0/9→9/9，早包 SMA60 仍 0/9，晚包 9/9；回放不是盤前發布。另確認三日盤前已有同來源同完成日完整歷史，早包重疊列完全相等，27/27 可補足 60 日且不增加 API；尚未上線。
+- `2026-12-22 Asia/Taipei`｜開盤模型現行 revision 正式樣本 n=15，V0 MAE 462.568、V3 171.957、V3 bias +100.667 點；V1 只有 13 筆，樣本仍不足。證據 `ledger/model_scoreboard.json` blob `ade80fcdf3f1878093fdc5eb7fee961843897dd5`。以最早五筆暖機、之後十筆逐日僅用過去誤差修正：V3 174.277、平均偏差修正 162.925、中位偏差修正 170.765 點 MAE；探索結果非獨立驗證、暫不改權重，不當交易建議。
 
 - `2026-12-12 Asia/Taipei`｜Base A 歷史驗證仍未結案｜#94 已提供回測程式；12/07–12/11 真實資料尚無可信配對組。歷史產業證據與交易限制仍缺，策略門檻及 52.1 bps 成本為 ASSUMPTION，結論 UNVERIFIED。
 - `2026-12-10 Asia/Taipei`｜`LINE 群組機器人健檢付費意願小實驗`｜停在：Cp 已定實驗方向，尚未開始｜缺：公開需求掃描、虛構對話範例的一頁檢查清單｜證據：Cp 2026-12-10 指示｜接續：先用虛構對話做範例、看公開需求；零支出，不買工具、不接觸客戶、不發文；值不值得往下做由 Cp 看證據決定；不把股票預測當商品
