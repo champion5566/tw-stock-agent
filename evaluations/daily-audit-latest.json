@@ -1,7 +1,7 @@
 {
   "date": "2026-12-22",
-  "generated_at_taipei": "2026-12-22T14:59:18.179407+08:00",
-  "data_revision": "2e9b5ce96da04802e9c49ff318b68e49803976f0",
+  "generated_at_taipei": "2026-12-22T19:21:01.649242+08:00",
+  "data_revision": "e50a6642b4de263e6957428dda8c6a692a5de08d",
   "stock_close_regression": {
     "status": "NOT_DUE",
     "target_session_date": "2026-12-22",
@@ -135,6 +135,8 @@
     "end": "2026-12-22",
     "verified_parent_links": 3,
     "timely_packages": 8,
+    "timely_originals": 1,
+    "late_originals": 4,
     "pending": 1,
     "acceptance": "REVIEW_REQUIRED",
     "exceptions": [
@@ -143,42 +145,99 @@
         "slot": "morning",
         "package": "ON_TIME",
         "chain": "UNVERIFIABLE",
-        "reason": "CHILD_MISSING"
+        "reason": "CHILD_MISSING",
+        "original_timing": "MISSING",
+        "original_offset_seconds": null,
+        "published": null,
+        "delivery_ack": "UNKNOWN"
       },
       {
         "date": "2026-12-16",
         "slot": "evening",
         "package": "ON_TIME",
         "chain": "UNVERIFIABLE",
-        "reason": "CHILD_MISSING"
+        "reason": "CHILD_MISSING",
+        "original_timing": "MISSING",
+        "original_offset_seconds": null,
+        "published": null,
+        "delivery_ack": "UNKNOWN"
       },
       {
         "date": "2026-12-17",
         "slot": "morning",
         "package": "ON_TIME",
         "chain": "UNVERIFIABLE",
-        "reason": "CHILD_MISSING"
+        "reason": "CHILD_MISSING",
+        "original_timing": "MISSING",
+        "original_offset_seconds": null,
+        "published": null,
+        "delivery_ack": "UNKNOWN"
       },
       {
         "date": "2026-12-17",
         "slot": "evening",
         "package": "ON_TIME",
         "chain": "UNVERIFIABLE",
-        "reason": "PARENT_MISSING"
+        "reason": "PARENT_MISSING",
+        "original_timing": "LATE",
+        "original_offset_seconds": 231.0,
+        "published": "2026-12-17T23:03:51+08:00",
+        "delivery_ack": "UNKNOWN"
+      },
+      {
+        "date": "2026-12-18",
+        "slot": "morning",
+        "package": "ON_TIME",
+        "chain": "VERIFIED",
+        "reason": null,
+        "original_timing": "LATE",
+        "original_offset_seconds": 229.0,
+        "published": "2026-12-18T08:43:49+08:00",
+        "delivery_ack": "UNKNOWN"
+      },
+      {
+        "date": "2026-12-18",
+        "slot": "evening",
+        "package": "ON_TIME",
+        "chain": "VERIFIED",
+        "reason": null,
+        "original_timing": "LATE",
+        "original_offset_seconds": 329.0,
+        "published": "2026-12-18T23:05:29+08:00",
+        "delivery_ack": "UNKNOWN"
+      },
+      {
+        "date": "2026-12-21",
+        "slot": "morning",
+        "package": "ON_TIME",
+        "chain": "VERIFIED",
+        "reason": null,
+        "original_timing": "LATE",
+        "original_offset_seconds": 133.0,
+        "published": "2026-12-21T08:42:13+08:00",
+        "delivery_ack": "UNKNOWN"
       },
       {
         "date": "2026-12-21",
         "slot": "evening",
         "package": "MISSING_OR_INVALID",
         "chain": "UNVERIFIABLE",
-        "reason": "CHILD_MISSING"
+        "reason": "CHILD_MISSING",
+        "original_timing": "MISSING",
+        "original_offset_seconds": null,
+        "published": null,
+        "delivery_ack": "UNKNOWN"
       },
       {
         "date": "2026-12-22",
         "slot": "morning",
         "package": "ON_TIME",
         "chain": "UNVERIFIABLE",
-        "reason": "PARENT_MISSING"
+        "reason": "PARENT_MISSING",
+        "original_timing": "ON_TIME",
+        "original_offset_seconds": -94.0,
+        "published": "2026-12-22T08:38:26+08:00",
+        "delivery_ack": "UNKNOWN"
       }
     ]
   },
@@ -254,14 +313,14 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-22T14:59:14.420411+08:00",
+      "updated_at": "2026-12-22T19:20:57.927326+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": "ea7ae36aba8486c126c87a9d5fecf2703637dfc0:predictions/2026-12-22/morning.md"
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-22T14:59:14.420411+08:00",
+      "updated_at": "2026-12-22T19:20:57.927326+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
@@ -270,7 +329,7 @@
       ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-22T14:59:14.420411+08:00",
+      "updated_at": "2026-12-22T19:20:57.927326+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -304,7 +363,7 @@
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-22T14:59:14.420411+08:00",
+      "updated_at": "2026-12-22T19:20:57.927326+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -323,7 +382,7 @@
       }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-22T14:59:14.420411+08:00",
+      "updated_at": "2026-12-22T19:20:57.927326+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -361,7 +420,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-22T14:59:14.420411+08:00",
+      "updated_at": "2026-12-22T19:20:57.927326+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
@@ -374,7 +433,7 @@
       }
     },
     "us-regular-close-table-adoption": {
-      "updated_at": "2026-12-22T14:59:14.420411+08:00",
+      "updated_at": "2026-12-22T19:20:57.927326+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
