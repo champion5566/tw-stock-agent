@@ -1,12 +1,97 @@
 """As-of factor cards from public snapshots. Missing observations stay null."""
 import argparse
-from datetime import date
+from datetime import date, datetime
 import json
 from pathlib import Path
 from statistics import mean
 
 from instruments import REPORT_STOCKS, WATCH_STOCKS
 from stock_metrics import delta, flows, metrics, number, rows_to
+from quote_quality import TW
+from session_calendar import calendar, completed_session
+
+
+def snapshot_clock(snapshot, field):
+    try:
+        stamp = datetime.fromisoformat(snapshot[field])
+        return stamp.astimezone(TW) if stamp.tzinfo is not None else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def snapshot_factor_session(snapshot):
+    """Use the intended completed session, never a stale source's latest date.
+
+    Morning remains the previous session even if its collection ran after the
+    opening bell. A separate generation/publication check is still required.
+    """
+    target = snapshot.get("target_session_date")
+    cal = calendar("XTAI")
+    if target is not None:  # Canonical scenario report already owns this date.
+        try:
+            return target if cal.is_session(date.fromisoformat(target).isoformat()) else None
+        except (TypeError, ValueError):
+            return None
+    requested = snapshot.get("trade_date_requested")
+    started = snapshot_clock(snapshot, "fetched_at_taipei")
+    if not isinstance(requested, str) or not started or started.date().isoformat() != requested:
+        return None
+    if snapshot.get("slot") == "morning":
+        return cal.previous_session(requested).date().isoformat() if cal.is_session(requested) else None
+    if snapshot.get("slot") == "evening":
+        return completed_session("XTAI", started)["date"]
+    return None
+
+
+def qualified_factor_stocks(snapshot, target):
+    """Do not expose failed, mismatched or live source data to factor logic."""
+    stocks = {}
+    sections = ("daily_ohlcv", "institutional", "margin")
+    canonical = "target_session_date" in snapshot
+    expected = "PASS" if target == snapshot.get("trade_date_requested") else "PRIOR_SESSION"
+    for code, stock in (snapshot.get("stocks") or {}).items():
+        scoped = dict(stock)
+        for section in sections:
+            item = stock.get(section) or {}
+            row = item.get("data")
+            valid = (target and item.get("source_date") == target
+                     and item.get("data_kind") == "daily" and item.get("is_live") is False
+                     and isinstance(row, dict) and row.get("date") == target
+                     and row.get("stock_id") == code)
+            if canonical:
+                valid = (valid and item.get("status") == "PASS" and item.get("target_session") == target
+                         and item.get("provider_status") in ("PASS", "PRIOR_SESSION"))
+            else:
+                valid = valid and item.get("status") == expected
+            # Preserve source diagnostics, but expose only unambiguous dated rows.
+            scoped[section] = {key: item.get(key) for key in ("status", "source_date")}
+            if not valid:
+                continue
+            rows = item.get("history") or [row]
+            indexed, conflicts = {}, set()
+            for historical in rows:
+                if not isinstance(historical, dict) or historical.get("stock_id") != code:
+                    continue
+                d = historical.get("date")
+                if not isinstance(d, str) or d > target:
+                    continue
+                if d in indexed and indexed[d] != historical:
+                    conflicts.add(d)
+                indexed[d] = historical
+            if target in conflicts or indexed.get(target) != row:
+                continue
+            # Retain a contiguous completed-session tail; don't count a missing
+            # session as though the preceding row belonged to that session.
+            cal = calendar("XTAI")
+            day, verified = target, []
+            while day in indexed and day not in conflicts:
+                verified.append(indexed[day])
+                if len(verified) == len(indexed):
+                    break
+                day = cal.previous_session(day).date().isoformat()
+            scoped[section].update(history=verified[::-1], data=row)
+        stocks[code] = scoped
+    return stocks
 
 
 def history(stock, section, target):
@@ -129,12 +214,13 @@ def factor_card(stock, benchmark_rows, target):
                             "risk_1pct_max_weight_pct": min(25.0, 100 / stop_pct) if stop_pct else None,
                             "research_reference_only": True},
     }
-    card["setup_regime"], card["reasons"] = regime(card)
+    card["setup_regime"], card["reasons"] = (regime(card) if current else
+                                               ("DATA_GAP", ["Missing qualified completed-session daily bar"]))
     return card
 
 
 def factor_cards(stocks, target):
-    target = date.fromisoformat(target).isoformat()
+    target = date.fromisoformat(target).isoformat() if target else None
     benchmark = history(stocks.get("0050", {}), "daily_ohlcv", target)
     return {code: factor_card(stocks.get(code, {}), benchmark, target) for code in (*REPORT_STOCKS, *WATCH_STOCKS)}
 
@@ -145,10 +231,13 @@ def main():
     parser.add_argument("--as-of", help="Completed Taiwan trading session (YYYY-MM-DD)")
     args = parser.parse_args()
     snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
-    target = args.as_of or snapshot.get("target_session_date") or snapshot.get("trade_date_requested")
-    if not target:
-        parser.error("Snapshot has no target session date; supply --as-of")
-    print(json.dumps(factor_cards(snapshot.get("stocks", {}), target), ensure_ascii=False, indent=2, allow_nan=False))
+    target = args.as_of or snapshot_factor_session(snapshot)
+    if args.as_of:
+        # Explicit retrospective research, not a point-in-time claim.
+        stocks = snapshot.get("stocks", {})
+    else:
+        stocks = qualified_factor_stocks(snapshot, target)
+    print(json.dumps(factor_cards(stocks, target), ensure_ascii=False, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

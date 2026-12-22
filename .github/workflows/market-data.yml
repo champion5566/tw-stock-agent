@@ -138,7 +138,7 @@ jobs:
           test -n "$snapshot"
           echo "SOURCE_SNAPSHOT=$snapshot" >> "$GITHUB_ENV"
       - name: Install established research engine
-        run: python -m pip install 'backtesting>=0.6,<1' 'pandas>=2,<3' 'numpy>=1.26,<3'
+        run: python -m pip install 'backtesting>=0.6,<1' 'pandas>=2,<3' 'numpy>=1.26,<3' 'exchange_calendars>=4.5,<5'
       - name: Build auditable research features and hypotheses
         run: python3 research_ledger.py
       - name: Run established backtesting.py baseline
