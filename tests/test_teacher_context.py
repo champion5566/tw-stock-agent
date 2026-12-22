@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import model_scoreboard as scoreboard
-from teacher_context import TW, session_state, timing, research
+from teacher_context import TW, session_state, timing, research, recent_links
 
 
 class TeacherContextTests(unittest.TestCase):
@@ -26,6 +26,40 @@ class TeacherContextTests(unittest.TestCase):
         self.assertEqual(status("evening", 23, 0), "MISSING")
         for original in ("PASS", "NOT_TIMELY", "INVALID"):
             self.assertEqual(status("evening", 19, 0, original), original)
+
+    @patch("teacher_context.audit")
+    def test_late_verified_original_is_an_exception(self, window):
+        late = dict(date="2026-12-18", slot="evening", package="ON_TIME", chain="VERIFIED",
+                    original_timing="LATE", original_offset_seconds=329,
+                    published="2026-12-18T23:05:29+08:00", delivery_ack="UNKNOWN")
+        ontime = dict(late, date="2026-12-21", original_timing="ON_TIME", original_offset_seconds=0)
+        pending = dict(late, date="2026-12-22", chain="PENDING", package="PENDING", original_timing="PENDING")
+        window.return_value = dict(verified_parent_links=2, timely_packages=2, timely_originals=1,
+                                   late_originals=1, pending=1, acceptance="REVIEW_REQUIRED",
+                                   rows=[late, ontime, pending])
+        result = recent_links("ref", "2026-12-22", datetime(2026, 12, 22, 19, tzinfo=TW))
+        self.assertEqual(result["verified_parent_links"], 2)
+        self.assertEqual(result["late_originals"], 1)
+        self.assertEqual(len(result["exceptions"]), 1)
+        self.assertEqual(result["exceptions"][0]["original_offset_seconds"], 329)
+        self.assertEqual(result["exceptions"][0]["delivery_ack"], "UNKNOWN")
+
+    def test_recent_original_timing_summary(self):
+        result = {kind: {"active_model_revision": "r",
+                         "windows": {"20": {"models": {}, "leading_model": "INSUFFICIENT_SAMPLE",
+                                            "leading_model_paired_n": 0}}}
+                  for kind in ("formal", "replay")}
+        daily = dict(stock_close_regression={"symbols": {}}, report_timing={},
+                     opening_settlement={"status": "PASS"}, checkpoints={},
+                     last_five_sessions=dict(timely_packages=8, timely_originals=1,
+                                             late_originals=4, verified_parent_links=3,
+                                             exceptions=[dict(date="2026-12-18", slot="evening",
+                                                              original_timing="LATE",
+                                                              original_offset_seconds=329)]))
+        summary = scoreboard.summary(result, daily)
+        self.assertIn("原稿遲到 4", summary)
+        self.assertIn("2026-12-18 evening: LATE（+329 秒）", summary)
+        self.assertIn("非手機送達", summary)
 
     @patch("model_scoreboard.publication", side_effect=ValueError)
     @patch("model_scoreboard.git", return_value="existing.json")

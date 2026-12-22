@@ -49,9 +49,13 @@ def recent_links(ref, day, now):
         start = cal.session_offset(end, -4).date()
         window = audit(ref, start, now)
         return {"start": start.isoformat(), "end": end.date().isoformat(),
-                **{k: window[k] for k in ("verified_parent_links", "timely_packages", "pending", "acceptance")},
-                "exceptions": [{k: row.get(k) for k in ("date", "slot", "package", "chain", "reason")}
+                **{k: window[k] for k in ("verified_parent_links", "timely_packages", "timely_originals",
+                                           "late_originals", "pending", "acceptance")},
+                "exceptions": [{k: row.get(k) for k in ("date", "slot", "package", "chain", "reason",
+                                                        "original_timing", "original_offset_seconds",
+                                                        "published", "delivery_ack")}
                                for row in window["rows"] if row["chain"] != "PENDING"
-                               and (row["chain"] != "VERIFIED" or row["package"] != "ON_TIME")]}
+                               and (row["chain"] != "VERIFIED" or row["package"] != "ON_TIME"
+                                    or row["original_timing"] != "ON_TIME")]}
     except (ValueError, TypeError, KeyError, subprocess.CalledProcessError) as exc:
         return {"acceptance": "UNVERIFIABLE", "reason": type(exc).__name__}

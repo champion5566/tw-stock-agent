@@ -3,7 +3,7 @@ import argparse
 import json
 import re
 import subprocess
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 from quote_quality import TW
 from report_contract import CUTOFF_TIMES, DELIVERY_TIMES, US_REQUIRED, cutoff_age_status
@@ -50,15 +50,28 @@ def verify_link(child, parent, parent_path):
     return "VERIFIED" if git("rev-parse", sha + ":" + path) == blob else "PARENT_BLOB_MISMATCH"
 
 
+def original_timing(stamp, slot, deadline):
+    """Original Git publication evidence only; never a phone delivery receipt."""
+    local = stamp.astimezone(TW)
+    opening = {"morning": time(8, 20), "evening": time(22, 50)}[slot]
+    if (local.date() != deadline.date() or local.time() < opening
+            or (slot == "morning" and local.time() >= time(9))):
+        return "OUT_OF_SESSION"
+    return "ON_TIME" if local <= deadline else "LATE"
+
+
 def inspect(ref, day, slot, parent_path, now):
     deadline = datetime.combine(date.fromisoformat(day), DELIVERY_TIMES[slot], TW)
     row = dict(date=day, slot=slot, parent_path=parent_path, delivery_ack="UNKNOWN")
     if now < deadline:
-        return dict(row, chain="PENDING", package="PENDING")
+        return dict(row, chain="PENDING", package="PENDING", original_timing="PENDING")
+    row["original_timing"] = "UNVERIFIABLE"
     stage = "CHILD"
     try:
         child = read_original(ref, f"predictions/{day}/{slot}.md")
-        row.update(original_sha=child[0], original_blob=child[2], published=child[1].isoformat())
+        row.update(original_sha=child[0], original_blob=child[2], published=child[1].isoformat(),
+                   original_timing=original_timing(child[1], slot, deadline),
+                   original_offset_seconds=(child[1] - deadline).total_seconds())
         stage = "PARENT"
         parent = read_original(ref, parent_path)
         row.update(parent_blob=parent[2], parent_ref=child[3].get("parent_ref"))
@@ -67,6 +80,8 @@ def inspect(ref, day, slot, parent_path, now):
         if child[1].date().isoformat() != day or (slot == "morning" and child[1].hour >= 9):
             row["chain"] = "OUT_OF_SESSION"
     except (ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
+        if stage == "CHILD" and isinstance(exc, ValueError) and str(exc) == "MISSING":
+            row["original_timing"] = "MISSING"
         row["reason"] = stage + "_" + (str(exc) if isinstance(exc, ValueError) else type(exc).__name__)
         row["chain"] = "UNVERIFIABLE"
     try:
@@ -107,6 +122,8 @@ def audit(ref, start, now):
     return dict(revision=ref, checked_at=now.isoformat(), rows=rows,
                 verified_parent_links=sum(r["chain"] == "VERIFIED" for r in rows),
                 timely_packages=sum(r["package"] == "ON_TIME" for r in rows),
+                timely_originals=sum(r["original_timing"] == "ON_TIME" for r in rows),
+                late_originals=sum(r["original_timing"] == "LATE" for r in rows),
                 pending=sum(r["chain"] == "PENDING" for r in rows),
                 acceptance="REVIEW_REQUIRED")
 
