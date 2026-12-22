@@ -3,18 +3,29 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from time import sleep
 from datetime import datetime, time
 
 from scripts.publish_overlay import timestamp
 from scripts.resolve_preparation import SLOTS, TW, resolve
 
 WINDOWS = {"morning": (time(8, 20), time(8, 38)), "evening": (time(22, 50), time(22, 58))}
+EARLY_EVENING_WAIT_MAX_SECONDS = 300
 PREPARATION_KINDS = {"SCHEDULED_PREPARATION", "REQUEST_PREPARATION"}
 
 
 def within_window(slot, now):
     start, cutoff = WINDOWS[slot]
     return now.weekday() < 5 and start <= now.time() < cutoff
+
+
+def evening_request_wait(slot, kind, now):
+    """Return bounded wait for a validated request, never for cron or preview."""
+    if slot != "evening" or kind != "REQUEST_PREPARATION" or now.weekday() >= 5:
+        return 0
+    opens = now.replace(hour=22, minute=50, second=0, microsecond=0)
+    seconds = (opens - now).total_seconds()
+    return seconds if 0 < seconds <= EARLY_EVENING_WAIT_MAX_SECONDS else 0
 
 
 def complete_publication(slot, now, bundle, committed_at):
@@ -83,7 +94,13 @@ def main():
         slot, kind = scheduled_slot, "SCHEDULED_PREPARATION"
     else:
         slot, kind = resolve(event, event_name, now, changed)
-    selected = decision(slot, kind, now)
+    observed = now
+    wait_seconds = evening_request_wait(slot, kind, now)
+    if wait_seconds:
+        sleep(wait_seconds)
+        now = datetime.now(TW)
+    selected = (decision(slot, kind, now) if now.date() == observed.date()
+                else "SKIP_OUTSIDE_WINDOW")
     revision = published = error = None
     if event_name == "push" and kind == "PREVIEW":
         selected = "SKIP_CODE_PUSH"
@@ -94,7 +111,8 @@ def main():
         except (ValueError, subprocess.CalledProcessError) as exc:
             error = type(exc).__name__
             selected = decision(slot, kind, datetime.now(TW))
-    evidence = {"slot": slot, "mode": kind, "trigger": event_name, "observed_at_taipei": now.isoformat(),
+    evidence = {"slot": slot, "mode": kind, "trigger": event_name, "observed_at_taipei": observed.isoformat(),
+                "window_checked_at_taipei": now.isoformat(), "early_wait_seconds": wait_seconds,
                 "decision": selected, "published_revision": revision, "published_at": published,
                 "readback_error": error}
     body = json.dumps(evidence, sort_keys=True)
