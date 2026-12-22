@@ -292,6 +292,18 @@ def summary(result, daily):
         lines.append(f"| 官方開盤結算 | {daily['opening_settlement']['status']} |")
     for key, item in daily["checkpoints"].items():
         lines.append(f"| {key} | {item['blocker'] or item['next_step'] or 'Await evidence'} |")
+    recent = daily.get("last_five_sessions", {})
+    if "timely_originals" in recent:
+        lines += ["", "## 近五交易日原稿落檔（非手機送達）", "",
+                  f"資料包準時 {recent['timely_packages']}；原稿準時 {recent['timely_originals']}；"
+                  f"原稿遲到 {recent['late_originals']}；父鏈驗證 {recent['verified_parent_links']}。"]
+        for row in recent["exceptions"]:
+            status = row["original_timing"]
+            if status == "ON_TIME":
+                continue
+            offset = row.get("original_offset_seconds")
+            detail = f"（{offset:+g} 秒）" if status == "LATE" and offset is not None else ""
+            lines.append(f"- {row['date']} {row['slot']}: {status}{detail}")
     return "\n".join(lines)
 
 
