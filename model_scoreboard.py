@@ -232,7 +232,7 @@ def generate(ref, as_of, handoff, out, now):
         raise ValueError("Handoff and scoreboard must read the same pinned snapshot revision")
     loader = official_open_loader(errors, handoff)
     result = score(formal_records(ref, as_of).values(), replay_records(ref, as_of), loader)
-    morning_timing, _ = published(ref, as_of, "morning")
+    morning_timing, morning = published(ref, as_of, "morning")
     evening_timing, evening = published(ref, as_of, "evening")
     # Keep calendar dependencies out of the morning lock entry point.
     from teacher_context import recent_links, research, session_state, timing
@@ -240,6 +240,9 @@ def generate(ref, as_of, handoff, out, now):
     session = session_state(as_of)
     morning_timing = timing(morning_timing, as_of, "morning", now, session)
     evening_timing = timing(evening_timing, as_of, "evening", now, session)
+    from scripts.mechanical_facts import inspect as inspect_facts
+    facts = {"morning": inspect_facts(ref, as_of, "morning", morning_timing, morning),
+             "evening": inspect_facts(ref, as_of, "evening", evening_timing, evening)}
     actual = loader(as_of) if session == "SESSION" else {"status": session}
     if session != "SESSION":
         closes = {"status": session, "target_session_date": as_of,
@@ -265,6 +268,7 @@ def generate(ref, as_of, handoff, out, now):
              "last_five_sessions": recent_links(ref, as_of, now),
              "opening_settlement": actual or {"status": "PENDING"},
              "report_timing": {"morning": morning_timing, "evening": evening_timing},
+             "mechanical_facts": facts,
              "repair_queue": handoff["repair_gate"], "checkpoints": handoff["checkpoints"]}
     write_json(out / "evaluations/daily-audit-latest.json", daily)
     return result, daily
@@ -288,6 +292,9 @@ def summary(result, daily):
                  for code, row in daily["stock_close_regression"]["symbols"].items() if row["status"] not in normal)
     lines.extend(f"| {slot} | {row['status']} |" for slot, row in daily["report_timing"].items()
                  if row["status"] not in normal)
+    lines.extend(f"| {slot} facts | {row['status']} ({row.get('reason', 'verified')}) |"
+                 for slot, row in daily.get("mechanical_facts", {}).items()
+                 if row["status"] in {"MISSING", "INVALID", "UNVERIFIED"})
     if daily["opening_settlement"]["status"] not in normal:
         lines.append(f"| 官方開盤結算 | {daily['opening_settlement']['status']} |")
     for key, item in daily["checkpoints"].items():

@@ -79,7 +79,7 @@ def overlay(source, target, now=None):
     now = now or datetime.now(TW)
     for path in sorted(source.rglob('*.json')):
         relative = path.relative_to(source)
-        if relative.parts[0] in {"adhoc", "calibration"} or relative.name.startswith("intraday-verify-"):
+        if relative.parts[0] in {"adhoc", "calibration", "facts"} or relative.name.startswith("intraday-verify-"):
             # Shadow diagnostics are local to the verification run.
             continue
         destination = target / relative
@@ -117,6 +117,12 @@ def overlay(source, target, now=None):
         incoming['timing_eligible_at_publish_check'] = rank(incoming)[0]
         incoming['formal_sample_eligible'] = False
         incoming['formal_sample_note'] = 'Require original pre-open ledger, qualified inputs, and data-branch commit timestamp <= cutoff; pipeline alone does not certify a prediction.'
+        generated = timestamp(incoming.get('generated_at_taipei'))
+        incoming['mechanical_facts_expected'] = bool(
+            incoming.get('execution_kind') == 'REPORT'
+            and incoming.get('scenario') == relative.stem
+            and generated and generated.astimezone(TW).date().isoformat() == relative.parts[1]
+            and incoming['timing_eligible_at_publish_check'])
         body = json.dumps(incoming, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
         archive = destination.parent / 'publication-observations' / destination.stem
         archive.mkdir(parents=True, exist_ok=True)
@@ -124,6 +130,14 @@ def overlay(source, target, now=None):
         if not destination.exists():
             destination.write_text(body)
             print('REPORT_SELECTED', relative, 'timely=', rank(incoming)[0])
+            if incoming['mechanical_facts_expected']:
+                try:
+                    from scripts.mechanical_facts import create
+                    create(target, relative, body, incoming)
+                    print('MECHANICAL_FACTS_CREATED', relative)
+                except Exception as exc:
+                    # Facts are an independent layer; do not lose the canonical report.
+                    print(f'::warning title=Mechanical facts failed::{relative}: {type(exc).__name__}')
         else:
             print('REPORT_PRESERVED', relative, 'retry archived')
 
