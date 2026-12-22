@@ -78,6 +78,20 @@ cannot certify a separately created model prediction or ledger.
 | Report output | Platform scheduled/start/completion/result for the correct occurrence |
 | Notification receipt | Independent platform acknowledgment; otherwise UNKNOWN |
 
+## Mechanical facts fallback (not an original)
+
+For a newly selected, internally timely formal morning or evening bundle, the
+publisher marks `mechanical_facts_expected=true` and renders the existing
+deterministic tables into `facts/YYYY-MM-DD/{slot}.json` in the same Git
+transaction. It binds the exact selected canonical bytes with SHA-256.
+The artifact is create-only and marked FACTS_ONLY; it does not contain a new AI
+judgment, RESEARCH_STATE, a formal sample, a ledger or a delivery receipt.
+Renderer failure leaves the canonical report publishable and visibly flags the
+independent facts state. Do not backfill old canonical packages or replace facts
+on retries. The daily audit checks the exact pinned source hash and same
+file-changing commit; missing or nonmatching evidence is separate from
+`report_timing`, the original ledger and notification receipt.
+
 No position size, cost, account or profit information belongs in public artifacts.
 Historical ledgers are create-only, never rewritten or reconstructed. Required data/content
 coverage, scoring weights and original prediction identifiers are preserved. Visible A–L
