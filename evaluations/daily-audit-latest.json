@@ -1,7 +1,7 @@
 {
   "date": "2026-12-22",
-  "generated_at_taipei": "2026-12-22T22:54:29.292509+08:00",
-  "data_revision": "fad84aa882e321463f178211ad7d248ccde14617",
+  "generated_at_taipei": "2026-12-22T23:59:38.951871+08:00",
+  "data_revision": "758fdb7dd7be051d90c56ef09478f1bd6cb4fced",
   "stock_close_regression": {
     "status": "PASS",
     "target_session_date": "2026-12-22",
@@ -173,10 +173,10 @@
     "start": "2026-12-16",
     "end": "2026-12-22",
     "verified_parent_links": 3,
-    "timely_packages": 8,
+    "timely_packages": 9,
     "timely_originals": 1,
     "late_originals": 4,
-    "pending": 1,
+    "pending": 0,
     "acceptance": "REVIEW_REQUIRED",
     "exceptions": [
       {
@@ -277,6 +277,17 @@
         "original_offset_seconds": -94.0,
         "published": "2026-12-22T08:38:26+08:00",
         "delivery_ack": "UNKNOWN"
+      },
+      {
+        "date": "2026-12-22",
+        "slot": "evening",
+        "package": "ON_TIME",
+        "chain": "UNVERIFIABLE",
+        "reason": "CHILD_MISSING",
+        "original_timing": "MISSING",
+        "original_offset_seconds": null,
+        "published": null,
+        "delivery_ack": "UNKNOWN"
       }
     ]
   },
@@ -297,6 +308,18 @@
       "status": "PASS",
       "report": "reports/2026-12-22/evening.json",
       "published_at_taipei": "2026-12-22T22:53:45+08:00"
+    }
+  },
+  "mechanical_facts": {
+    "morning": {
+      "status": "NOT_EXPECTED",
+      "path": "facts/2026-12-22/morning.json",
+      "reason": "LEGACY_OR_INELIGIBLE_SOURCE"
+    },
+    "evening": {
+      "status": "NOT_EXPECTED",
+      "path": "facts/2026-12-22/evening.json",
+      "reason": "LEGACY_OR_INELIGIBLE_SOURCE"
     }
   },
   "repair_queue": {
@@ -352,14 +375,14 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-22T22:54:25.527323+08:00",
+      "updated_at": "2026-12-22T23:59:36.024212+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": "ea7ae36aba8486c126c87a9d5fecf2703637dfc0:predictions/2026-12-22/morning.md"
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-22T22:54:25.527323+08:00",
+      "updated_at": "2026-12-22T23:59:36.024212+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
@@ -368,7 +391,7 @@
       ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-22T22:54:25.527323+08:00",
+      "updated_at": "2026-12-22T23:59:36.024212+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -402,7 +425,7 @@
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-22T22:54:25.527323+08:00",
+      "updated_at": "2026-12-22T23:59:36.024212+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -421,7 +444,7 @@
       }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-22T22:54:25.527323+08:00",
+      "updated_at": "2026-12-22T23:59:36.024212+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -439,8 +462,8 @@
           "missing": [
             "EVENING_ORIGINAL_MISSING"
           ],
-          "status": "NOT_DUE",
-          "retry": "After 2026-12-22T23:00:00+08:00, repin the branch and inspect scheduled execution and both paths."
+          "status": "MISSING_AFTER_DEADLINE",
+          "retry": "Inspect the actual preparation and evening producer runs; retry only after the missing stage has evidence. Preserve original timestamps."
         },
         "incident_2026_11_16": {
           "date": "2026-11-16",
@@ -461,7 +484,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-22T22:54:25.527323+08:00",
+      "updated_at": "2026-12-22T23:59:36.024212+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
@@ -474,7 +497,7 @@
       }
     },
     "us-regular-close-table-adoption": {
-      "updated_at": "2026-12-22T22:54:25.527323+08:00",
+      "updated_at": "2026-12-22T23:59:36.024212+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
