@@ -1,69 +1,30 @@
 {
-  "date": "2026-12-23",
-  "generated_at_taipei": "2026-12-23T22:56:22.628131+08:00",
-  "data_revision": "5e0624bef563ac70b1855e88efb72992fc074910",
+  "date": "2026-12-24",
+  "generated_at_taipei": "2026-12-24T01:29:07.749788+08:00",
+  "data_revision": "600362963fb36b13b609a0b59f5243dde9fe0e61",
   "stock_close_regression": {
-    "status": "PASS",
-    "target_session_date": "2026-12-23",
+    "status": "NOT_DUE",
+    "target_session_date": "2026-12-24",
     "symbols": {
       "0050": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "87.05",
-        "official": "87.05",
-        "diff": "0.00",
-        "source_date": "2026-12-23"
+        "status": "NOT_DUE"
       },
       "006208": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "196.15",
-        "official": "196.15",
-        "diff": "0.00",
-        "source_date": "2026-12-23"
+        "status": "NOT_DUE"
       },
       "00631L": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "22.3",
-        "official": "22.30",
-        "diff": "0.00",
-        "source_date": "2026-12-23"
+        "status": "NOT_DUE"
       },
       "2330": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "2065.0",
-        "official": "2065.00",
-        "diff": "0.00",
-        "source_date": "2026-12-23"
+        "status": "NOT_DUE"
       },
       "3707": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "43.65",
-        "official": "43.65",
-        "diff": "0.00",
-        "source_date": "2026-12-23"
+        "status": "NOT_DUE"
       },
       "5483": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "143.5",
-        "official": "143.50",
-        "diff": "0.00",
-        "source_date": "2026-12-23"
+        "status": "NOT_DUE"
       }
-    },
-    "sources": {
-      "0050": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=0050&response=json",
-      "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-      "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json",
-      "2330": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json",
-      "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F23&response=json",
-      "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F23&response=json"
-    },
-    "source_errors": {}
+    }
   },
   "session_status": "SESSION",
   "research": {
@@ -170,37 +131,15 @@
     }
   },
   "last_five_sessions": {
-    "start": "2026-12-17",
-    "end": "2026-12-23",
-    "verified_parent_links": 3,
-    "timely_packages": 8,
+    "start": "2026-12-18",
+    "end": "2026-12-24",
+    "verified_parent_links": 4,
+    "timely_packages": 7,
     "timely_originals": 1,
     "late_originals": 5,
-    "pending": 1,
+    "pending": 2,
     "acceptance": "REVIEW_REQUIRED",
     "exceptions": [
-      {
-        "date": "2026-12-17",
-        "slot": "morning",
-        "package": "ON_TIME",
-        "chain": "UNVERIFIABLE",
-        "reason": "CHILD_MISSING",
-        "original_timing": "MISSING",
-        "original_offset_seconds": null,
-        "published": null,
-        "delivery_ack": "UNKNOWN"
-      },
-      {
-        "date": "2026-12-17",
-        "slot": "evening",
-        "package": "ON_TIME",
-        "chain": "UNVERIFIABLE",
-        "reason": "PARENT_MISSING",
-        "original_timing": "LATE",
-        "original_offset_seconds": 231.0,
-        "published": "2026-12-17T23:03:51+08:00",
-        "delivery_ack": "UNKNOWN"
-      },
       {
         "date": "2026-12-18",
         "slot": "morning",
@@ -277,42 +216,45 @@
         "original_offset_seconds": 85.0,
         "published": "2026-12-23T08:41:25+08:00",
         "delivery_ack": "UNKNOWN"
+      },
+      {
+        "date": "2026-12-23",
+        "slot": "evening",
+        "package": "ON_TIME",
+        "chain": "VERIFIED",
+        "reason": null,
+        "original_timing": "LATE",
+        "original_offset_seconds": 303.0,
+        "published": "2026-12-23T23:05:03+08:00",
+        "delivery_ack": "UNKNOWN"
       }
     ]
   },
   "opening_settlement": {
-    "status": "PASS",
-    "source_date": "2026-12-23",
-    "open": 38658.49,
-    "source": "TWSE MI_5MINS_HIST",
-    "ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-23"
+    "status": "PENDING"
   },
   "report_timing": {
     "morning": {
-      "status": "PASS",
-      "report": "reports/2026-12-23/morning.json",
-      "published_at_taipei": "2026-12-23T08:28:24+08:00"
+      "status": "NOT_DUE",
+      "report": "reports/2026-12-24/morning.json",
+      "due_at": "2026-12-24T08:40:00+08:00"
     },
     "evening": {
-      "status": "PASS",
-      "report": "reports/2026-12-23/evening.json",
-      "published_at_taipei": "2026-12-23T22:55:41+08:00"
+      "status": "NOT_DUE",
+      "report": "reports/2026-12-24/evening.json",
+      "due_at": "2026-12-24T23:00:00+08:00"
     }
   },
   "mechanical_facts": {
     "morning": {
-      "status": "PASS",
-      "path": "facts/2026-12-23/morning.json",
-      "published_commit": "590825ca6647c2ce4fcb3be7e1365a42b738d86d",
-      "source_sha256": "0f319a75f36629ee22ecda048e7417cd9e8060f1a7b35f9536a2bf5a62a75501",
-      "rendered_at_taipei": "2026-12-23T08:28:23.395876+08:00"
+      "status": "NOT_EXPECTED",
+      "path": "facts/2026-12-24/morning.json",
+      "reason": "SOURCE_NOT_DUE"
     },
     "evening": {
-      "status": "PASS",
-      "path": "facts/2026-12-23/evening.json",
-      "published_commit": "5e0624bef563ac70b1855e88efb72992fc074910",
-      "source_sha256": "7353e5419367278187bcb89904a239e20659fc3b7c754e589930cf92a620835c",
-      "rendered_at_taipei": "2026-12-23T22:55:39.196146+08:00"
+      "status": "NOT_EXPECTED",
+      "path": "facts/2026-12-24/evening.json",
+      "reason": "SOURCE_NOT_DUE"
     }
   },
   "repair_queue": {
@@ -368,23 +310,21 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-23T22:56:19.393218+08:00",
+      "updated_at": "2026-12-24T01:29:04.660700+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
-      "evidence": "62a13f2c78e6980feefe4df4285758eb42e1e8b4:predictions/2026-12-23/morning.md"
+      "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-23T22:56:19.393218+08:00",
+      "updated_at": "2026-12-24T01:29:04.660700+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
-      "evidence": [
-        "BREADTH-2026-12-23"
-      ]
+      "evidence": []
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-23T22:56:19.393218+08:00",
+      "updated_at": "2026-12-24T01:29:04.660700+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -418,45 +358,31 @@
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-23T22:56:19.393218+08:00",
+      "updated_at": "2026-12-24T01:29:04.660700+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
-      "evidence": {
-        "status": "PARTIAL",
-        "items": {
-          "jp/NIKKEI225": "DELAYED",
-          "jp/TOPIX": "PASS",
-          "jp/ADVANTEST": "PASS",
-          "jp/TOKYO_ELECTRON": "PASS",
-          "kr/KOSPI": "PASS",
-          "kr/KOSDAQ": "PASS",
-          "kr/SAMSUNG": "PASS",
-          "kr/SK_HYNIX": "PASS"
-        }
-      }
+      "evidence": null
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-23T22:56:19.393218+08:00",
+      "updated_at": "2026-12-24T01:29:04.660700+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
       "evidence": {
         "current": {
-          "date": "2026-12-23",
-          "report_path": "reports/2026-12-23/evening.json",
-          "ledger_path": "predictions/2026-12-23/evening.md",
-          "tracked": [
-            "reports/2026-12-23/evening.json"
-          ],
+          "date": "2026-12-24",
+          "report_path": "reports/2026-12-24/evening.json",
+          "ledger_path": "predictions/2026-12-24/evening.md",
+          "tracked": [],
           "original_ref": null,
-          "timely_bundle": true,
-          "bundle_published_at": "2026-12-23T14:55:41Z",
+          "timely_bundle": false,
           "missing": [
+            "TIMELY_BUNDLE_MISSING",
             "EVENING_ORIGINAL_MISSING"
           ],
           "status": "NOT_DUE",
-          "retry": "After 2026-12-23T23:00:00+08:00, repin the branch and inspect scheduled execution and both paths."
+          "retry": "After 2026-12-24T23:00:00+08:00, repin the branch and inspect scheduled execution and both paths."
         },
         "incident_2026_11_16": {
           "date": "2026-11-16",
@@ -477,7 +403,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-23T22:56:19.393218+08:00",
+      "updated_at": "2026-12-24T01:29:04.660700+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
@@ -490,7 +416,7 @@
       }
     },
     "us-regular-close-table-adoption": {
-      "updated_at": "2026-12-23T22:56:19.393218+08:00",
+      "updated_at": "2026-12-24T01:29:04.660700+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
