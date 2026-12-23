@@ -1,7 +1,7 @@
 {
   "date": "2026-12-23",
-  "generated_at_taipei": "2026-12-23T04:36:10.365888+08:00",
-  "data_revision": "c5e0c08d19212256ddd6dcb47d2aba37cb543933",
+  "generated_at_taipei": "2026-12-23T08:29:05.972788+08:00",
+  "data_revision": "590825ca6647c2ce4fcb3be7e1365a42b738d86d",
   "stock_close_regression": {
     "status": "NOT_DUE",
     "target_session_date": "2026-12-23",
@@ -235,9 +235,9 @@
   },
   "report_timing": {
     "morning": {
-      "status": "NOT_DUE",
+      "status": "PASS",
       "report": "reports/2026-12-23/morning.json",
-      "due_at": "2026-12-23T08:40:00+08:00"
+      "published_at_taipei": "2026-12-23T08:28:24+08:00"
     },
     "evening": {
       "status": "NOT_DUE",
@@ -247,9 +247,11 @@
   },
   "mechanical_facts": {
     "morning": {
-      "status": "NOT_EXPECTED",
+      "status": "PASS",
       "path": "facts/2026-12-23/morning.json",
-      "reason": "SOURCE_NOT_DUE"
+      "published_commit": "590825ca6647c2ce4fcb3be7e1365a42b738d86d",
+      "source_sha256": "0f319a75f36629ee22ecda048e7417cd9e8060f1a7b35f9536a2bf5a62a75501",
+      "rendered_at_taipei": "2026-12-23T08:28:23.395876+08:00"
     },
     "evening": {
       "status": "NOT_EXPECTED",
@@ -310,21 +312,23 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-23T04:36:06.770695+08:00",
+      "updated_at": "2026-12-23T08:29:02.205144+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-23T04:36:06.770695+08:00",
+      "updated_at": "2026-12-23T08:29:02.205144+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
-      "evidence": []
+      "evidence": [
+        "BREADTH-2026-12-23"
+      ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-23T04:36:06.770695+08:00",
+      "updated_at": "2026-12-23T08:29:02.205144+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -350,22 +354,34 @@
           }
         },
         "sources": {
-          "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-          "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json"
+          "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+          "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
         },
         "source_errors": {},
-        "report": "reports/2026-12-22/evening.json"
+        "report": "reports/2026-12-23/morning.json"
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-23T04:36:06.770695+08:00",
+      "updated_at": "2026-12-23T08:29:02.205144+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
-      "evidence": null
+      "evidence": {
+        "status": "PARTIAL",
+        "items": {
+          "jp/NIKKEI225": "DELAYED",
+          "jp/TOPIX": "PASS",
+          "jp/ADVANTEST": "PASS",
+          "jp/TOKYO_ELECTRON": "PASS",
+          "kr/KOSPI": "PASS",
+          "kr/KOSDAQ": "PASS",
+          "kr/SAMSUNG": "PASS",
+          "kr/SK_HYNIX": "PASS"
+        }
+      }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-23T04:36:06.770695+08:00",
+      "updated_at": "2026-12-23T08:29:02.205144+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -403,7 +419,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-23T04:36:06.770695+08:00",
+      "updated_at": "2026-12-23T08:29:02.205144+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
@@ -416,7 +432,7 @@
       }
     },
     "us-regular-close-table-adoption": {
-      "updated_at": "2026-12-23T04:36:06.770695+08:00",
+      "updated_at": "2026-12-23T08:29:02.205144+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
