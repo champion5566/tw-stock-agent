@@ -85,7 +85,42 @@ class OutputQualityTests(unittest.TestCase):
             'status': 'PASS', 'change_status': 'PASS', 'session_completed': True,
             'previous_close': 7549.94, 'price': 7520.93, 'change_pct': -0.3842,
             'previous_source_date': None, 'source_date': '2026-11-10'}}}
-        self.assertIn('| SP500 | N/A | N/A | N/A | N/A | N/A |', render_us_regular_close_table(b))
+        self.assertIn('| SP500 | N/A | N/A | 2026-11-10 | 7520.93 | N/A |', render_us_regular_close_table(b))
+
+    def test_partial_return_preserves_dated_close_and_rejects_wrong_session(self):
+        obs = dict(status='PASS', session_completed=True, price=9831.264648,
+                   source_date='2026-12-23', previous_close=None,
+                   previous_source_date=None, change_pct=None,
+                   change_status='CORPORATE_ACTION_OR_MISSING_PREVIOUS_SESSION')
+        b = {'scenario':'morning','us_regular_close':{'SOX':obs},
+             'readiness':{'sections':{'us_regular_close':{'target_session':'2026-12-23',
+             'return_coverage':{'target_previous_session':'2026-12-22','items':{'SOX':'RETURN_NOT_VERIFIED'}}}}}}
+        self.assertIn('| SOX | N/A | N/A | 2026-12-23 | 9831.26 | N/A |',render_us_regular_close_table(b))
+        obs['source_date']='2026-12-22'
+        self.assertIn('| SOX | N/A | N/A | N/A | N/A | N/A |',render_us_regular_close_table(b))
+
+    def test_unqualified_prior_or_split_never_renders_return(self):
+        obs=dict(status='PASS',session_completed=True,price=100,source_date='2026-12-23',
+                 previous_close=50,previous_source_date='2026-12-21',change_pct=100,change_status='PASS')
+        b={'scenario':'morning','us_regular_close':{'NVDA':obs},
+           'readiness':{'sections':{'us_regular_close':{'target_session':'2026-12-23',
+           'return_coverage':{'target_previous_session':'2026-12-22','items':{'NVDA':'PASS'}}}}}}
+        expected='| NVDA | N/A | N/A | 2026-12-23 | 100.00 | N/A |'
+        self.assertIn(expected,render_us_regular_close_table(b))
+        obs['previous_source_date']='2026-12-22'
+        obs['change_status']='CORPORATE_ACTION_OR_MISSING_PREVIOUS_SESSION'
+        self.assertIn(expected,render_us_regular_close_table(b))
+        obs['change_status']='UNADJUSTED_CORPORATE_ACTION_UNCHECKED'
+        self.assertIn(expected,render_us_regular_close_table(b))
+        obs['change_status']='PASS'
+        b['readiness']['sections']['us_regular_close']['return_coverage']['items']['NVDA']='INVALID_COMPARABLE_PAIR'
+        self.assertIn(expected,render_us_regular_close_table(b))
+
+    def test_invalid_current_close_remains_blank(self):
+        for price, completed, status in [(0,True,'PASS'),(float('nan'),True,'PASS'),(100,False,'PASS'),(100,True,'FAIL')]:
+            b={'scenario':'morning','us_regular_close':{'SOX':dict(status=status,session_completed=completed,
+               price=price,source_date='2026-12-23',change_status='PASS')}}
+            self.assertIn('| SOX | N/A | N/A | N/A | N/A | N/A |',render_us_regular_close_table(b))
 
     def test_no_table_is_not_a_claim_of_successful_validation(self):
         self.assertEqual(check_close_table(bundle(),'no table')['status'],'NOT_CHECKED_NO_CLOSE_TABLE')

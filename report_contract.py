@@ -126,13 +126,27 @@ def evaluate(report, market, cross, checked, experiment):
         and all(number(context[name].get(key)) is not None for key in keys)
         else "NOT_COLLECTED_OR_WRONG_SESSION" for name, keys in required_context.items()})
     if mode == "morning":
-        expected_us = completed_session("XNYS", cutoff)["date"]
-        close_items = {}
+        current_us = completed_session("XNYS", cutoff)
+        expected_us = current_us["date"]
+        expected_previous = completed_session("XNYS", datetime.fromisoformat(current_us["closed_at"])-timedelta(seconds=1))["date"]
+        close_items, return_items = {}, {}
         for name in US_REQUIRED:
             obs = cross.get("us_regular_close", {}).get(name, {})
-            close_items[name] = "PASS" if obs.get("source_date") == expected_us and obs.get("session_completed") and positive_price(obs.get("price")) else "MISSING_COMPLETED_SESSION_BAR"
+            close_items[name] = "PASS" if obs.get("status") == "PASS" and obs.get("source_date") == expected_us and obs.get("session_completed") is True and positive_price(obs.get("price")) else "MISSING_COMPLETED_SESSION_BAR"
+            if close_items[name] != "PASS":
+                return_items[name] = "MISSING_COMPLETED_SESSION_BAR"
+            elif obs.get("change_status") != "PASS":
+                return_items[name] = obs.get("change_status") or "RETURN_NOT_VERIFIED"
+            elif obs.get("previous_source_date") != expected_previous or not positive_price(obs.get("previous_close")) or number(obs.get("change_pct")) is None:
+                return_items[name] = "INVALID_COMPARABLE_PAIR"
+            else:
+                return_items[name] = "PASS"
         sections["us_regular_close"] = section(close_items)
         sections["us_regular_close"]["target_session"] = expected_us
+        # Separate return quality from completed-bar readiness and model eligibility.
+        # This diagnostic does not alter the section's existing status or model weights.
+        sections["us_regular_close"]["return_coverage"] = section(return_items)
+        sections["us_regular_close"]["return_coverage"]["target_previous_session"] = expected_previous
         sections["asia_open"] = section({f"{area}/{name}":asia_status(area, cross.get("assets", {}).get(area, {}).get(name, {}), delivery, cutoff)
                                         for area, names in ASIA_REQUIRED.items() for name in names}, acceptable=("PASS", "MARKET_CLOSED"))
         tx = cross.get("taifex", {}).get("shioaji_session_tx", {})

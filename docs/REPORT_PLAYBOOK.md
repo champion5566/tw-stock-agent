@@ -23,10 +23,14 @@ its values are produced from exact-session daily_ohlcv.data.close, never broker 
 For an existing/older bundle, use that same daily field directly. Morning bundles also
 provide `us_regular_close_table_markdown` (dated previous close, completed regular close,
 close-to-close return). Prefer this deterministic table when showing US regular-session
-comparison; if unavailable, verify `us_regular_close.*` dates/values manually. A table
-showing only current US close and percentage change is incomplete even when arithmetic
-is correct. The table is a source artifact, not proof it was included in the delivered
-report; inspect the next actual morning original before marking adoption verified.
+comparison; if unavailable, verify `us_regular_close.*` dates/values manually. Keep a valid
+current dated close visible even when the previous-session pair or corporate-action
+check is unavailable; in that case previous close and return stay N/A, not an estimate.
+`readiness.sections.us_regular_close` means current-bar availability; its separate
+`return_coverage` describes comparable returns, not model eligibility. The facts-only
+Markdown includes the deterministic table and both counts for new bundles. The table
+is a source artifact, not proof it was included in the delivered report; inspect the
+next actual morning original before marking adoption verified.
 Before delivery, check
 the draft with report_output_quality.py when code execution is available; a FAIL must be
 corrected and rechecked. This checker covers displayed daily closes only, not the full
