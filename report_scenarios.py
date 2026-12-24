@@ -185,6 +185,15 @@ def render_markdown(report):
                      *[inst.get(k) for k in ("foreign_net_shares", "trust_net_shares", "dealer_net_shares", "net_5d_shares")],
                      credit.get("margin_change"), credit.get("short_change")]
             lines.append("| " + " | ".join(display(v) for v in cells) + " |")
+        if report["scenario"] == "morning" and report.get("us_regular_close_table_markdown"):
+            us = report["readiness"]["sections"].get("us_regular_close", {})
+            returns = us.get("return_coverage", {}).get("items", {})
+            closes = us.get("items", {})
+            lines += ["", "美股已完成正常交易時段收盤（供應商日線，非交易所認證；日報酬不適格不補估）：", ""]
+            if returns:
+                lines += [f"收盤價覆蓋 {sum(v == 'PASS' for v in closes.values())}/{len(closes)}；"
+                          f"可比較日報酬 {sum(v == 'PASS' for v in returns.values())}/{len(returns)}。", ""]
+            lines += [report["us_regular_close_table_markdown"], ""]
         lines += ["", "跨市場觀測（依來源時間；Yahoo K線不等於正式收盤）：", "",
                   "| 市場／標的 | 價格 | 來源時間 | 狀態 |", "|---|---:|---|---|"]
         for area, assets in report["cross_market"].items():

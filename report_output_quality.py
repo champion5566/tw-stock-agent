@@ -42,27 +42,43 @@ def render_us_regular_close_table(bundle):
         return ''
     rows = ['| 指標 | 前收日期 | 前收 | 收盤日期 | 收盤 | 日報酬 |',
             '|---|---|---:|---|---:|---:|']
+    readiness = bundle.get('readiness', {}).get('sections', {}).get('us_regular_close', {})
+    expected = readiness.get('target_session')
+    returns = readiness.get('return_coverage', {})
+    expected_previous = returns.get('target_previous_session')
     for code in US_DISPLAY_ORDER:
         obs = bundle.get('us_regular_close', {}).get(code, {})
         previous_date, current_date = obs.get('previous_source_date'), obs.get('source_date')
         try:
-            previous = Decimal(str(obs.get('previous_close')))
             current = Decimal(str(obs.get('price')))
-            change = Decimal(str(obs.get('change_pct')))
-            valid = (obs.get('status') == 'PASS' and obs.get('change_status') == 'PASS'
-                     and obs.get('session_completed') is True
-                     and previous.is_finite() and current.is_finite() and change.is_finite()
-                     and previous > 0 and current > 0
-                     and isinstance(previous_date, str) and isinstance(current_date, str)
-                     and re.fullmatch(r'\d{4}-\d{2}-\d{2}', previous_date)
-                     and re.fullmatch(r'\d{4}-\d{2}-\d{2}', current_date)
-                     and previous_date < current_date)
+            current_valid = (obs.get('status') == 'PASS'
+                             and obs.get('session_completed') is True
+                             and current.is_finite() and current > 0
+                             and isinstance(current_date, str)
+                             and re.fullmatch(r'\d{4}-\d{2}-\d{2}', current_date)
+                             and (expected is None or current_date == expected))
         except (InvalidOperation, TypeError, ValueError):
-            valid = False
-        if valid:
+            current_valid = False
+        if not current_valid:
+            rows.append(f'| {code} | N/A | N/A | N/A | N/A | N/A |')
+            continue
+        try:
+            previous = Decimal(str(obs.get('previous_close')))
+            change = Decimal(str(obs.get('change_pct')))
+            comparable = (obs.get('change_status') == 'PASS'
+                          and previous.is_finite() and previous > 0 and change.is_finite()
+                          and isinstance(previous_date, str)
+                          and re.fullmatch(r'\d{4}-\d{2}-\d{2}', previous_date)
+                          and previous_date < current_date
+                          and (expected_previous is None or previous_date == expected_previous)
+                          and returns.get('items', {}).get(code, 'PASS') == 'PASS')
+        except (InvalidOperation, TypeError, ValueError):
+            comparable = False
+        if comparable:
             rows.append(f'| {code} | {previous_date} | {previous:.2f} | {current_date} | {current:.2f} | {change:+.2f}% |')
         else:
-            rows.append(f'| {code} | N/A | N/A | N/A | N/A | N/A |')
+            # A verified current close is useful even when the pair is ineligible.
+            rows.append(f'| {code} | N/A | N/A | {current_date} | {current:.2f} | N/A |')
     return '\n'.join(rows)
 
 

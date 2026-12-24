@@ -108,6 +108,9 @@ class CalendarAndRequirementTests(unittest.TestCase):
             ticker.return_value.history.return_value=history
             result=collect_cross_market.regular_close('NVDA',checked)
         self.assertIsNone(result['change_pct'])
+        self.assertEqual(result['change_diagnostic'],'PREVIOUS_SESSION_ROW_MISSING')
+        self.assertEqual(result['expected_previous_session'],'2026-11-03')
+        self.assertEqual(result['previous_session_row_count'],0)
 
     def test_us_split_day_does_not_report_unadjusted_drop_as_daily_return(self):
         checked=datetime(2026,11,5,8,28,tzinfo=TW)
@@ -116,6 +119,17 @@ class CalendarAndRequirementTests(unittest.TestCase):
             ticker.return_value.history.return_value=history
             result=collect_cross_market.regular_close('NVDA',checked)
         self.assertIsNone(result['change_pct'])
+        self.assertEqual(result['change_diagnostic'],'SPLIT_OR_UNVERIFIED_SPLIT_FIELD')
+
+    def test_us_christmas_early_close_and_holiday_prior_session(self):
+        from datetime import timedelta
+        for day in (25,28):
+            checked=datetime(2026,12,day,8,25,tzinfo=TW)
+            current=completed_session('XNYS',checked)
+            self.assertEqual(current['date'],'2026-12-24')
+            self.assertEqual(datetime.fromisoformat(current['closed_at']).hour,18)
+            previous=completed_session('XNYS',datetime.fromisoformat(current['closed_at'])-timedelta(seconds=1))
+            self.assertEqual(previous['date'],'2026-12-23')
 
 
 class ReadinessTests(unittest.TestCase):
@@ -131,6 +145,27 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(report['stocks']['006208']['role'],'report_required')
         self.assertEqual(report['stocks']['2313']['role'],'watch_only')
         self.assertFalse(report['futures']['TXFR1']['is_live'])
+
+    def test_us_return_coverage_independent_of_current_close_readiness(self):
+        checked,market,cross=fixture()
+        for obs in cross['us_regular_close'].values():
+            obs.update(change_status='CORPORATE_ACTION_OR_MISSING_PREVIOUS_SESSION',
+                       previous_close=None,previous_source_date=None,change_pct=None)
+        cross['us_regular_close']['SOX'].update(change_status='PASS',previous_close=99,
+            previous_source_date='2026-10-20',change_pct=100/99*100-100)
+        cross['us_regular_close']['SP500'].update(change_status='PASS',previous_close=99,
+            previous_source_date='2026-10-19',change_pct=100/99*100-100)
+        report=report_scenarios.build_report('morning',market,cross=cross,checked_at=checked)
+        us=report['readiness']['sections']['us_regular_close']
+        self.assertEqual(us['status'],'PASS')
+        self.assertEqual(us['return_coverage']['status'],'PARTIAL')
+        self.assertEqual(us['return_coverage']['target_previous_session'],'2026-10-20')
+        self.assertEqual(us['return_coverage']['items']['SOX'],'PASS')
+        self.assertEqual(us['return_coverage']['items']['SP500'],'INVALID_COMPARABLE_PAIR')
+        self.assertIn('| SP500 | N/A | N/A | 2026-10-21 | 100.00 | N/A |',report['us_regular_close_table_markdown'])
+        facts_text=report_scenarios.render_markdown(report)
+        self.assertIn('收盤價覆蓋 9/9；可比較日報酬 1/9',facts_text)
+        self.assertIn(report['us_regular_close_table_markdown'],facts_text)
 
     def test_all_stocks_complete_is_not_full_report_ready(self):
         checked,market,cross=fixture()

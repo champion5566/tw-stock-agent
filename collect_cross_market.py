@@ -90,7 +90,14 @@ def regular_close(ticker, checked_at):
     previous = positive_price(prior_rows[-1]["Close"]) if prior_rows else None
     split = row.get("Stock Splits", 0)
     comparable = bool(price and previous and not split)
+    diagnostic = ("CURRENT_PRICE_INVALID" if not price else
+                  "PREVIOUS_SESSION_ROW_MISSING" if not prior_rows else
+                  "PREVIOUS_CLOSE_INVALID" if not previous else
+                  "SPLIT_OR_UNVERIFIED_SPLIT_FIELD" if split else "PASS")
     return {"status":"PASS" if price else "NO_LAST_TRADE", "ticker":ticker,
+            "expected_previous_session":prior_session["date"],
+            "history_row_count":len(hist), "previous_session_row_count":len(prior_rows),
+            "change_diagnostic":diagnostic,
             "source":"Yahoo/yfinance regular-session 1d", "price":price,
             "source_date":session["date"], "cash_session_closed_at":session["closed_at"],
             "session_completed":True, "data_kind":"regular_session_daily_bar",
