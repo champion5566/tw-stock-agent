@@ -1,7 +1,7 @@
 {
   "date": "2026-12-25",
-  "generated_at_taipei": "2026-12-25T04:20:02.072123+08:00",
-  "data_revision": "88ef2bcdae8383af5551481b26a7c988b5a5e4dc",
+  "generated_at_taipei": "2026-12-25T08:29:04.343168+08:00",
+  "data_revision": "a3b0a3e8df42146bfdfc35f1e8ccb2999448dd37",
   "stock_close_regression": {
     "status": "MARKET_CLOSED",
     "target_session_date": "2026-12-25",
@@ -257,8 +257,9 @@
   },
   "report_timing": {
     "morning": {
-      "status": "MARKET_CLOSED",
-      "report": "reports/2026-12-25/morning.json"
+      "status": "PASS",
+      "report": "reports/2026-12-25/morning.json",
+      "published_at_taipei": "2026-12-25T08:28:26+08:00"
     },
     "evening": {
       "status": "MARKET_CLOSED",
@@ -267,9 +268,11 @@
   },
   "mechanical_facts": {
     "morning": {
-      "status": "NOT_EXPECTED",
+      "status": "PASS",
       "path": "facts/2026-12-25/morning.json",
-      "reason": "SOURCE_MARKET_CLOSED"
+      "published_commit": "a3b0a3e8df42146bfdfc35f1e8ccb2999448dd37",
+      "source_sha256": "963cb1959a53470ea6006241bdd2e3db178a4c47c3273ba86fb86ae89126f7fc",
+      "rendered_at_taipei": "2026-12-25T08:28:23.885758+08:00"
     },
     "evening": {
       "status": "NOT_EXPECTED",
@@ -330,21 +333,23 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-25T04:19:57.601738+08:00",
+      "updated_at": "2026-12-25T08:29:01.072552+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-25T04:19:57.601738+08:00",
+      "updated_at": "2026-12-25T08:29:01.072552+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
-      "evidence": []
+      "evidence": [
+        "BREADTH-2026-12-25"
+      ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-25T04:19:57.601738+08:00",
+      "updated_at": "2026-12-25T08:29:01.072552+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -370,22 +375,34 @@
           }
         },
         "sources": {
-          "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-          "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json"
+          "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+          "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
         },
         "source_errors": {},
-        "report": "reports/2026-12-24/evening.json"
+        "report": "reports/2026-12-25/morning.json"
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-25T04:19:57.601738+08:00",
+      "updated_at": "2026-12-25T08:29:01.072552+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
-      "evidence": null
+      "evidence": {
+        "status": "PARTIAL",
+        "items": {
+          "jp/NIKKEI225": "DELAYED",
+          "jp/TOPIX": "PASS",
+          "jp/ADVANTEST": "PASS",
+          "jp/TOKYO_ELECTRON": "PASS",
+          "kr/KOSPI": "MARKET_CLOSED",
+          "kr/KOSDAQ": "MARKET_CLOSED",
+          "kr/SAMSUNG": "MARKET_CLOSED",
+          "kr/SK_HYNIX": "MARKET_CLOSED"
+        }
+      }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-25T04:19:57.601738+08:00",
+      "updated_at": "2026-12-25T08:29:01.072552+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -423,7 +440,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-25T04:19:57.601738+08:00",
+      "updated_at": "2026-12-25T08:29:01.072552+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
@@ -436,7 +453,7 @@
       }
     },
     "us-regular-close-table-adoption": {
-      "updated_at": "2026-12-25T04:19:57.601738+08:00",
+      "updated_at": "2026-12-25T08:29:01.072552+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
