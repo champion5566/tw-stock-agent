@@ -1,7 +1,7 @@
 {
   "date": "2026-12-25",
-  "generated_at_taipei": "2026-12-25T14:52:53.608360+08:00",
-  "data_revision": "a675e2f0835c7dcb540692ba581d790554cb8d6d",
+  "generated_at_taipei": "2026-12-25T22:57:55.849648+08:00",
+  "data_revision": "5a67f6730ce0769358336b109296da3a3201818a",
   "stock_close_regression": {
     "status": "MARKET_CLOSED",
     "target_session_date": "2026-12-25",
@@ -262,8 +262,9 @@
       "published_at_taipei": "2026-12-25T08:28:26+08:00"
     },
     "evening": {
-      "status": "MARKET_CLOSED",
-      "report": "reports/2026-12-25/evening.json"
+      "status": "PASS",
+      "report": "reports/2026-12-25/evening.json",
+      "published_at_taipei": "2026-12-25T22:57:09+08:00"
     }
   },
   "mechanical_facts": {
@@ -275,9 +276,11 @@
       "rendered_at_taipei": "2026-12-25T08:28:23.885758+08:00"
     },
     "evening": {
-      "status": "NOT_EXPECTED",
+      "status": "PASS",
       "path": "facts/2026-12-25/evening.json",
-      "reason": "SOURCE_MARKET_CLOSED"
+      "published_commit": "5a67f6730ce0769358336b109296da3a3201818a",
+      "source_sha256": "c3a8efcc0e559f50db53a8ec8d86697214177440025fc9597af72b4845b1c4e2",
+      "rendered_at_taipei": "2026-12-25T22:57:08.422430+08:00"
     }
   },
   "repair_queue": {
@@ -333,14 +336,14 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-25T14:52:49.736820+08:00",
+      "updated_at": "2026-12-25T22:57:53.403694+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-25T14:52:49.736820+08:00",
+      "updated_at": "2026-12-25T22:57:53.403694+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
@@ -349,7 +352,7 @@
       ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-25T14:52:49.736820+08:00",
+      "updated_at": "2026-12-25T22:57:53.403694+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -379,11 +382,11 @@
           "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
         },
         "source_errors": {},
-        "report": "reports/2026-12-25/morning.json"
+        "report": "reports/2026-12-25/evening.json"
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-25T14:52:49.736820+08:00",
+      "updated_at": "2026-12-25T22:57:53.403694+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -402,7 +405,7 @@
       }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-25T14:52:49.736820+08:00",
+      "updated_at": "2026-12-25T22:57:53.403694+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -411,11 +414,13 @@
           "date": "2026-12-25",
           "report_path": "reports/2026-12-25/evening.json",
           "ledger_path": "predictions/2026-12-25/evening.md",
-          "tracked": [],
+          "tracked": [
+            "reports/2026-12-25/evening.json"
+          ],
           "original_ref": null,
-          "timely_bundle": false,
+          "timely_bundle": true,
+          "bundle_published_at": "2026-12-25T14:57:09Z",
           "missing": [
-            "TIMELY_BUNDLE_MISSING",
             "EVENING_ORIGINAL_MISSING"
           ],
           "status": "NOT_DUE",
@@ -440,7 +445,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-25T14:52:49.736820+08:00",
+      "updated_at": "2026-12-25T22:57:53.403694+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
@@ -453,7 +458,7 @@
       }
     },
     "us-regular-close-table-adoption": {
-      "updated_at": "2026-12-25T14:52:49.736820+08:00",
+      "updated_at": "2026-12-25T22:57:53.403694+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
