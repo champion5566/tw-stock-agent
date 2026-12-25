@@ -1,0 +1,535 @@
+{
+  "schema_version": "research-v1",
+  "created_at_taipei": "2026-12-25T14:34:58.193966+08:00",
+  "slot": "morning",
+  "source_snapshot": "2026-12-25/morning.json",
+  "trade_date": "2026-12-25",
+  "coverage": {
+    "stocks_total": 9,
+    "daily_ohlcv_available": 0,
+    "institutional_current_day": 0,
+    "margin_current_day": 0,
+    "daily_ohlcv_factor_as_of": 0,
+    "institutional_factor_as_of": 0,
+    "margin_factor_as_of": 0,
+    "factor_cards_available": 0,
+    "factor_cards_sma60_available": 0
+  },
+  "features": {
+    "2330": {
+      "quote_status": "PRIOR_SESSION",
+      "quote_source_date": "2026-12-24",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-24",
+      "bars_available": 0,
+      "latest_close": null,
+      "latest_volume_shares": null,
+      "previous_close": null,
+      "one_day_return_pct": null,
+      "volume_ratio_20d": null,
+      "close_vs_sma20_pct": null,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-24",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-24"
+    },
+    "0050": {
+      "quote_status": "PRIOR_SESSION",
+      "quote_source_date": "2026-12-24",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-24",
+      "bars_available": 0,
+      "latest_close": null,
+      "latest_volume_shares": null,
+      "previous_close": null,
+      "one_day_return_pct": null,
+      "volume_ratio_20d": null,
+      "close_vs_sma20_pct": null,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-24",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-24"
+    },
+    "5483": {
+      "quote_status": "PRIOR_SESSION",
+      "quote_source_date": "2026-12-24",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-24",
+      "bars_available": 0,
+      "latest_close": null,
+      "latest_volume_shares": null,
+      "previous_close": null,
+      "one_day_return_pct": null,
+      "volume_ratio_20d": null,
+      "close_vs_sma20_pct": null,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-24",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-24"
+    },
+    "3707": {
+      "quote_status": "PRIOR_SESSION",
+      "quote_source_date": "2026-12-24",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-24",
+      "bars_available": 0,
+      "latest_close": null,
+      "latest_volume_shares": null,
+      "previous_close": null,
+      "one_day_return_pct": null,
+      "volume_ratio_20d": null,
+      "close_vs_sma20_pct": null,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-24",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-24"
+    },
+    "2313": {
+      "quote_status": "PRIOR_SESSION",
+      "quote_source_date": "2026-12-24",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-24",
+      "bars_available": 0,
+      "latest_close": null,
+      "latest_volume_shares": null,
+      "previous_close": null,
+      "one_day_return_pct": null,
+      "volume_ratio_20d": null,
+      "close_vs_sma20_pct": null,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-24",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-24"
+    },
+    "2367": {
+      "quote_status": "PRIOR_SESSION",
+      "quote_source_date": "2026-12-24",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-24",
+      "bars_available": 0,
+      "latest_close": null,
+      "latest_volume_shares": null,
+      "previous_close": null,
+      "one_day_return_pct": null,
+      "volume_ratio_20d": null,
+      "close_vs_sma20_pct": null,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-24",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-24"
+    },
+    "3491": {
+      "quote_status": "PRIOR_SESSION",
+      "quote_source_date": "2026-12-24",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-24",
+      "bars_available": 0,
+      "latest_close": null,
+      "latest_volume_shares": null,
+      "previous_close": null,
+      "one_day_return_pct": null,
+      "volume_ratio_20d": null,
+      "close_vs_sma20_pct": null,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-24",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-24"
+    },
+    "006208": {
+      "quote_status": "PRIOR_SESSION",
+      "quote_source_date": "2026-12-24",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-24",
+      "bars_available": 0,
+      "latest_close": null,
+      "latest_volume_shares": null,
+      "previous_close": null,
+      "one_day_return_pct": null,
+      "volume_ratio_20d": null,
+      "close_vs_sma20_pct": null,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-24",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-24"
+    },
+    "00631L": {
+      "quote_status": "PRIOR_SESSION",
+      "quote_source_date": "2026-12-24",
+      "daily_status": "PRIOR_SESSION",
+      "daily_source_date": "2026-12-24",
+      "bars_available": 0,
+      "latest_close": null,
+      "latest_volume_shares": null,
+      "previous_close": null,
+      "one_day_return_pct": null,
+      "volume_ratio_20d": null,
+      "close_vs_sma20_pct": null,
+      "institutional_status": "PRIOR_SESSION",
+      "institutional_source_date": "2026-12-24",
+      "margin_status": "PRIOR_SESSION",
+      "margin_source_date": "2026-12-24"
+    }
+  },
+  "factor_as_of": null,
+  "source_snapshot_sha256": "67f762ca8506eb85b59ddfc7578fc779e007838eec4201e302ff706318edbe94",
+  "source_collection_completed_at": "2026-12-25T14:34:23.076830+08:00",
+  "research_timing": "UNVERIFIED",
+  "formal_sample_eligible": false,
+  "publication_evidence": "NOT_CHECKED",
+  "hypotheses": [],
+  "factor_cards": {
+    "0050": {
+      "source_date": null,
+      "bars_available": 0,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "DATA_GAP",
+      "reasons": [
+        "Missing qualified completed-session daily bar"
+      ]
+    },
+    "006208": {
+      "source_date": null,
+      "bars_available": 0,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "DATA_GAP",
+      "reasons": [
+        "Missing qualified completed-session daily bar"
+      ]
+    },
+    "00631L": {
+      "source_date": null,
+      "bars_available": 0,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "DATA_GAP",
+      "reasons": [
+        "Missing qualified completed-session daily bar"
+      ]
+    },
+    "2330": {
+      "source_date": null,
+      "bars_available": 0,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "DATA_GAP",
+      "reasons": [
+        "Missing qualified completed-session daily bar"
+      ]
+    },
+    "3707": {
+      "source_date": null,
+      "bars_available": 0,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "DATA_GAP",
+      "reasons": [
+        "Missing qualified completed-session daily bar"
+      ]
+    },
+    "5483": {
+      "source_date": null,
+      "bars_available": 0,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "DATA_GAP",
+      "reasons": [
+        "Missing qualified completed-session daily bar"
+      ]
+    },
+    "2313": {
+      "source_date": null,
+      "bars_available": 0,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "DATA_GAP",
+      "reasons": [
+        "Missing qualified completed-session daily bar"
+      ]
+    },
+    "2367": {
+      "source_date": null,
+      "bars_available": 0,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "DATA_GAP",
+      "reasons": [
+        "Missing qualified completed-session daily bar"
+      ]
+    },
+    "3491": {
+      "source_date": null,
+      "bars_available": 0,
+      "trend": {
+        "close_vs_sma20_pct": null,
+        "close_vs_sma60_pct": null,
+        "sma20_above_sma60": null,
+        "ma_alignment": "INSUFFICIENT"
+      },
+      "relative_strength": {
+        "rs_vs_0050_5d_pct": null,
+        "rs_vs_0050_20d_pct": null
+      },
+      "volume_price": {
+        "volume_ratio_5d": null,
+        "volume_ratio_20d": null,
+        "close_location_value": null
+      },
+      "chip_flow": {
+        "inst_net_5d_shares": null,
+        "foreign_net_5d_shares": null,
+        "trust_net_5d_shares": null,
+        "inst_net_5d_vol_ratio": null,
+        "margin_change_5d": null,
+        "margin_change_5d_pct": null
+      },
+      "volatility_risk": {
+        "atr14": null,
+        "atr14_pct": null,
+        "stop_ref_2atr": null,
+        "stop_distance_pct": null,
+        "risk_1pct_max_weight_pct": null,
+        "research_reference_only": true
+      },
+      "setup_regime": "DATA_GAP",
+      "reasons": [
+        "Missing qualified completed-session daily bar"
+      ]
+    }
+  },
+  "methodology": "歷史收盤與20日量比，僅當同日資料PASS時發出假設；沒有假設也正常。",
+  "disclaimer": "NOT_BACKTESTED; NOT_TRADING_ADVICE; no claims of alpha"
+}
