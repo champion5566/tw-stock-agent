@@ -197,8 +197,10 @@ test("no run, no write, archived partial and unknown are distinct", () => {
     entries: [{ type: "blob", path: day + "/observations/asia-intraday/1-1-" + "a".repeat(32) + ".json" }],
   }, fn);
   assert.equal(check(get([])).status, "NO_RUN");
-  assert.equal(check(get([{ id: 2 }])).status, "NO_SNAPSHOT");
-  assert.equal(check(get([{ id: 1 }])).partial, 1);
+  assert.equal(check(get([{ id: 2, event: "schedule" }])).status, "NO_SNAPSHOT");
+  assert.equal(check(get([{ id: 1, event: "schedule" }])).partial, 1);
+  assert.equal(check(get([{ id: 1, event: "push" }])).partial, 1);
+  assert.equal(check(get([{ id: 1, event: "workflow_dispatch" }])).status, "NO_RUN");
   assert.equal(check(get([], "MARKET_CLOSED")).status, "MARKET_CLOSED");
   assert.equal(check(get([], "UNKNOWN")).status, "CALENDAR_UNKNOWN");
   assert.equal(check(() => { throw new Error("403"); }).status, "UNVERIFIABLE");
@@ -266,4 +268,28 @@ test("transient failures retry once at most, permission and rate errors stop", (
     else assert.equal(ctx.download("fixture"), "ok");
     assert.equal(calls, code < 500 ? 1 : 2);
   }
+});
+
+test("one morning request push supports every slot without a scheduled run", () => {
+  const start = at("09:00");
+  const names = Array.from({length: 28}, (_, i) => {
+    const hhmm = new Date(start + i * 600000 + 8 * 3600000).toISOString().slice(11,16);
+    return {type: "blob", path: day + "/observations/asia-intraday/123-1-" +
+      (day.replace(/-/g, "") + hhmm.replace(":", "")).padEnd(32, "0") + ".json", hhmm};
+  });
+  const fetch = url => {
+    if (url.includes("/runs?")) {
+      assert.ok(!url.includes("event=schedule"), "primary push must be visible");
+      return JSON.stringify({workflow_runs: [{id: 123, event: "push"}], total_count: 1});
+    }
+    const item = names.find(n => url.endsWith(n.path));
+    assert.ok(item, url);
+    return JSON.stringify(sample(item.hhmm, "PASS"));
+  };
+  const watch = runtime.intradayWatch(at("13:40"),
+    {snapshots: sha, session: "SESSION", entries: names}, fetch);
+  assert.equal(watch.runs, 1);
+  assert.equal(watch.observed, 28);
+  assert.equal(watch.due, 28);
+  assert.equal(watch.status, "COVERED");
 });

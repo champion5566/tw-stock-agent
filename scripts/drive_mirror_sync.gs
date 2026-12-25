@@ -190,9 +190,12 @@ function intradayWatch(now, patrol, fetchText) {
   if (now < Date.parse(day + "T09:10:00+08:00")) return { status: "NOT_DUE" };
   try {
     const get = url => JSON.parse(fetchText(url));
-    const page = get(API + "/actions/workflows/asia-intraday.yml/runs?branch=main&event=schedule&per_page=100&created=" + day);
-    const runs = page.workflow_runs;
-    if (!Array.isArray(runs) || runs.length !== page.total_count) throw new Error("Incomplete run list");
+    const page = get(API + "/actions/workflows/asia-intraday.yml/runs?branch=main&per_page=100&created=" + day);
+    const listed = page.workflow_runs;
+    if (!Array.isArray(listed) || listed.length !== page.total_count) throw new Error("Incomplete run list");
+    // Primary request push and native backup both use the same collector workflow.
+    // Keep only intended event types; no dispatch/preview or unrelated runs qualify.
+    const runs = listed.filter(run => ["push", "schedule"].includes(run.event));
     if (!runs.length) return intradayCoverage(now, day, runs, []);
     const prefix = day + "/observations/asia-intraday/";
     const ids = new Set(runs.map(run => String(run.id)));
