@@ -1,7 +1,7 @@
 """One Taipei trading-session runner; provider calls and publication are bounded.
 
 No new provider, report, prediction, ledger, or schedule state is written. A
-slot has a stable archive path; a restart consults the existing data branch.
+slot has a stable logical identity; a restart consults the existing data branch.
 """
 import argparse
 import json
@@ -37,7 +37,15 @@ def within(slot, now):
 
 
 def archive_path(slot):
-    return Path(slot.date().isoformat()) / "observations" / "asia-intraday" / f"slot-{slot:%H%M}.json"
+    # Keep the existing run-attempt-32hex archive format so patrol can join
+    # file names to actual GitHub workflow runs. The suffix is deterministic
+    # within a run, while restart deduplication uses actual slot clocks.
+    run = os.getenv("GITHUB_RUN_ID", "0")
+    attempt = os.getenv("GITHUB_RUN_ATTEMPT", "1")
+    if not (run.isascii() and run.isdigit() and attempt.isascii() and attempt.isdigit()):
+        raise ValueError("Invalid run/attempt identity")
+    suffix = slot.strftime("%Y%m%d%H%M").ljust(32, "0")
+    return Path(slot.date().isoformat()) / "observations" / "asia-intraday" / f"{run}-{attempt}-{suffix}.json"
 
 
 def local_clock():
@@ -59,6 +67,8 @@ def valid_observation(slot, payload):
         return (payload["schema_version"] == "asia-intraday-v1"
                 and payload["status"] in {"PASS", "PARTIAL"}
                 and isinstance(payload["markets"], dict)
+                and all(isinstance(payload["markets"].get(region), dict)
+                        and payload["markets"][region] for region in ("tw", "jp", "kr"))
                 and slot <= start <= end < deadline(slot))
     except (KeyError, TypeError, ValueError):
         return False
@@ -166,7 +176,7 @@ def remote_exists(slot):
             raise ValueError("Existing slot archive has invalid clocks/schema")
         return True
     for name in names:
-        if not name.endswith(".json") or Path(name).name.startswith("slot-"):
+        if not name.endswith(".json"):
             continue
         if valid_observation(slot, json.loads(git("show", f"FETCH_HEAD:{name}"))):
             return True

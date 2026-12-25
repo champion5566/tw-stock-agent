@@ -164,6 +164,18 @@ class SessionLoopTests(TestCase):
             self.assertEqual(json.loads((target / session.archive_path(at(9, 0))).read_text()), first)
             self.assertEqual(original.read_text(), '{"unchanged":true}')
 
+    def test_archive_retains_run_id_attempt_and_patrol_filename_contract(self):
+        with patch.dict("os.environ", {"GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "2"}):
+            a = session.archive_path(at(9, 0))
+            b = session.archive_path(at(9, 10))
+            self.assertRegex(a.name, r"^123-2-[a-f0-9]{32}\.json$")
+            self.assertNotEqual(a, b)
+        with patch.dict("os.environ", {"GITHUB_RUN_ID": "456", "GITHUB_RUN_ATTEMPT": "1"}):
+            self.assertNotEqual(a, session.archive_path(at(9, 0)))
+            with patch.object(session, "fetch_observations", return_value=[a.as_posix()]), \
+                    patch.object(session, "git", return_value=json.dumps(payload(at(9, 0), at(9, 1)))):
+                self.assertTrue(session.remote_exists(at(9, 0)))
+
     def test_remote_existing_slot_validates_payload_and_legacy(self):
         slot = at(9, 0)
         stable = session.archive_path(slot).as_posix()

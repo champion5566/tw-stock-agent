@@ -23,8 +23,8 @@ GitHub 403／429、逾時、缺檔或異常內容會在核心檔寫入前停止�
 部署前確認 #113 的每日稽核已提供當天 XTAI `session_status`。原觸發器每次更新時讀公開 GitHub API，無須新增憑證、觸發器或 Drive 檔案。Astra 直接讀 `intraday` 欄位。日曆未更新或缺失時為 CALENDAR_UNKNOWN，查詢失敗為 UNVERIFIABLE，兩者皆 WARN。鏡像作業仍可完成。
 
 - 台北 09:00 至 13:30 共 28 個時段。每滿 10 分鐘才核對上一段，13:40 後不再增加。台北日間全落在相同 UTC 日期。週末和已知休市日不要求快照。
-- NO_RUN 表示尚無當日 main 排程執行紀錄。NO_SNAPSHOT 表示有紀錄但已結束時段沒有可核對的落檔。GAPS 表示部分時段缺漏。三者均 WARN。gaps 列缺少的時段起點，可能是延遲，不能直接斷定取消。
-- 依釘選資料分支的檔名對應 GitHub run ID，再按實際採集時間分段。同時段重跑只計一次，不抵銷其他缺口。COVERED 只代表已結束時段均有快照，partial 為其中只有部分資料的時段數。partial 大於零時另標 PARTIAL_QUOTES 並轉 WARN。
+- NO_RUN 表示尚無當日 main 盤中工作程序的 morning request push 或備援 schedule 執行紀錄。NO_SNAPSHOT 表示有紀錄但已結束時段沒有可核對的落檔。GAPS 表示部分時段缺漏。三者均 WARN。gaps 列缺少的時段起點，可能是延遲，不能直接斷定取消。
+- 依釘選資料分支原 run-attempt-32hex 檔名對應 GitHub run ID，再按實際採集時間分段；同一 push run 可提供所有 28 段。現有 Apps Script 部署需更新到新版範本，原每小時觸發器與目錄不變；未更新時舊巡邏可能漏掉 push 收集，不能據此判定沒有觀測。同時段重跑只計一次，不抵銷其他缺口。COVERED 只代表已結束時段均有快照，partial 為其中只有部分資料的時段數。partial 大於零時另標 PARTIAL_QUOTES 並轉 WARN。
 - 每小時輪詢，無法保證發生當下通知。這項檢查不會啟動收集器或補建過去資料。
 
 
