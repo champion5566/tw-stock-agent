@@ -6,6 +6,8 @@ const vm = require("node:vm");
 const runtime = vm.createContext({});
 vm.runInContext(fs.readFileSync("scripts/drive_mirror_sync.gs", "utf8"), runtime);
 const sha = "a".repeat(40);
+const dataRevision = "b".repeat(40);
+const pinnedAudit = { date: "2026-12-14", session_status: "SESSION", data_revision: dataRevision };
 
 const tree = ["morning", "evening"].map(slot => ({
   type: "blob", path: "preparation/requests/2026-12-11/" + slot + ".json",
@@ -18,6 +20,7 @@ function publicFixture(url) {
   ] });
   if (url.includes("/commits/")) return JSON.stringify({ sha });
   if (url.includes("/pulls?")) return '[{"number":1,"draft":true,"title":"example","html_url":"https://github.com/example"}]';
+  if (url.endsWith("/evaluations/daily-audit-latest.json")) return JSON.stringify(pinnedAudit);
   if (url.endsWith(".md")) return "public documentation\n";
   const match = url.match(/(2026-12-\d{2})\/(morning|evening)\.json$/);
   assert.ok(match, url);
@@ -29,6 +32,7 @@ test("pinned latest slots may be on different dates", () => {
   assert.match(files["morning-latest.json"], /2026-12-12/);
   assert.match(files["evening-latest.json"], /2026-12-11/);
   assert.match(files["open_prs_summary.md"], /#1 \(Draft\)/);
+  assert.deepEqual(JSON.parse(files["daily-audit-latest.json"]), pinnedAudit);
 });
 
 test("duplicate filename prevents writes to other files", () => {
@@ -75,14 +79,15 @@ test("403, 429, network errors and previews abort staging", () => {
 });
 
 const now = Date.parse("2026-12-13T16:10:00Z");
-const fresh = Array(7).fill(now - 86400000);
-const patrol = { main: sha, prs: [1, 17], intraday: { status: "NOT_DUE" }, complete: true, requests: tree,
+const fresh = Array(8).fill(now - 86400000);
+const patrol = { main: sha, snapshots: sha, audit: pinnedAudit, auditStatus: "VERIFIED", prs: [1, 17], intraday: { status: "NOT_DUE" }, complete: true, requests: tree,
   paths: { morning: "reports/2026-12-11/morning.json", evening: "reports/2026-12-11/evening.json" } };
 
 test("patrol Taipei rollover, PRs and exact 24h boundary", () => {
   const text = runtime.generatePatrolStatus(now, patrol, fresh, []);
   assert.deepEqual(text.trim().split("\n"), [
     "generated_at_taipei: 2026-12-14T00:10:00+08:00", "main_head: " + sha,
+    "data_head: " + sha, "audit_data_revision: " + dataRevision, "audit_mirror_status: VERIFIED",
     "mirror_stale: FALSE", "open_pr_count: 2", "open_prs: #1, #17",
     "inbox_files: NONE", "sync_health: OK", "content_match: TRUE",
     "expected_report_date: morning=2026-12-11, evening=2026-12-11",
@@ -99,10 +104,10 @@ test("untrusted inbox names stay sorted on one line even with embedded fields", 
   const names = ["z\r\nstatus: GREEN\u2028x\u2029", "a,b.md"];
   const text = runtime.generatePatrolStatus(now, { ...patrol, prs: [] }, fresh, names);
   const lines = text.trim().split(/[\r\n\u2028\u2029]/);
-  assert.equal(lines.length, 14);
-  assert.equal(lines[4], "open_prs: NONE");
-  assert.deepEqual(JSON.parse(lines[5].slice("inbox_files: ".length)), names.sort());
-  assert.equal(lines[13], "status: WARN");
+  assert.equal(lines.length, 17);
+  assert.equal(lines[7], "open_prs: NONE");
+  assert.deepEqual(JSON.parse(lines[8].slice("inbox_files: ".length)), names.sort());
+  assert.equal(lines[16], "status: WARN");
 });
 
 test("incomplete mirror, bad timestamps or unreadable inbox cannot go green", () => {
@@ -136,7 +141,7 @@ test("sync reads direct inbox names only, updates one patrol and preserves core 
     .replace("REPLACE_WITH_YOUR_DRIVE_FOLDER_ID", "mirror"), context);
   context.syncDriveMirror();
   context.syncDriveMirror();
-  assert.equal(contents.size, 8);
+  assert.equal(contents.size, 9);
   const name = "PATROL_TODAY.md";
   assert.match(contents.get(name), /open_prs: #1\ninbox_files: \["review.md"\][\s\S]*status: WARN/);
   const core = () => [...contents].filter(([key]) => key !== name);
@@ -161,7 +166,7 @@ test("only due requests advance report expectations, even across a weekend", () 
     type: "blob", path: "preparation/requests/2026-12-14/morning.json",
   }] };
   const due = Date.parse("2026-12-14T08:40:00+08:00");
-  const report = t => runtime.generatePatrolStatus(t, monday, Array(7).fill(now), []);
+  const report = t => runtime.generatePatrolStatus(t, monday, Array(8).fill(now), []);
   assert.match(report(due - 1), /status: GREEN/);
   assert.match(report(due), /report_freshness: STALE[\s\S]*status: WARN/);
   assert.throws(() => runtime.prepareMirror(url => url.includes("/git/trees/") ?
@@ -209,7 +214,7 @@ test("no run, no write, archived partial and unknown are distinct", () => {
 
 test("session deadlines still apply if preparation itself is missing", () => {
   const today = { ...patrol, session: "SESSION" };
-  const status = (t, p = today) => runtime.generatePatrolStatus(at(t), p, Array(7).fill(now), []);
+  const status = (t, p = today) => runtime.generatePatrolStatus(at(t), p, Array(8).fill(now), []);
   assert.match(status("08:39"), /status: GREEN/);
   assert.match(status("08:40"), /alert_codes: MORNING_BEHIND\nstatus: WARN/);
   assert.match(status("23:00"), /alert_codes: MORNING_BEHIND,EVENING_BEHIND/);
@@ -222,14 +227,14 @@ test("partial quotes warn even with all time slots covered", () => {
   const watch = runtime.intradayCoverage(at("09:10"), day, [{ id: 1 }], [sample("09:01")]);
   assert.equal(watch.status, "COVERED");
   assert.match(runtime.generatePatrolStatus(at("09:10"), { ...patrol, intraday: watch },
-    Array(7).fill(now), []), /alert_codes: PARTIAL_QUOTES\nstatus: WARN/);
+    Array(8).fill(now), []), /alert_codes: PARTIAL_QUOTES\nstatus: WARN/);
 });
 
 test("one pinned tree per branch and one alert for 28 missed slots", () => {
   const calls = [];
   const fetch = url => {
     calls.push(url);
-    if (url.includes("daily-audit")) return JSON.stringify({ date: day, session_status: "SESSION" });
+    if (url.includes("daily-audit")) return JSON.stringify({ date: day, session_status: "SESSION", data_revision: dataRevision });
     if (url.includes("/runs?")) return '{"total_count":0,"workflow_runs":[]}';
     return publicFixture(url);
   };
@@ -237,13 +242,13 @@ test("one pinned tree per branch and one alert for 28 missed slots", () => {
   runtime.prepareMirror(fetch, p);
   p.complete = true;
   p.paths.morning = "reports/2026-12-14/morning.json";
-  p.session = runtime.sessionStatus(at("14:00"), p.snapshots, fetch);
+  p.session = runtime.sessionStatus(at("14:00"), p.snapshots, fetch, p.audit);
   p.intraday = runtime.intradayWatch(at("14:00"), p, fetch);
   assert.equal(calls.filter(u => u.includes("/git/trees/")).length, 2);
   assert.equal(calls.filter(u => u.includes("daily-audit")).length, 1);
   assert.equal(calls.filter(u => u.includes("/contents/")).length, 0);
   assert.equal(p.intraday.gaps.length, 28);
-  assert.match(runtime.generatePatrolStatus(at("14:00"), p, Array(7).fill(now), []),
+  assert.match(runtime.generatePatrolStatus(at("14:00"), p, Array(8).fill(now), []),
     /alert_codes: NO_RUN\nstatus: WARN/);
 });
 
@@ -292,4 +297,35 @@ test("one morning request push supports every slot without a scheduled run", () 
   assert.equal(watch.observed, 28);
   assert.equal(watch.due, 28);
   assert.equal(watch.status, "COVERED");
+});
+
+
+test("audit failure does not overwrite prior evidence or gate healthy core mirror", () => {
+  for (const mode of ["HTTP 404", "HTTP 429", "bad revision"]) {
+    const p = {};
+    const f = runtime.prepareMirror(url => {
+      if (url.endsWith("/evaluations/daily-audit-latest.json")) {
+        assert.ok(url.includes("/" + sha + "/"));
+        if (mode === "bad revision") return JSON.stringify({...pinnedAudit, data_revision: "bad"});
+        throw new Error(mode);
+      }
+      return publicFixture(url);
+    }, p);
+    assert.equal(Object.hasOwn(f, "daily-audit-latest.json"), false);
+    assert.equal(Object.keys(f).length, 7);
+    assert.equal(p.audit, null);
+    assert.equal(p.auditStatus, "UNVERIFIABLE");
+    p.complete = true;
+    p.session = "MARKET_CLOSED";
+    p.intraday = {status: "MARKET_CLOSED"};
+    assert.match(runtime.generatePatrolStatus(now, p, Array(7).fill(now), []),
+      /data_head: [a-f0-9]{40}\naudit_data_revision: UNKNOWN\naudit_mirror_status: UNVERIFIABLE[\s\S]*sync_health: OK[\s\S]*AUDIT_UNVERIFIABLE[\s\S]*status: WARN/);
+    assert.equal(runtime.sessionStatus(at("09:10"), sha, () => assert.fail("second audit fetch"), p.audit), "UNVERIFIABLE");
+  }
+});
+test("data head is distinct from audit input revision and incomplete readback cannot claim verified", () => {
+  const status = runtime.generatePatrolStatus(now, {...patrol, snapshots: "c".repeat(40)}, fresh, []);
+  assert.match(status, new RegExp("data_head: " + "c".repeat(40) + "\\naudit_data_revision: " + dataRevision));
+  assert.match(runtime.generatePatrolStatus(now, {...patrol, complete: false}, fresh, []), /audit_mirror_status: UNVERIFIABLE/);
+  assert.match(runtime.generatePatrolStatus(now, patrol, fresh.slice(1), []), /audit_mirror_status: UNVERIFIABLE[\s\S]*status: ERROR/);
 });
