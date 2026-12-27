@@ -99,6 +99,24 @@ function prepareMirror(fetchText, patrol = {}) {
     }
     files[slot + "-latest.json"] = body;
   }
+  // Reuse the exact pinned audit for both the mirror and calendar decision.
+  // Missing telemetry must not block otherwise valid core documents/reports.
+  patrol.audit = null;
+  patrol.auditStatus = "UNVERIFIABLE";
+  try {
+    const body = fetchText(RAW + "/" + snapshots + "/evaluations/daily-audit-latest.json");
+    const audit = JSON.parse(body);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(audit.date || "")
+        || !/^[0-9a-f]{40}$/.test(audit.data_revision || "")
+        || !["SESSION", "MARKET_CLOSED"].includes(audit.session_status)) {
+      throw new Error("Invalid audit identity");
+    }
+    patrol.audit = audit;
+    patrol.auditStatus = "VERIFIED";
+    files["daily-audit-latest.json"] = body;
+  } catch (error) {
+    // Do not overwrite an older audit with invalid content or log exception text.
+  }
   patrol.stage = "OPEN_PRS";
   files["open_prs_summary.md"] = openPrSummary(getJson, patrol);
   return files;
@@ -168,13 +186,14 @@ function intradayCoverage(now, day, runs, samples) {
   return { status, runs: runs.length, due, observed: seen.size, partial, gaps };
 }
 
-function sessionStatus(now, snapshots, fetchText) {
+function sessionStatus(now, snapshots, fetchText, pinnedAudit) {
   const local = new Date(now + 8 * 3600000);
   const day = local.toISOString().slice(0, 10);
   if ([0, 6].includes(local.getUTCDay())) return "MARKET_CLOSED";
   if (now < Date.parse(day + "T08:40:00+08:00")) return "NOT_DUE";
   try {
-    const daily = JSON.parse(fetchText(RAW + "/" + snapshots + "/evaluations/daily-audit-latest.json"));
+    const daily = pinnedAudit === undefined ? JSON.parse(fetchText(RAW + "/" + snapshots + "/evaluations/daily-audit-latest.json")) : pinnedAudit;
+    if (!daily) return "UNVERIFIABLE";
     if (daily.date === day && ["SESSION", "MARKET_CLOSED"].includes(daily.session_status)) {
       return daily.session_status;
     }
@@ -207,7 +226,7 @@ function intradayWatch(now, patrol, fetchText) {
     }
     return intradayCoverage(now, day, runs, samples);
   } catch (error) {
-    // A separate telemetry failure must not interrupt the seven-file mirror.
+    // A separate telemetry failure must not interrupt the core mirror.
     return { status: "UNVERIFIABLE" };
   }
 }
@@ -215,7 +234,7 @@ function intradayWatch(now, patrol, fetchText) {
 function generatePatrolStatus(now, patrol, verified, inbox) {
   const generated = new Date(now + 8 * 3600000).toISOString().slice(0, 19) + "+08:00";
   const stale = verified.some(t => now - t > 86400000);
-  const invalid = verified.length !== MAIN_FILES.length + 3
+  const invalid = verified.length !== MAIN_FILES.length + 3 + (patrol.auditStatus === "VERIFIED" ? 1 : 0)
     || verified.some(t => !Number.isFinite(t) || t > now);
   const due = dueReports(now, patrol.requests || [], patrol.session);
   const slots = ["morning", "evening"];
@@ -227,6 +246,7 @@ function generatePatrolStatus(now, patrol, verified, inbox) {
   if (inbox === null) alerts.push("INBOX_UNREADABLE");
   else if (inbox.length) alerts.push("INBOX_PENDING");
   if (stale) alerts.push("MIRROR_STALE");
+  if (patrol.auditStatus !== "VERIFIED") alerts.push("AUDIT_UNVERIFIABLE");
   if (unknown) alerts.push("REPORT_UNKNOWN");
   else if (behind) {
     for (const slot of slots) {
@@ -243,6 +263,9 @@ function generatePatrolStatus(now, patrol, verified, inbox) {
   return [
     "generated_at_taipei: " + generated,
     "main_head: " + (patrol.main || "UNKNOWN"),
+    "data_head: " + (patrol.snapshots || "UNKNOWN"),
+    "audit_data_revision: " + (patrol.audit?.data_revision || "UNKNOWN"),
+    "audit_mirror_status: " + (patrol.complete && !invalid && patrol.auditStatus === "VERIFIED" ? "VERIFIED" : "UNVERIFIABLE"),
     "mirror_stale: " + (stale ? "TRUE" : invalid ? "UNKNOWN" : "FALSE"),
     "open_pr_count: " + (patrol.prs ? patrol.prs.length : "UNKNOWN"),
     "open_prs: " + (patrol.prs ? patrol.prs.map(n => "#" + n).join(", ") || "NONE" : "UNKNOWN"),
@@ -296,7 +319,7 @@ function syncDriveMirror() {
       patrol.stage = "INBOX";
       inbox = readInbox();
       checkedAt = Date.now();
-      patrol.session = sessionStatus(checkedAt, patrol.snapshots, download);
+      patrol.session = sessionStatus(checkedAt, patrol.snapshots, download, patrol.audit);
       patrol.intraday = intradayWatch(checkedAt, patrol, download);
       patrol.complete = true;
     } catch (error) {

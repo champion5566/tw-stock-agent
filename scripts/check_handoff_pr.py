@@ -1,15 +1,10 @@
-"""Reject mixed PRs that touch the shared AI handoff files."""
+"""Validate complete PR file inventory and preserve protected handoff files."""
 import argparse
 import json
 import sys
 
 PREFIX = "docs/ai-collab/"
 PROTECTED = {PREFIX + "CONTINUITY.md", PREFIX + "NEXT_ACTION.md"}
-
-
-def mixed_handoff(paths):
-    changed = set(paths)
-    return bool(PROTECTED.intersection(changed)) and any(not path.startswith(PREFIX) for path in changed)
 
 
 def paths_from_pages(pages, expected_count):
@@ -28,10 +23,15 @@ def paths_from_pages(pages, expected_count):
             raise ValueError("Duplicate PR filename")
         names.add(name)
         paths.append(name)
-        if row.get("status") == "renamed":
+        status = row.get("status")
+        if name in PROTECTED and status != "modified":
+            raise ValueError("Protected handoff must be modified in place")
+        if status == "renamed":
             previous = row.get("previous_filename")
             if not isinstance(previous, str) or not previous:
                 raise ValueError("Renamed file lacks previous filename")
+            if previous in PROTECTED:
+                raise ValueError("Protected handoff cannot be renamed")
             paths.append(previous)
     return paths
 
@@ -41,11 +41,11 @@ def main():
     parser.add_argument("--expected-count", required=True, type=int)
     args = parser.parse_args()
     try:
-        paths = paths_from_pages(json.load(sys.stdin), args.expected_count)
+        paths_from_pages(json.load(sys.stdin), args.expected_count)
     except (TypeError, ValueError) as exc:
         parser.exit(2, f"::error::無法完整核對 PR 檔案：{exc}\n")
-    if mixed_handoff(paths):
-        parser.exit(1, "::error::功能 PR 請把交接摘要寫在 PR Description；CONTINUITY.md／NEXT_ACTION.md 請改走獨立純文件 PR。\n")
+    # Relevant handoff changes can be reviewed in the same PR as code.
+    # This is not merge approval or permission to change protected roles.
 
 
 if __name__ == "__main__":

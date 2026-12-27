@@ -26,7 +26,7 @@ Workflow references and upstream revision: `docs/ECC_ADOPTION.md`. No runtime pl
 
 ## 三 AI 共用交接區
 
-開始工作前先讀 `docs/ai-collab/CONTINUITY.md` 和 `docs/ai-collab/NEXT_ACTION.md`，核對現有證據、既定決策與下一步。收尾先更新這兩個檔案，再開 PR；單次交接使用 `docs/ai-collab/HANDOFF.md` 範本。只寫已驗證事實，未驗證內容標 `ASSUMPTION`；不得記錄私人部位、股數、成本、損益、帳戶、密碼、憑證值、私人 prompt 或對話。
+開始工作前先讀 `docs/ai-collab/CONTINUITY.md` 和 `docs/ai-collab/NEXT_ACTION.md`，核對現有證據、既定決策與下一步。重大變更在同一工程 PR 中更新相關交接檔（無關或未有新證據不重抄；純交接可另開 PR），原人工核准及完整 diff/CI 審查不變；單次交接使用 `docs/ai-collab/HANDOFF.md` 範本。只寫已驗證事實，未驗證內容標 `ASSUMPTION`；不得記錄私人部位、股數、成本、損益、帳戶、密碼、憑證值、私人 prompt 或對話。
 
 ## 純說明文件 PR 的有限授權
 
