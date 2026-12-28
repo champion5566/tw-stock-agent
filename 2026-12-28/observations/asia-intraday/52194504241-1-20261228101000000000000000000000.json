@@ -1,0 +1,236 @@
+{
+  "schema_version": "asia-intraday-v1",
+  "collected_at_taipei": "2026-12-28T10:10:01.100009+08:00",
+  "completed_at_taipei": "2026-12-28T10:10:04.041051+08:00",
+  "markets": {
+    "tw": {
+      "TAIEX": {
+        "status": "MISSING"
+      },
+      "TPEX": {
+        "status": "MISSING"
+      }
+    },
+    "jp": {
+      "NIKKEI225": {
+        "status": "STALE",
+        "ticker": "^N225",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "price": 60007.05859375,
+        "open": 60007.05859375,
+        "high": 60007.05859375,
+        "low": 60007.05859375,
+        "volume_bar": 0.0,
+        "interval": "5m",
+        "latest_bar_at_exchange": "2026-12-28T10:55:00+09:00",
+        "latest_bar_at_taipei": "2026-12-28T09:55:00+08:00",
+        "latest_bar_utc": "2026-12-28T01:55:00+00:00",
+        "is_formal_close": false,
+        "is_live": false,
+        "data_kind": "bar",
+        "note": "Last bar is NOT a confirmed regular-session close; inspect session before use."
+      },
+      "TOPIX": {
+        "source": "Naver world index quote",
+        "trade_time": "2026-12-28T10:55:03+09:00",
+        "provider_delay_minutes": 15,
+        "price": 3906.08,
+        "status": "DELAYED_REFERENCE",
+        "ticker": ".TOPX",
+        "latest_bar_at_taipei": "2026-12-28T09:55:03+08:00",
+        "provider_time_text": "2026-12-28T10:55:03+09:00",
+        "market_status": "OPEN",
+        "change_pct": -0.12,
+        "open": 3908.78,
+        "high": 3922.36,
+        "low": 3899.05,
+        "data_kind": "provider_quote",
+        "is_live": false,
+        "is_formal_close": false,
+        "timestamp_basis": "provider localTradedAt with explicit offset",
+        "fetched_at_taipei": "2026-12-28T10:10:02.558136+08:00",
+        "source_url": "https://api.stock.naver.com/index/.TOPX/basic",
+        "regional_selection": {
+          "primary_source": null,
+          "primary_status": "ERROR",
+          "fallback_source": "Naver world index quote",
+          "fallback_status": "PASS",
+          "fallback_qualified_through_delivery": true,
+          "fallback_rejection_reason": null,
+          "selected_source": "Naver world index quote",
+          "qualification_at_taipei": "2026-12-28T10:10:02.558136+08:00",
+          "selected_qualified_through_delivery": true,
+          "selection_status": "DELAYED_REFERENCE",
+          "candidates": [
+            {
+              "role": "regional",
+              "source": null,
+              "source_status": "ERROR",
+              "trade_time": null,
+              "delivery_freshness_pass": false,
+              "rejection_reason": "ERROR"
+            },
+            {
+              "role": "global_yahoo",
+              "source": "Naver world index quote",
+              "source_status": "PASS",
+              "trade_time": "2026-12-28T10:55:03+09:00",
+              "delivery_freshness_pass": true,
+              "rejection_reason": null
+            }
+          ]
+        },
+        "source_observations": {
+          "regional": {
+            "status": "ERROR",
+            "error_type": "RetryError"
+          },
+          "global_yahoo": {
+            "price": 3906.08,
+            "status": "PASS",
+            "source": "Naver world index quote",
+            "ticker": ".TOPX",
+            "trade_time": "2026-12-28T10:55:03+09:00",
+            "latest_bar_at_taipei": "2026-12-28T09:55:03+08:00",
+            "provider_time_text": "2026-12-28T10:55:03+09:00",
+            "market_status": "OPEN",
+            "provider_delay_minutes": 15,
+            "change_pct": -0.12,
+            "open": 3908.78,
+            "high": 3922.36,
+            "low": 3899.05,
+            "data_kind": "provider_quote",
+            "is_live": false,
+            "is_formal_close": false,
+            "timestamp_basis": "provider localTradedAt with explicit offset",
+            "fetched_at_taipei": "2026-12-28T10:10:02.558136+08:00",
+            "source_url": "https://api.stock.naver.com/index/.TOPX/basic"
+          }
+        },
+        "yahoo_observation": {
+          "ticker": "^TOPX",
+          "status": "ERROR",
+          "error_type": "YFPricesMissingError"
+        }
+      },
+      "ADVANTEST": {
+        "status": "STALE",
+        "ticker": "6857.T",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "price": 26335.0,
+        "open": 26335.0,
+        "high": 26335.0,
+        "low": 26335.0,
+        "volume_bar": 0.0,
+        "interval": "5m",
+        "latest_bar_at_exchange": "2026-12-28T10:55:00+09:00",
+        "latest_bar_at_taipei": "2026-12-28T09:55:00+08:00",
+        "latest_bar_utc": "2026-12-28T01:55:00+00:00",
+        "is_formal_close": false,
+        "is_live": false,
+        "data_kind": "bar",
+        "note": "Last bar is NOT a confirmed regular-session close; inspect session before use."
+      },
+      "TOKYO_ELECTRON": {
+        "status": "STALE",
+        "ticker": "8035.T",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "price": 7971.0,
+        "open": 7971.0,
+        "high": 7971.0,
+        "low": 7971.0,
+        "volume_bar": 0.0,
+        "interval": "5m",
+        "latest_bar_at_exchange": "2026-12-28T10:55:00+09:00",
+        "latest_bar_at_taipei": "2026-12-28T09:55:00+08:00",
+        "latest_bar_utc": "2026-12-28T01:55:00+00:00",
+        "is_formal_close": false,
+        "is_live": false,
+        "data_kind": "bar",
+        "note": "Last bar is NOT a confirmed regular-session close; inspect session before use."
+      }
+    },
+    "kr": {
+      "KOSPI": {
+        "status": "STALE",
+        "ticker": "^KS11",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "price": 5175.58984375,
+        "open": 5175.58984375,
+        "high": 5175.58984375,
+        "low": 5175.58984375,
+        "volume_bar": 0.0,
+        "interval": "5m",
+        "latest_bar_at_exchange": "2026-12-28T10:50:00+09:00",
+        "latest_bar_at_taipei": "2026-12-28T09:50:00+08:00",
+        "latest_bar_utc": "2026-12-28T01:50:00+00:00",
+        "is_formal_close": false,
+        "is_live": false,
+        "data_kind": "bar",
+        "note": "Last bar is NOT a confirmed regular-session close; inspect session before use."
+      },
+      "KOSDAQ": {
+        "status": "STALE",
+        "ticker": "^KQ11",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "price": 739.9000244140625,
+        "open": 739.9000244140625,
+        "high": 739.9000244140625,
+        "low": 739.9000244140625,
+        "volume_bar": 0.0,
+        "interval": "5m",
+        "latest_bar_at_exchange": "2026-12-28T10:50:00+09:00",
+        "latest_bar_at_taipei": "2026-12-28T09:50:00+08:00",
+        "latest_bar_utc": "2026-12-28T01:50:00+00:00",
+        "is_formal_close": false,
+        "is_live": false,
+        "data_kind": "bar",
+        "note": "Last bar is NOT a confirmed regular-session close; inspect session before use."
+      },
+      "SAMSUNG": {
+        "status": "STALE",
+        "ticker": "005930.KS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "price": 179900.0,
+        "open": 179900.0,
+        "high": 179900.0,
+        "low": 179900.0,
+        "volume_bar": 0.0,
+        "interval": "5m",
+        "latest_bar_at_exchange": "2026-12-28T10:50:00+09:00",
+        "latest_bar_at_taipei": "2026-12-28T09:50:00+08:00",
+        "latest_bar_utc": "2026-12-28T01:50:00+00:00",
+        "is_formal_close": false,
+        "is_live": false,
+        "data_kind": "bar",
+        "note": "Last bar is NOT a confirmed regular-session close; inspect session before use."
+      },
+      "SK_HYNIX": {
+        "status": "STALE",
+        "ticker": "000660.KS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "price": 1144000.0,
+        "open": 1144000.0,
+        "high": 1144000.0,
+        "low": 1144000.0,
+        "volume_bar": 0.0,
+        "interval": "5m",
+        "latest_bar_at_exchange": "2026-12-28T10:50:00+09:00",
+        "latest_bar_at_taipei": "2026-12-28T09:50:00+08:00",
+        "latest_bar_utc": "2026-12-28T01:50:00+00:00",
+        "is_formal_close": false,
+        "is_live": false,
+        "data_kind": "bar",
+        "note": "Last bar is NOT a confirmed regular-session close; inspect session before use."
+      }
+    }
+  },
+  "errors": [
+    {
+      "provider": "TWSE_MIS",
+      "error_type": "URLError"
+    }
+  ],
+  "status": "PARTIAL",
+  "session_slot_taipei": "2026-12-28T10:10:00+08:00"
+}
