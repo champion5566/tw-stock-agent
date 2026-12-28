@@ -8,6 +8,7 @@ from pathlib import Path
 from statistics import median
 import subprocess
 
+from snapshot_io import original, resolve_commit
 from daytrade_flow_in import ASSUMPTIONS, by_session, numeric, screen_stock
 from session_calendar import calendar
 
@@ -131,16 +132,13 @@ def assess_day(trade_date, morning, publication, evening, identity):
     return audits, dict(counts)
 
 
-def git(*args):
-    return subprocess.check_output(["git", *args], text=True, stderr=subprocess.DEVNULL).strip()
-
-
 def archive(revision, path):
     try:
-        history = git("log", "--first-parent", "--diff-filter=A", "--format=%H %cI", revision, "--", path)
-        commit, publication = history.splitlines()[-1].split(" ", 1)
-        return json.loads(git("show", f"{commit}:{path}")), publication
-    except (subprocess.CalledProcessError, ValueError, IndexError):
+        record = original(revision, path)
+        if record:
+            return json.loads(record["text"]), record["published"]
+        return {}, None
+    except (subprocess.CalledProcessError, ValueError):
         return {}, None
 
 
@@ -152,7 +150,7 @@ def main():
     parser.add_argument("--identity", type=Path, help="Dated industry and restriction evidence JSON keyed by trade date and symbol")
     parser.add_argument("--gap-table", action="store_true", help="Print the outcome exclusions as a Markdown table")
     args = parser.parse_args()
-    revision = git("rev-parse", "--verify", "--end-of-options", args.data_ref + "^{commit}")
+    revision = resolve_commit(args.data_ref)
     identity = json.loads(args.identity.read_text()) if args.identity else {}
     counts = Counter()
     groups = []

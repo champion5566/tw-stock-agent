@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 
 from report_contract import ASIA_REQUIRED, US_REQUIRED
-from report_handoff import git
+from snapshot_io import git, resolve_commit
 from session_calendar import calendar
 
 
@@ -57,7 +57,7 @@ def summarize(rows):
 
 
 def review(ref, end, count=20):
-    ref = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}")
+    ref = resolve_commit(ref)
     cal = calendar("XTAI")
     last = cal.date_to_session(end, direction="previous")
     groups = defaultdict(list)

@@ -10,9 +10,10 @@ import hashlib
 import json
 import math
 import re
-import subprocess
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+from snapshot_io import snapshot_texts
 
 TZ = ZoneInfo("Asia/Taipei")
 
@@ -166,19 +167,7 @@ def main():
     parser.add_argument("--data-ref", default="origin/data/snapshots")
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
-    # Resolve a commit once; no shell interpretation or moving-ref reads afterwards.
-    revision = subprocess.check_output(
-        ["git", "rev-parse", "--verify", "--end-of-options", args.data_ref + "^{commit}"], text=True).strip()
-    names = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", revision], text=True).splitlines()
-    available, cache = set(names), {}
-
-    def load(path):
-        if path not in available:
-            return None
-        if path not in cache:
-            cache[path] = subprocess.check_output(["git", "show", f"{revision}:{path}"], text=True)
-        return cache[path]
-
+    names, load, revision = snapshot_texts(args.data_ref)
     ledgers = {path: load(path) for path in names
                if re.fullmatch(r"predictions/\d{4}-\d{2}-\d{2}/(?:morning|evening)\.md", path)}
     result = audit(ledgers, load, datetime.now(TZ), revision)
