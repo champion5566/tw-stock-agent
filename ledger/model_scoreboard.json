@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-28",
-  "generated_at_taipei": "2026-12-28T22:53:04.831779+08:00",
-  "data_revision": "fec26b2ab56a1a4e2e7c6dd4e5694ea5012112cb",
+  "date": "2026-12-29",
+  "generated_at_taipei": "2026-12-29T04:58:40.590293+08:00",
+  "data_revision": "e9513c433b3b67e2f3034102a4f84d6806913e94",
   "formal": {
     "n": 18,
     "dates": [
@@ -1195,7 +1195,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "fec26b2ab56a1a4e2e7c6dd4e5694ea5012112cb:ledger/replay/2026-11-24.json",
+        "original_ref": "e9513c433b3b67e2f3034102a4f84d6806913e94:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
@@ -1223,67 +1223,28 @@
     ]
   },
   "stock_close_regression": {
-    "status": "PASS",
-    "target_session_date": "2026-12-28",
+    "status": "NOT_DUE",
+    "target_session_date": "2026-12-29",
     "symbols": {
       "0050": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "88.85",
-        "official": "88.85",
-        "diff": "0.00",
-        "source_date": "2026-12-28"
+        "status": "NOT_DUE"
       },
       "006208": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "199.9",
-        "official": "199.90",
-        "diff": "0.00",
-        "source_date": "2026-12-28"
+        "status": "NOT_DUE"
       },
       "00631L": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "23.16",
-        "official": "23.16",
-        "diff": "0.00",
-        "source_date": "2026-12-28"
+        "status": "NOT_DUE"
       },
       "2330": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "2120.0",
-        "official": "2120.00",
-        "diff": "0.00",
-        "source_date": "2026-12-28"
+        "status": "NOT_DUE"
       },
       "3707": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "43.15",
-        "official": "43.15",
-        "diff": "0.00",
-        "source_date": "2026-12-28"
+        "status": "NOT_DUE"
       },
       "5483": {
-        "status": "PASS",
-        "reason": null,
-        "reported": "148.5",
-        "official": "148.50",
-        "diff": "0.00",
-        "source_date": "2026-12-28"
+        "status": "NOT_DUE"
       }
-    },
-    "sources": {
-      "0050": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=0050&response=json",
-      "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-      "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json",
-      "2330": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json",
-      "3707": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=3707&date=2026%2F12%2F28&response=json",
-      "5483": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=5483&date=2026%2F12%2F28&response=json"
-    },
-    "source_errors": {}
+    }
   },
   "opening_source_errors": {}
 }
