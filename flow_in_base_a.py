@@ -15,6 +15,7 @@ COST = Decimal("0.00521")
 GAP_REASONS = {
     "MISSING_T_CLOSE": "缺 T 日收盤結果",
     "COLLECTED_AT_OR_AFTER_OPEN": "採集不早於 T 日開盤",
+    "CONFLICTING_T_OHLC": "來源間 T 日 OHLC 矛盾",
     "INVALID_T_OHLC": "T 日 OHLC 無效",
     "OTHER_OUTCOME_GAP": "其他（如前收缺漏或開盤前發布證據不足）",
 }
@@ -33,12 +34,20 @@ def available(stamp, cutoff):
     return recorded is not None and recorded < cutoff
 
 
-def outcome(row, prior):
+def valid_bar(row):
     opening, high, low, close = (numeric(row.get(field), positive=True)
                                  for field in ("open", "max", "min", "close"))
+    if None in (opening, high, low, close) or not low <= min(opening, close) <= max(opening, close) <= high:
+        return None
+    return opening, high, low, close
+
+
+def outcome(row, prior):
+    bar = valid_bar(row)
     previous = numeric(prior.get("close"), positive=True)
-    if None in (opening, high, low, close, previous) or not low <= min(opening, close) <= max(opening, close) <= high:
+    if not bar or previous is None:
         return "INVALID_OHLC_OR_PREVIOUS_CLOSE", None
+    opening, high, low, close = bar
     if opening == high == low:
         return "ONE_PRICE_SESSION", None
     return "VALID", {"mfe": (high - opening) / opening, "mae": (low - opening) / opening,
@@ -53,8 +62,7 @@ def dated_outcome(row, prior, trade_date, symbol):
     if status != "INVALID_OHLC_OR_PREVIOUS_CLOSE":
         return status, metrics
     # Test T OHLC independently; the actual calculation still requires T−1 close.
-    t_quality, _ = outcome(row, {"close": 1})
-    return ("INVALID_T_OHLC" if t_quality == status else "OTHER_OUTCOME_GAP"), None
+    return ("OTHER_OUTCOME_GAP" if valid_bar(row) else "INVALID_T_OHLC"), None
 
 
 def summarize(rows):
@@ -69,7 +77,7 @@ def summarize(rows):
     }
 
 
-def assess_day(trade_date, morning, publication, evening, identity):
+def assess_day(trade_date, morning, publication, evening, identity, *, signal_audit=None):
     cal = calendar("XTAI")
     cutoff = cal.session_open(trade_date).to_pydatetime()
     t_minus_one = cal.previous_session(trade_date).date()
@@ -78,11 +86,12 @@ def assess_day(trade_date, morning, publication, evening, identity):
         t_minus_one - timedelta(days=90), t_minus_one)[-count:]]
     groups, audits = defaultdict(list), []
     counts = Counter()
-    stocks = {symbol: stock for symbol, stock in morning.get("stocks", {}).items()
-              if len(symbol) == 4 and symbol.isascii() and symbol.isdecimal() and not symbol.startswith("0")}
+    stocks = ordinary_stocks(morning)
     received = evidence_time(morning.get("collection_completed_at_taipei"))
     published = evidence_time(publication)
-    if not (received and published and received <= published < cutoff):
+    if (morning.get("trade_date_requested", trade_date) != trade_date
+            or morning.get("slot", "morning") != "morning"
+            or not (received and published and received <= published < cutoff)):
         counts["SIGNAL_NOT_VERIFIED_BEFORE_OPEN"] += 1
         if stocks:
             # A missing or malformed clock differs from a proven late collection.
@@ -96,6 +105,12 @@ def assess_day(trade_date, morning, publication, evening, identity):
         target = evening.get("stocks", {}).get(symbol, {}).get("daily_ohlcv", {})
         row = target.get("data") or {}
         quality, metrics = dated_outcome(row, prices.get(days[-1], {}), trade_date, symbol)
+        if not row:
+            quality = evening.get("evidence", {}).get(symbol, {}).get("status", quality)
+        if signal_audit is not None:
+            signal_audit[symbol] = {"signal_session": days[-1], "checks": checks,
+                                    "previous_close": prices.get(days[-1], {}).get("close"),
+                                    "outcome_status": quality}
         counts[quality] += 1
         record = identity.get(symbol, {})
         if record.get("snapshot_status") == "PREVIEW_ONLY":
@@ -144,6 +159,80 @@ def archive(revision, path):
         return {}, None
 
 
+def ordinary_stocks(bundle):
+    return {key: value for key, value in bundle.get("stocks", {}).items()
+            if len(key) == 4 and key.isascii() and key.isdecimal() and not key.startswith("0")}
+
+
+def resolve_outcomes(revision, day, symbols):
+    """Resolve whole T bars only. Never return history or flows to the signal screen."""
+    cal = calendar("XTAI")
+    close = cal.session_close(day).to_pydatetime()
+    following = cal.next_session(day).date().isoformat()
+    candidates = defaultdict(list)
+    invalid, references = set(), {}
+    for kind, path in (("RAW", f"{day}/evening.json"),
+                       ("REPORT", f"reports/{day}/evening.json"),
+                       ("NEXT_SESSION", f"{following}/morning.json")):
+        bundle, stamp = archive(revision, path)
+        if kind == "REPORT":
+            if (bundle.get("execution_kind") != "REPORT" or bundle.get("scenario") != "evening"
+                    or bundle.get("target_session_date") != day):
+                continue
+            fetched = (bundle.get("source_fetched_at") or {}).get("market")
+        else:
+            expected = (following, "morning") if kind == "NEXT_SESSION" else (day, "evening")
+            if (bundle.get("trade_date_requested"), bundle.get("slot")) != expected:
+                continue
+            fetched = bundle.get("fetched_at_taipei")
+        observed, published = evidence_time(fetched), evidence_time(stamp)
+        if not (observed and published and close <= observed <= published):
+            continue
+        for symbol in symbols:
+            stock = (bundle.get("stocks") or {}).get(symbol) or {}
+            daily = stock.get("daily_ohlcv") or {}
+            expected_status = "PRIOR_SESSION" if kind == "NEXT_SESSION" else "PASS"
+            if (daily.get("source_date") != day
+                    or daily.get("data_kind") != "daily" or daily.get("is_live") is not False
+                    or (kind == "REPORT" and (daily.get("target_session") != day
+                                              or daily.get("provider_status") != "PASS"))):
+                continue
+            row = daily.get("data") or {}
+            if not isinstance(row, dict) or row.get("stock_id") != symbol or row.get("date") != day:
+                continue
+            reference_only = kind == "NEXT_SESSION" and daily.get("status") == "STALE"
+            if daily.get("status") != expected_status and not reference_only:
+                continue
+            values = valid_bar(row)
+            if not values:
+                invalid.add(symbol)
+                continue
+            bar = {key: row[key] for key in ("open", "max", "min", "close")}
+            item = {"source": kind, "path": path, "observed_at": fetched, "published_at": stamp,
+                    "ohlc": bar, "source_status": daily["status"],
+                    "status": "ONE_PRICE_SESSION" if len(set(values)) == 1 else "VALID"}
+            if reference_only:
+                references[symbol] = {**item, "status": "REFERENCE_ONLY"}
+            else:
+                candidates[symbol].append(item)
+
+    stocks, evidence = {}, {}
+    for symbol in sorted(symbols):
+        choices = candidates[symbol]
+        if not choices:
+            evidence[symbol] = {"status": "INVALID_T_OHLC" if symbol in invalid else "MISSING_T_CLOSE"}
+            if symbol in references:
+                evidence[symbol]["reference"] = references[symbol]
+            continue
+        if len({valid_bar(item["ohlc"]) for item in choices}) > 1:
+            evidence[symbol] = {"status": "CONFLICTING_T_OHLC", "sources": choices}
+            continue
+        evidence[symbol] = choices[0]
+        row = {"date": day, "stock_id": symbol, **choices[0]["ohlc"]}
+        stocks[symbol] = {"daily_ohlcv": {"data": row}}
+    return {"stocks": stocks, "evidence": evidence}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-ref", required=True)
@@ -155,12 +244,18 @@ def main():
     revision = git("rev-parse", "--verify", "--end-of-options", args.data_ref + "^{commit}")
     identity = json.loads(args.identity.read_text()) if args.identity else {}
     counts = Counter()
-    groups = []
+    groups, history = [], {}
     for stamp in calendar("XTAI").sessions_in_range(args.start, args.end):
         day = stamp.date().isoformat()
         morning, publication = archive(revision, f"{day}/morning.json")
-        evening, _ = archive(revision, f"{day}/evening.json")
-        groups_for_day, audit = assess_day(day, morning, publication, evening, identity.get(day, {}))
+        evening = resolve_outcomes(revision, day, ordinary_stocks(morning))
+        signals = {}
+        groups_for_day, audit = assess_day(day, morning, publication, evening, identity.get(day, {}),
+                                           signal_audit=signals)
+        history[day] = {"morning_published_at": publication,
+                        "morning_collected_at": morning.get("collection_completed_at_taipei"),
+                        "preopen_verified": not audit.get("SIGNAL_NOT_VERIFIED_BEFORE_OPEN"),
+                        "counts": audit, "signals": signals, "outcomes": evening["evidence"]}
         groups.extend(groups_for_day)
         counts.update(audit)
     gaps = {key: counts[key] for key in GAP_REASONS}
@@ -174,7 +269,8 @@ def main():
                       "end": args.end.isoformat(), "status": "UNVERIFIED",
                       "cost_bps_assumption": 52.1, "thresholds": "ASSUMPTION",
                       "limitation": "Daily OHLC cannot verify VWAP/ORB or order of intraday extremes.",
-                      "counts": counts, "outcome_gap_breakdown": gaps, "matched_groups": groups}, ensure_ascii=False, indent=2))
+                      "counts": counts, "outcome_gap_breakdown": gaps, "matched_groups": groups,
+                      "daily_evidence": history}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
