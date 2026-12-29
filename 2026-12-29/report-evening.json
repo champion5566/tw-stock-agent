@@ -1,0 +1,2361 @@
+{
+  "schema_version": "scenario-report-v2",
+  "scenario": "evening",
+  "generated_at_taipei": "2026-12-29T22:52:09.585634+08:00",
+  "execution_kind": "REPORT",
+  "point_in_time_verified": false,
+  "source_fetched_at": {
+    "market": "2026-12-29T22:50:14.610161+08:00",
+    "intraday": null,
+    "cross": "2026-12-29T22:51:19.118290+08:00"
+  },
+  "stocks": {
+    "2313": {
+      "daily_ohlcv": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "2313",
+          "Trading_Volume": 51242415,
+          "Trading_money": 9568522203,
+          "open": 177.5,
+          "max": 193.0,
+          "min": 174.0,
+          "close": 190.0,
+          "spread": 14.5,
+          "Trading_turnover": 40988
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockPrice"
+      },
+      "institutional": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "2313",
+          "Foreign_Investor_buy": 17585737,
+          "Foreign_Investor_sell": 14096763,
+          "Foreign_Dealer_Self_buy": 0,
+          "Foreign_Dealer_Self_sell": 0,
+          "Investment_Trust_buy": 3388266,
+          "Investment_Trust_sell": 22000,
+          "Dealer_buy": 0,
+          "Dealer_sell": 0,
+          "Dealer_self_buy": 71999,
+          "Dealer_self_sell": 73000,
+          "Dealer_Hedging_buy": 2752965,
+          "Dealer_Hedging_sell": 1247909
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockInstitutionalInvestorsBuySellWide"
+      },
+      "margin": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "2313",
+          "MarginPurchaseBuy": 2092,
+          "MarginPurchaseCashRepayment": 3,
+          "MarginPurchaseLimit": 308455,
+          "MarginPurchaseSell": 3211,
+          "MarginPurchaseTodayBalance": 28256,
+          "MarginPurchaseYesterdayBalance": 29378,
+          "Note": " ",
+          "OffsetLoanAndShort": 35,
+          "ShortSaleBuy": 91,
+          "ShortSaleCashRepayment": 0,
+          "ShortSaleLimit": 308455,
+          "ShortSaleSell": 169,
+          "ShortSaleTodayBalance": 689,
+          "ShortSaleYesterdayBalance": 611
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockMarginPurchaseShortSale"
+      },
+      "metrics": {
+        "source_date": "2026-12-29",
+        "source": "FinMind TaiwanStockPrice",
+        "previous_close": 175.5,
+        "volume_shares": 51242415.0,
+        "turnover_twd": 9568522203.0,
+        "amplitude_pct": 10.826210826210826,
+        "volume_ratio_5d": 1.088729808965734,
+        "volume_ratio_20d": 1.1137963662847599,
+        "institutional": {
+          "source_date": "2026-12-29",
+          "foreign_net_shares": 3488974.0,
+          "foreign_investor_net_shares": 3488974.0,
+          "foreign_dealer_net_shares": 0.0,
+          "trust_net_shares": 3366266.0,
+          "dealer_net_shares": 1504055.0,
+          "total_net_shares": 8359295.0,
+          "dealer_components_conflict": false,
+          "net_5d_shares": 4002743.0
+        },
+        "credit": {
+          "source_date": "2026-12-29",
+          "units": "provider-native lots",
+          "margin_balance": 28256.0,
+          "margin_change": -1122.0,
+          "margin_change_5d": -895.0,
+          "short_balance": 689.0,
+          "short_change": 78.0,
+          "short_change_5d": -386.0
+        }
+      },
+      "role": "watch_only"
+    },
+    "2330": {
+      "daily_ohlcv": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "2330",
+          "Trading_Volume": 18055407,
+          "Trading_money": 38658130412,
+          "open": 2150.0,
+          "max": 2155.0,
+          "min": 2125.0,
+          "close": 2140.0,
+          "spread": 20.0,
+          "Trading_turnover": 41066
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockPrice"
+      },
+      "institutional": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "2330",
+          "Foreign_Investor_buy": 11320296,
+          "Foreign_Investor_sell": 11974839,
+          "Foreign_Dealer_Self_buy": 0,
+          "Foreign_Dealer_Self_sell": 0,
+          "Investment_Trust_buy": 694336,
+          "Investment_Trust_sell": 4430,
+          "Dealer_buy": 0,
+          "Dealer_sell": 0,
+          "Dealer_self_buy": 687900,
+          "Dealer_self_sell": 14010,
+          "Dealer_Hedging_buy": 285444,
+          "Dealer_Hedging_sell": 6350
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockInstitutionalInvestorsBuySellWide"
+      },
+      "margin": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "2330",
+          "MarginPurchaseBuy": 390,
+          "MarginPurchaseCashRepayment": 13,
+          "MarginPurchaseLimit": 6483091,
+          "MarginPurchaseSell": 224,
+          "MarginPurchaseTodayBalance": 27238,
+          "MarginPurchaseYesterdayBalance": 27085,
+          "Note": " ",
+          "OffsetLoanAndShort": 1,
+          "ShortSaleBuy": 12,
+          "ShortSaleCashRepayment": 0,
+          "ShortSaleLimit": 6483091,
+          "ShortSaleSell": 0,
+          "ShortSaleTodayBalance": 16,
+          "ShortSaleYesterdayBalance": 28
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockMarginPurchaseShortSale"
+      },
+      "metrics": {
+        "source_date": "2026-12-29",
+        "source": "FinMind TaiwanStockPrice",
+        "previous_close": 2120.0,
+        "volume_shares": 18055407.0,
+        "turnover_twd": 38658130412.0,
+        "amplitude_pct": 1.4150943396226416,
+        "volume_ratio_5d": 0.8004225586132836,
+        "volume_ratio_20d": 0.5377087846662242,
+        "institutional": {
+          "source_date": "2026-12-29",
+          "foreign_net_shares": -654543.0,
+          "foreign_investor_net_shares": -654543.0,
+          "foreign_dealer_net_shares": 0.0,
+          "trust_net_shares": 689906.0,
+          "dealer_net_shares": 952984.0,
+          "total_net_shares": 988347.0,
+          "dealer_components_conflict": false,
+          "net_5d_shares": -3542488.0
+        },
+        "credit": {
+          "source_date": "2026-12-29",
+          "units": "provider-native lots",
+          "margin_balance": 27238.0,
+          "margin_change": 153.0,
+          "margin_change_5d": -175.0,
+          "short_balance": 16.0,
+          "short_change": -12.0,
+          "short_change_5d": -10.0
+        }
+      },
+      "role": "report_required"
+    },
+    "0050": {
+      "daily_ohlcv": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "0050",
+          "Trading_Volume": 82152056,
+          "Trading_money": 7432397257,
+          "open": 90.35,
+          "max": 91.2,
+          "min": 89.45,
+          "close": 90.8,
+          "spread": 1.95,
+          "Trading_turnover": 68528
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockPrice"
+      },
+      "institutional": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "0050",
+          "Foreign_Investor_buy": 11196056,
+          "Foreign_Investor_sell": 11216966,
+          "Foreign_Dealer_Self_buy": 0,
+          "Foreign_Dealer_Self_sell": 0,
+          "Investment_Trust_buy": 2200000,
+          "Investment_Trust_sell": 0,
+          "Dealer_buy": 0,
+          "Dealer_sell": 0,
+          "Dealer_self_buy": 6118808,
+          "Dealer_self_sell": 197235,
+          "Dealer_Hedging_buy": 32979048,
+          "Dealer_Hedging_sell": 4053069
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockInstitutionalInvestorsBuySellWide"
+      },
+      "margin": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "0050",
+          "MarginPurchaseBuy": 1253,
+          "MarginPurchaseCashRepayment": 65,
+          "MarginPurchaseLimit": 6792250,
+          "MarginPurchaseSell": 2084,
+          "MarginPurchaseTodayBalance": 50301,
+          "MarginPurchaseYesterdayBalance": 51197,
+          "Note": " ",
+          "OffsetLoanAndShort": 240,
+          "ShortSaleBuy": 54,
+          "ShortSaleCashRepayment": 1,
+          "ShortSaleLimit": 6792250,
+          "ShortSaleSell": 85,
+          "ShortSaleTodayBalance": 641,
+          "ShortSaleYesterdayBalance": 611
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockMarginPurchaseShortSale"
+      },
+      "metrics": {
+        "source_date": "2026-12-29",
+        "source": "FinMind TaiwanStockPrice",
+        "previous_close": 88.85,
+        "volume_shares": 82152056.0,
+        "turnover_twd": 7432397257.0,
+        "amplitude_pct": 1.9696117051209907,
+        "volume_ratio_5d": 0.7032785052584037,
+        "volume_ratio_20d": 0.5320186863004397,
+        "institutional": {
+          "source_date": "2026-12-29",
+          "foreign_net_shares": -20910.0,
+          "foreign_investor_net_shares": -20910.0,
+          "foreign_dealer_net_shares": 0.0,
+          "trust_net_shares": 2200000.0,
+          "dealer_net_shares": 34847552.0,
+          "total_net_shares": 37026642.0,
+          "dealer_components_conflict": false,
+          "net_5d_shares": -67741819.0
+        },
+        "credit": {
+          "source_date": "2026-12-29",
+          "units": "provider-native lots",
+          "margin_balance": 50301.0,
+          "margin_change": -896.0,
+          "margin_change_5d": 641.0,
+          "short_balance": 641.0,
+          "short_change": 30.0,
+          "short_change_5d": -300.0
+        }
+      },
+      "role": "report_required"
+    },
+    "5483": {
+      "daily_ohlcv": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "5483",
+          "Trading_Volume": 14430880,
+          "Trading_money": 2309278537,
+          "open": 152.0,
+          "max": 163.0,
+          "min": 151.0,
+          "close": 163.0,
+          "spread": 14.5,
+          "Trading_turnover": 10596
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockPrice"
+      },
+      "institutional": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "5483",
+          "Foreign_Investor_buy": 4235843,
+          "Foreign_Investor_sell": 4162899,
+          "Foreign_Dealer_Self_buy": 0,
+          "Foreign_Dealer_Self_sell": 0,
+          "Investment_Trust_buy": 1002000,
+          "Investment_Trust_sell": 71000,
+          "Dealer_buy": 0,
+          "Dealer_sell": 0,
+          "Dealer_self_buy": 5749,
+          "Dealer_self_sell": 58566,
+          "Dealer_Hedging_buy": 120081,
+          "Dealer_Hedging_sell": 217873
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockInstitutionalInvestorsBuySellWide"
+      },
+      "margin": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "5483",
+          "MarginPurchaseBuy": 605,
+          "MarginPurchaseCashRepayment": 2,
+          "MarginPurchaseLimit": 160305,
+          "MarginPurchaseSell": 424,
+          "MarginPurchaseTodayBalance": 9527,
+          "MarginPurchaseYesterdayBalance": 9348,
+          "Note": "X",
+          "OffsetLoanAndShort": 0,
+          "ShortSaleBuy": 219,
+          "ShortSaleCashRepayment": 0,
+          "ShortSaleLimit": 160305,
+          "ShortSaleSell": 0,
+          "ShortSaleTodayBalance": 32,
+          "ShortSaleYesterdayBalance": 251
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockMarginPurchaseShortSale"
+      },
+      "metrics": {
+        "source_date": "2026-12-29",
+        "source": "FinMind TaiwanStockPrice",
+        "previous_close": 148.5,
+        "volume_shares": 14430880.0,
+        "turnover_twd": 2309278537.0,
+        "amplitude_pct": 8.080808080808081,
+        "volume_ratio_5d": 3.7608636855790696,
+        "volume_ratio_20d": 2.9868639606998206,
+        "institutional": {
+          "source_date": "2026-12-29",
+          "foreign_net_shares": 72944.0,
+          "foreign_investor_net_shares": 72944.0,
+          "foreign_dealer_net_shares": 0.0,
+          "trust_net_shares": 931000.0,
+          "dealer_net_shares": -150609.0,
+          "total_net_shares": 853335.0,
+          "dealer_components_conflict": false,
+          "net_5d_shares": 1361340.0
+        },
+        "credit": {
+          "source_date": "2026-12-29",
+          "units": "provider-native lots",
+          "margin_balance": 9527.0,
+          "margin_change": 179.0,
+          "margin_change_5d": 0.0,
+          "short_balance": 32.0,
+          "short_change": -219.0,
+          "short_change_5d": -219.0
+        }
+      },
+      "role": "report_required"
+    },
+    "3707": {
+      "daily_ohlcv": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "3707",
+          "Trading_Volume": 4124086,
+          "Trading_money": 188290970,
+          "open": 44.5,
+          "max": 46.5,
+          "min": 44.3,
+          "close": 46.5,
+          "spread": 3.35,
+          "Trading_turnover": 3255
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockPrice"
+      },
+      "institutional": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "3707",
+          "Foreign_Investor_buy": 1148763,
+          "Foreign_Investor_sell": 1437702,
+          "Foreign_Dealer_Self_buy": 0,
+          "Foreign_Dealer_Self_sell": 0,
+          "Investment_Trust_buy": 0,
+          "Investment_Trust_sell": 0,
+          "Dealer_buy": 0,
+          "Dealer_sell": 0,
+          "Dealer_self_buy": 0,
+          "Dealer_self_sell": 0,
+          "Dealer_Hedging_buy": 24501,
+          "Dealer_Hedging_sell": 8765
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockInstitutionalInvestorsBuySellWide"
+      },
+      "margin": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "3707",
+          "MarginPurchaseBuy": 247,
+          "MarginPurchaseCashRepayment": 0,
+          "MarginPurchaseLimit": 88218,
+          "MarginPurchaseSell": 64,
+          "MarginPurchaseTodayBalance": 8565,
+          "MarginPurchaseYesterdayBalance": 8382,
+          "Note": "",
+          "OffsetLoanAndShort": 5,
+          "ShortSaleBuy": 23,
+          "ShortSaleCashRepayment": 0,
+          "ShortSaleLimit": 88218,
+          "ShortSaleSell": 5,
+          "ShortSaleTodayBalance": 69,
+          "ShortSaleYesterdayBalance": 87
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockMarginPurchaseShortSale"
+      },
+      "metrics": {
+        "source_date": "2026-12-29",
+        "source": "FinMind TaiwanStockPrice",
+        "previous_close": 43.15,
+        "volume_shares": 4124086.0,
+        "turnover_twd": 188290970.0,
+        "amplitude_pct": 5.0984936268829735,
+        "volume_ratio_5d": 2.924694931036366,
+        "volume_ratio_20d": 2.094775171285823,
+        "institutional": {
+          "source_date": "2026-12-29",
+          "foreign_net_shares": -288939.0,
+          "foreign_investor_net_shares": -288939.0,
+          "foreign_dealer_net_shares": 0.0,
+          "trust_net_shares": 0.0,
+          "dealer_net_shares": 15736.0,
+          "total_net_shares": -273203.0,
+          "dealer_components_conflict": false,
+          "net_5d_shares": -379210.0
+        },
+        "credit": {
+          "source_date": "2026-12-29",
+          "units": "provider-native lots",
+          "margin_balance": 8565.0,
+          "margin_change": 183.0,
+          "margin_change_5d": 95.0,
+          "short_balance": 69.0,
+          "short_change": -18.0,
+          "short_change_5d": -45.0
+        }
+      },
+      "role": "report_required"
+    },
+    "2367": {
+      "daily_ohlcv": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "2367",
+          "Trading_Volume": 10319918,
+          "Trading_money": 387185883,
+          "open": 37.0,
+          "max": 38.0,
+          "min": 37.0,
+          "close": 37.6,
+          "spread": 0.8,
+          "Trading_turnover": 6941
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockPrice"
+      },
+      "institutional": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "2367",
+          "Foreign_Investor_buy": 2866624,
+          "Foreign_Investor_sell": 2839000,
+          "Foreign_Dealer_Self_buy": 0,
+          "Foreign_Dealer_Self_sell": 0,
+          "Investment_Trust_buy": 1000,
+          "Investment_Trust_sell": 0,
+          "Dealer_buy": 0,
+          "Dealer_sell": 0,
+          "Dealer_self_buy": 60000,
+          "Dealer_self_sell": 31000,
+          "Dealer_Hedging_buy": 11975,
+          "Dealer_Hedging_sell": 11860
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockInstitutionalInvestorsBuySellWide"
+      },
+      "margin": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "2367",
+          "MarginPurchaseBuy": 540,
+          "MarginPurchaseCashRepayment": 0,
+          "MarginPurchaseLimit": 176563,
+          "MarginPurchaseSell": 518,
+          "MarginPurchaseTodayBalance": 21802,
+          "MarginPurchaseYesterdayBalance": 21780,
+          "Note": " ",
+          "OffsetLoanAndShort": 7,
+          "ShortSaleBuy": 21,
+          "ShortSaleCashRepayment": 0,
+          "ShortSaleLimit": 176563,
+          "ShortSaleSell": 13,
+          "ShortSaleTodayBalance": 446,
+          "ShortSaleYesterdayBalance": 454
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockMarginPurchaseShortSale"
+      },
+      "metrics": {
+        "source_date": "2026-12-29",
+        "source": "FinMind TaiwanStockPrice",
+        "previous_close": 36.8,
+        "volume_shares": 10319918.0,
+        "turnover_twd": 387185883.0,
+        "amplitude_pct": 2.717391304347826,
+        "volume_ratio_5d": 0.9693948346851176,
+        "volume_ratio_20d": 0.49031655126081725,
+        "institutional": {
+          "source_date": "2026-12-29",
+          "foreign_net_shares": 27624.0,
+          "foreign_investor_net_shares": 27624.0,
+          "foreign_dealer_net_shares": 0.0,
+          "trust_net_shares": 1000.0,
+          "dealer_net_shares": 29115.0,
+          "total_net_shares": 57739.0,
+          "dealer_components_conflict": false,
+          "net_5d_shares": -896529.0
+        },
+        "credit": {
+          "source_date": "2026-12-29",
+          "units": "provider-native lots",
+          "margin_balance": 21802.0,
+          "margin_change": 22.0,
+          "margin_change_5d": 322.0,
+          "short_balance": 446.0,
+          "short_change": -8.0,
+          "short_change_5d": 143.0
+        }
+      },
+      "role": "watch_only"
+    },
+    "3491": {
+      "daily_ohlcv": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "3491",
+          "Trading_Volume": 1608234,
+          "Trading_money": 2429485305,
+          "open": 1510.0,
+          "max": 1560.0,
+          "min": 1470.0,
+          "close": 1490.0,
+          "spread": -15.0,
+          "Trading_turnover": 4767
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockPrice"
+      },
+      "institutional": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "3491",
+          "Foreign_Investor_buy": 487832,
+          "Foreign_Investor_sell": 457935,
+          "Foreign_Dealer_Self_buy": 0,
+          "Foreign_Dealer_Self_sell": 0,
+          "Investment_Trust_buy": 16612,
+          "Investment_Trust_sell": 245224,
+          "Dealer_buy": 0,
+          "Dealer_sell": 0,
+          "Dealer_self_buy": 3000,
+          "Dealer_self_sell": 1021,
+          "Dealer_Hedging_buy": 21886,
+          "Dealer_Hedging_sell": 20467
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockInstitutionalInvestorsBuySellWide"
+      },
+      "margin": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "3491",
+          "MarginPurchaseBuy": 79,
+          "MarginPurchaseCashRepayment": 1,
+          "MarginPurchaseLimit": 17218,
+          "MarginPurchaseSell": 44,
+          "MarginPurchaseTodayBalance": 2333,
+          "MarginPurchaseYesterdayBalance": 2299,
+          "Note": "",
+          "OffsetLoanAndShort": 2,
+          "ShortSaleBuy": 7,
+          "ShortSaleCashRepayment": 0,
+          "ShortSaleLimit": 17218,
+          "ShortSaleSell": 1,
+          "ShortSaleTodayBalance": 32,
+          "ShortSaleYesterdayBalance": 38
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockMarginPurchaseShortSale"
+      },
+      "metrics": {
+        "source_date": "2026-12-29",
+        "source": "FinMind TaiwanStockPrice",
+        "previous_close": 1505.0,
+        "volume_shares": 1608234.0,
+        "turnover_twd": 2429485305.0,
+        "amplitude_pct": 5.980066445182724,
+        "volume_ratio_5d": 0.5305286701106426,
+        "volume_ratio_20d": 0.5008233265506767,
+        "institutional": {
+          "source_date": "2026-12-29",
+          "foreign_net_shares": 29897.0,
+          "foreign_investor_net_shares": 29897.0,
+          "foreign_dealer_net_shares": 0.0,
+          "trust_net_shares": -228612.0,
+          "dealer_net_shares": 3398.0,
+          "total_net_shares": -195317.0,
+          "dealer_components_conflict": false,
+          "net_5d_shares": -11933.0
+        },
+        "credit": {
+          "source_date": "2026-12-29",
+          "units": "provider-native lots",
+          "margin_balance": 2333.0,
+          "margin_change": 34.0,
+          "margin_change_5d": -208.0,
+          "short_balance": 32.0,
+          "short_change": -6.0,
+          "short_change_5d": -27.0
+        }
+      },
+      "role": "watch_only"
+    },
+    "006208": {
+      "daily_ohlcv": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "006208",
+          "Trading_Volume": 2665359,
+          "Trading_money": 542881825,
+          "open": 202.0,
+          "max": 205.5,
+          "min": 201.5,
+          "close": 204.3,
+          "spread": 4.4,
+          "Trading_turnover": 5819
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockPrice"
+      },
+      "institutional": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "006208",
+          "Foreign_Investor_buy": 546182,
+          "Foreign_Investor_sell": 263529,
+          "Foreign_Dealer_Self_buy": 0,
+          "Foreign_Dealer_Self_sell": 0,
+          "Investment_Trust_buy": 0,
+          "Investment_Trust_sell": 0,
+          "Dealer_buy": 0,
+          "Dealer_sell": 0,
+          "Dealer_self_buy": 239333,
+          "Dealer_self_sell": 0,
+          "Dealer_Hedging_buy": 1086981,
+          "Dealer_Hedging_sell": 858466
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockInstitutionalInvestorsBuySellWide"
+      },
+      "margin": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "006208",
+          "MarginPurchaseBuy": 32,
+          "MarginPurchaseCashRepayment": 1,
+          "MarginPurchaseLimit": 496260,
+          "MarginPurchaseSell": 27,
+          "MarginPurchaseTodayBalance": 663,
+          "MarginPurchaseYesterdayBalance": 659,
+          "Note": " ",
+          "OffsetLoanAndShort": 0,
+          "ShortSaleBuy": 0,
+          "ShortSaleCashRepayment": 0,
+          "ShortSaleLimit": 496260,
+          "ShortSaleSell": 0,
+          "ShortSaleTodayBalance": 0,
+          "ShortSaleYesterdayBalance": 0
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockMarginPurchaseShortSale"
+      },
+      "metrics": {
+        "source_date": "2026-12-29",
+        "source": "FinMind TaiwanStockPrice",
+        "previous_close": 199.9,
+        "volume_shares": 2665359.0,
+        "turnover_twd": 542881825.0,
+        "amplitude_pct": 2.001000500250125,
+        "volume_ratio_5d": 0.679463727795108,
+        "volume_ratio_20d": 0.5182006790119791,
+        "institutional": {
+          "source_date": "2026-12-29",
+          "foreign_net_shares": 282653.0,
+          "foreign_investor_net_shares": 282653.0,
+          "foreign_dealer_net_shares": 0.0,
+          "trust_net_shares": 0.0,
+          "dealer_net_shares": 467848.0,
+          "total_net_shares": 750501.0,
+          "dealer_components_conflict": false,
+          "net_5d_shares": -4964702.0
+        },
+        "credit": {
+          "source_date": "2026-12-29",
+          "units": "provider-native lots",
+          "margin_balance": 663.0,
+          "margin_change": 4.0,
+          "margin_change_5d": -37.0,
+          "short_balance": 0.0,
+          "short_change": 0.0,
+          "short_change_5d": -1.0
+        }
+      },
+      "role": "report_required"
+    },
+    "00631L": {
+      "daily_ohlcv": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "00631L",
+          "Trading_Volume": 317896243,
+          "Trading_money": 7666379345,
+          "open": 23.72,
+          "max": 24.55,
+          "min": 23.55,
+          "close": 24.34,
+          "spread": 1.18,
+          "Trading_turnover": 59447
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockPrice"
+      },
+      "institutional": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "00631L",
+          "Foreign_Investor_buy": 47508000,
+          "Foreign_Investor_sell": 43988000,
+          "Foreign_Dealer_Self_buy": 0,
+          "Foreign_Dealer_Self_sell": 0,
+          "Investment_Trust_buy": 0,
+          "Investment_Trust_sell": 1650000,
+          "Dealer_buy": 0,
+          "Dealer_sell": 0,
+          "Dealer_self_buy": 438000,
+          "Dealer_self_sell": 0,
+          "Dealer_Hedging_buy": 63315897,
+          "Dealer_Hedging_sell": 33180275
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockInstitutionalInvestorsBuySellWide"
+      },
+      "margin": {
+        "status": "PASS",
+        "target_session": "2026-12-29",
+        "source_date": "2026-12-29",
+        "data": {
+          "date": "2026-12-29",
+          "stock_id": "00631L",
+          "MarginPurchaseBuy": 10728,
+          "MarginPurchaseCashRepayment": 262,
+          "MarginPurchaseLimit": 2864962,
+          "MarginPurchaseSell": 11762,
+          "MarginPurchaseTodayBalance": 367367,
+          "MarginPurchaseYesterdayBalance": 368663,
+          "Note": " ",
+          "OffsetLoanAndShort": 992,
+          "ShortSaleBuy": 2706,
+          "ShortSaleCashRepayment": 0,
+          "ShortSaleLimit": 2864962,
+          "ShortSaleSell": 1417,
+          "ShortSaleTodayBalance": 15003,
+          "ShortSaleYesterdayBalance": 16292
+        },
+        "prior_reference": null,
+        "data_kind": "daily",
+        "is_live": false,
+        "provider_status": "PASS",
+        "source": "TaiwanStockMarginPurchaseShortSale"
+      },
+      "metrics": {
+        "source_date": "2026-12-29",
+        "source": "FinMind TaiwanStockPrice",
+        "previous_close": 23.16,
+        "volume_shares": 317896243.0,
+        "turnover_twd": 7666379345.0,
+        "amplitude_pct": 4.317789291882556,
+        "volume_ratio_5d": 0.7778083128307058,
+        "volume_ratio_20d": 0.6340881992731545,
+        "institutional": {
+          "source_date": "2026-12-29",
+          "foreign_net_shares": 3520000.0,
+          "foreign_investor_net_shares": 3520000.0,
+          "foreign_dealer_net_shares": 0.0,
+          "trust_net_shares": -1650000.0,
+          "dealer_net_shares": 30573622.0,
+          "total_net_shares": 32443622.0,
+          "dealer_components_conflict": false,
+          "net_5d_shares": -30715990.0
+        },
+        "credit": {
+          "source_date": "2026-12-29",
+          "units": "provider-native lots",
+          "margin_balance": 367367.0,
+          "margin_change": -1296.0,
+          "margin_change_5d": 2266.0,
+          "short_balance": 15003.0,
+          "short_change": -1289.0,
+          "short_change_5d": -6122.0
+        }
+      },
+      "role": "report_required"
+    }
+  },
+  "cross_market": {
+    "us": {
+      "SP500": {
+        "price": 7407.93017578125,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "NASDAQ": {
+        "price": 25051.94140625,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "SOX": {
+        "price": 9708.384765625,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "VIX": {
+        "price": 15.479999542236328,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:35:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "NVDA": {
+        "price": 141.4499969482422,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "AMD": {
+        "price": 478.5799865722656,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "AVGO": {
+        "price": 402.8399963378906,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "MU": {
+        "price": 730.6699829101562,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "TSM_ADR": {
+        "price": 345.4281005859375,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "AMZN": {
+        "price": 274.0899963378906,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "BRK.B": {
+        "price": 589.6649780273438,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "GOOG": {
+        "price": 284.1600036621094,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "META": {
+        "price": 725.1799926757812,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "QCOM": {
+        "price": 163.36000061035156,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "SPCX": {
+        "price": 153.75999450683594,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "TLT": {
+        "price": 79.3499984741211,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "TSLA": {
+        "price": 388.1600036621094,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      },
+      "QQQ": {
+        "price": 677.5650024414062,
+        "status": "PASS",
+        "source": "yfinance/Yahoo Finance; research only, may be delayed",
+        "latest_bar_at_taipei": "2026-12-29T22:50:00+08:00",
+        "trade_time": null,
+        "source_date": null,
+        "source_url": null,
+        "change_pct": null,
+        "provider_time_text": null,
+        "provider_delay_minutes": null,
+        "timestamp_basis": null,
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "bar",
+        "is_formal_close": false
+      }
+    },
+    "jp": {
+      "NIKKEI225": {
+        "price": 60755.81,
+        "status": "DELAYED_REFERENCE",
+        "source": "Naver world index quote",
+        "latest_bar_at_taipei": "2026-12-29T14:45:02+08:00",
+        "trade_time": "2026-12-29T15:45:02+09:00",
+        "source_date": null,
+        "source_url": "https://api.stock.naver.com/index/.N225/basic",
+        "change_pct": 1.35,
+        "provider_time_text": "2026-12-29T15:45:02+09:00",
+        "provider_delay_minutes": 15,
+        "timestamp_basis": "provider localTradedAt with explicit offset",
+        "source_date_inferred": null,
+        "regional_selection": {
+          "primary_source": "Yahoo Japan regional page",
+          "primary_status": "NO_TIMESTAMP",
+          "fallback_source": "yfinance/Yahoo Finance; research only, may be delayed",
+          "fallback_status": "HISTORICAL_BAR",
+          "fallback_qualified_through_delivery": false,
+          "fallback_rejection_reason": "HISTORICAL_BAR",
+          "selected_source": "Naver world index quote",
+          "qualification_at_taipei": "2026-12-29T22:51:19.118290+08:00",
+          "selected_qualified_through_delivery": false,
+          "selection_status": "DELAYED_REFERENCE",
+          "candidates": [
+            {
+              "role": "regional",
+              "source": "Yahoo Japan regional page",
+              "source_status": "NO_TIMESTAMP",
+              "trade_time": null,
+              "delivery_freshness_pass": false,
+              "rejection_reason": "NO_TIMESTAMP"
+            },
+            {
+              "role": "naver",
+              "source": "Naver world index quote",
+              "source_status": "STALE",
+              "trade_time": "2026-12-29T15:45:02+09:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "STALE"
+            },
+            {
+              "role": "global_yahoo",
+              "source": "yfinance/Yahoo Finance; research only, may be delayed",
+              "source_status": "HISTORICAL_BAR",
+              "trade_time": "2026-12-29T14:30:00+08:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "HISTORICAL_BAR"
+            }
+          ]
+        },
+        "data_kind": "provider_quote",
+        "is_formal_close": false
+      },
+      "TOPIX": {
+        "price": 3956.62,
+        "status": "DELAYED_REFERENCE",
+        "source": "Naver world index quote",
+        "latest_bar_at_taipei": "2026-12-29T14:30:02+08:00",
+        "trade_time": "2026-12-29T15:30:02+09:00",
+        "source_date": null,
+        "source_url": "https://api.stock.naver.com/index/.TOPX/basic",
+        "change_pct": 1.02,
+        "provider_time_text": "2026-12-29T15:30:02+09:00",
+        "provider_delay_minutes": 15,
+        "timestamp_basis": "provider localTradedAt with explicit offset",
+        "source_date_inferred": null,
+        "regional_selection": {
+          "primary_source": "Yahoo Japan regional page",
+          "primary_status": "NO_TIMESTAMP",
+          "fallback_source": null,
+          "fallback_status": "FAIL",
+          "fallback_qualified_through_delivery": false,
+          "fallback_rejection_reason": "FAIL",
+          "selected_source": "Naver world index quote",
+          "qualification_at_taipei": "2026-12-29T22:51:19.118290+08:00",
+          "selected_qualified_through_delivery": false,
+          "selection_status": "DELAYED_REFERENCE",
+          "candidates": [
+            {
+              "role": "regional",
+              "source": "Yahoo Japan regional page",
+              "source_status": "NO_TIMESTAMP",
+              "trade_time": null,
+              "delivery_freshness_pass": false,
+              "rejection_reason": "NO_TIMESTAMP"
+            },
+            {
+              "role": "naver",
+              "source": "Naver world index quote",
+              "source_status": "STALE",
+              "trade_time": "2026-12-29T15:30:02+09:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "STALE"
+            },
+            {
+              "role": "global_yahoo",
+              "source": null,
+              "source_status": "FAIL",
+              "trade_time": null,
+              "delivery_freshness_pass": false,
+              "rejection_reason": "FAIL"
+            }
+          ]
+        },
+        "data_kind": "provider_quote",
+        "is_formal_close": false
+      },
+      "ADVANTEST": {
+        "price": 27200.0,
+        "status": "DELAYED_REFERENCE",
+        "source": "Naver world stock quote",
+        "latest_bar_at_taipei": "2026-12-29T14:30:00+08:00",
+        "trade_time": "2026-12-29T15:30:00+09:00",
+        "source_date": null,
+        "source_url": "https://api.stock.naver.com/stock/6857.T/basic",
+        "change_pct": 3.26,
+        "provider_time_text": "2026-12-29T15:30:00+09:00",
+        "provider_delay_minutes": 15,
+        "timestamp_basis": "provider localTradedAt with explicit offset",
+        "source_date_inferred": null,
+        "regional_selection": {
+          "primary_source": "Yahoo Japan regional page",
+          "primary_status": "NO_TIMESTAMP",
+          "fallback_source": "yfinance/Yahoo Finance; research only, may be delayed",
+          "fallback_status": "HISTORICAL_BAR",
+          "fallback_qualified_through_delivery": false,
+          "fallback_rejection_reason": "HISTORICAL_BAR",
+          "selected_source": "Naver world stock quote",
+          "qualification_at_taipei": "2026-12-29T22:51:19.118290+08:00",
+          "selected_qualified_through_delivery": false,
+          "selection_status": "DELAYED_REFERENCE",
+          "candidates": [
+            {
+              "role": "regional",
+              "source": "Yahoo Japan regional page",
+              "source_status": "NO_TIMESTAMP",
+              "trade_time": null,
+              "delivery_freshness_pass": false,
+              "rejection_reason": "NO_TIMESTAMP"
+            },
+            {
+              "role": "naver",
+              "source": "Naver world stock quote",
+              "source_status": "STALE",
+              "trade_time": "2026-12-29T15:30:00+09:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "STALE"
+            },
+            {
+              "role": "global_yahoo",
+              "source": "yfinance/Yahoo Finance; research only, may be delayed",
+              "source_status": "HISTORICAL_BAR",
+              "trade_time": "2026-12-29T14:30:00+08:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "HISTORICAL_BAR"
+            }
+          ]
+        },
+        "data_kind": "provider_quote",
+        "is_formal_close": false
+      },
+      "TOKYO_ELECTRON": {
+        "price": 8220.0,
+        "status": "DELAYED_REFERENCE",
+        "source": "Naver world stock quote",
+        "latest_bar_at_taipei": "2026-12-29T14:30:00+08:00",
+        "trade_time": "2026-12-29T15:30:00+09:00",
+        "source_date": null,
+        "source_url": "https://api.stock.naver.com/stock/8035.T/basic",
+        "change_pct": 2.92,
+        "provider_time_text": "2026-12-29T15:30:00+09:00",
+        "provider_delay_minutes": 15,
+        "timestamp_basis": "provider localTradedAt with explicit offset",
+        "source_date_inferred": null,
+        "regional_selection": {
+          "primary_source": "Yahoo Japan regional page",
+          "primary_status": "NO_TIMESTAMP",
+          "fallback_source": "yfinance/Yahoo Finance; research only, may be delayed",
+          "fallback_status": "HISTORICAL_BAR",
+          "fallback_qualified_through_delivery": false,
+          "fallback_rejection_reason": "HISTORICAL_BAR",
+          "selected_source": "Naver world stock quote",
+          "qualification_at_taipei": "2026-12-29T22:51:19.118290+08:00",
+          "selected_qualified_through_delivery": false,
+          "selection_status": "DELAYED_REFERENCE",
+          "candidates": [
+            {
+              "role": "regional",
+              "source": "Yahoo Japan regional page",
+              "source_status": "NO_TIMESTAMP",
+              "trade_time": null,
+              "delivery_freshness_pass": false,
+              "rejection_reason": "NO_TIMESTAMP"
+            },
+            {
+              "role": "naver",
+              "source": "Naver world stock quote",
+              "source_status": "STALE",
+              "trade_time": "2026-12-29T15:30:00+09:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "STALE"
+            },
+            {
+              "role": "global_yahoo",
+              "source": "yfinance/Yahoo Finance; research only, may be delayed",
+              "source_status": "HISTORICAL_BAR",
+              "trade_time": "2026-12-29T14:30:00+08:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "HISTORICAL_BAR"
+            }
+          ]
+        },
+        "data_kind": "provider_quote",
+        "is_formal_close": false
+      }
+    },
+    "kr": {
+      "KOSPI": {
+        "price": 5238.44,
+        "status": "DELAYED_REFERENCE",
+        "source": "Naver public regional quote",
+        "latest_bar_at_taipei": "2026-12-29T19:15:00+08:00",
+        "trade_time": "2026-12-29T20:15:00+09:00",
+        "source_date": null,
+        "source_url": "https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ,KPI200",
+        "change_pct": 1.93,
+        "provider_time_text": "2026-12-29T20:15:00+09:00",
+        "provider_delay_minutes": 0,
+        "timestamp_basis": "provider localTradedAt with explicit offset",
+        "source_date_inferred": null,
+        "regional_selection": {
+          "primary_source": "Naver public regional quote",
+          "primary_status": "STALE",
+          "fallback_source": "yfinance/Yahoo Finance; research only, may be delayed",
+          "fallback_status": "HISTORICAL_BAR",
+          "fallback_qualified_through_delivery": false,
+          "fallback_rejection_reason": "HISTORICAL_BAR",
+          "selected_source": "Naver public regional quote",
+          "qualification_at_taipei": "2026-12-29T22:51:19.118290+08:00",
+          "selected_qualified_through_delivery": false,
+          "selection_status": "DELAYED_REFERENCE",
+          "candidates": [
+            {
+              "role": "regional",
+              "source": "Naver public regional quote",
+              "source_status": "STALE",
+              "trade_time": "2026-12-29T20:15:00+09:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "STALE"
+            },
+            {
+              "role": "global_yahoo",
+              "source": "yfinance/Yahoo Finance; research only, may be delayed",
+              "source_status": "HISTORICAL_BAR",
+              "trade_time": "2026-12-29T14:00:00+08:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "HISTORICAL_BAR"
+            }
+          ]
+        },
+        "data_kind": "provider_quote",
+        "is_formal_close": false
+      },
+      "KOSDAQ": {
+        "price": 761.8,
+        "status": "DELAYED_REFERENCE",
+        "source": "Naver public regional quote",
+        "latest_bar_at_taipei": "2026-12-29T19:15:00+08:00",
+        "trade_time": "2026-12-29T20:15:00+09:00",
+        "source_date": null,
+        "source_url": "https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ,KPI200",
+        "change_pct": 3.27,
+        "provider_time_text": "2026-12-29T20:15:00+09:00",
+        "provider_delay_minutes": 0,
+        "timestamp_basis": "provider localTradedAt with explicit offset",
+        "source_date_inferred": null,
+        "regional_selection": {
+          "primary_source": "Naver public regional quote",
+          "primary_status": "STALE",
+          "fallback_source": "yfinance/Yahoo Finance; research only, may be delayed",
+          "fallback_status": "HISTORICAL_BAR",
+          "fallback_qualified_through_delivery": false,
+          "fallback_rejection_reason": "HISTORICAL_BAR",
+          "selected_source": "Naver public regional quote",
+          "qualification_at_taipei": "2026-12-29T22:51:19.118290+08:00",
+          "selected_qualified_through_delivery": false,
+          "selection_status": "DELAYED_REFERENCE",
+          "candidates": [
+            {
+              "role": "regional",
+              "source": "Naver public regional quote",
+              "source_status": "STALE",
+              "trade_time": "2026-12-29T20:15:00+09:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "STALE"
+            },
+            {
+              "role": "global_yahoo",
+              "source": "yfinance/Yahoo Finance; research only, may be delayed",
+              "source_status": "HISTORICAL_BAR",
+              "trade_time": "2026-12-29T14:00:00+08:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "HISTORICAL_BAR"
+            }
+          ]
+        },
+        "data_kind": "provider_quote",
+        "is_formal_close": false
+      },
+      "SAMSUNG": {
+        "price": 180400.0,
+        "status": "DELAYED_REFERENCE",
+        "source": "Naver public regional quote",
+        "latest_bar_at_taipei": "2026-12-29T19:00:00+08:00",
+        "trade_time": "2026-12-29T20:00:00+09:00",
+        "source_date": null,
+        "source_url": "https://polling.finance.naver.com/api/realtime/domestic/stock/005930,000660",
+        "change_pct": 0.95,
+        "provider_time_text": "2026-12-29T20:00:00+09:00",
+        "provider_delay_minutes": 0,
+        "timestamp_basis": "provider localTradedAt with explicit offset",
+        "source_date_inferred": null,
+        "regional_selection": {
+          "primary_source": "Naver public regional quote",
+          "primary_status": "STALE",
+          "fallback_source": "yfinance/Yahoo Finance; research only, may be delayed",
+          "fallback_status": "HISTORICAL_BAR",
+          "fallback_qualified_through_delivery": false,
+          "fallback_rejection_reason": "HISTORICAL_BAR",
+          "selected_source": "Naver public regional quote",
+          "qualification_at_taipei": "2026-12-29T22:51:19.118290+08:00",
+          "selected_qualified_through_delivery": false,
+          "selection_status": "DELAYED_REFERENCE",
+          "candidates": [
+            {
+              "role": "regional",
+              "source": "Naver public regional quote",
+              "source_status": "STALE",
+              "trade_time": "2026-12-29T20:00:00+09:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "STALE"
+            },
+            {
+              "role": "global_yahoo",
+              "source": "yfinance/Yahoo Finance; research only, may be delayed",
+              "source_status": "HISTORICAL_BAR",
+              "trade_time": "2026-12-29T14:00:00+08:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "HISTORICAL_BAR"
+            }
+          ]
+        },
+        "data_kind": "provider_quote",
+        "is_formal_close": false
+      },
+      "SK_HYNIX": {
+        "price": 1156000.0,
+        "status": "DELAYED_REFERENCE",
+        "source": "Naver public regional quote",
+        "latest_bar_at_taipei": "2026-12-29T19:00:00+08:00",
+        "trade_time": "2026-12-29T20:00:00+09:00",
+        "source_date": null,
+        "source_url": "https://polling.finance.naver.com/api/realtime/domestic/stock/005930,000660",
+        "change_pct": 1.94,
+        "provider_time_text": "2026-12-29T20:00:00+09:00",
+        "provider_delay_minutes": 0,
+        "timestamp_basis": "provider localTradedAt with explicit offset",
+        "source_date_inferred": null,
+        "regional_selection": {
+          "primary_source": "Naver public regional quote",
+          "primary_status": "STALE",
+          "fallback_source": "yfinance/Yahoo Finance; research only, may be delayed",
+          "fallback_status": "HISTORICAL_BAR",
+          "fallback_qualified_through_delivery": false,
+          "fallback_rejection_reason": "HISTORICAL_BAR",
+          "selected_source": "Naver public regional quote",
+          "qualification_at_taipei": "2026-12-29T22:51:19.118290+08:00",
+          "selected_qualified_through_delivery": false,
+          "selection_status": "DELAYED_REFERENCE",
+          "candidates": [
+            {
+              "role": "regional",
+              "source": "Naver public regional quote",
+              "source_status": "STALE",
+              "trade_time": "2026-12-29T20:00:00+09:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "STALE"
+            },
+            {
+              "role": "global_yahoo",
+              "source": "yfinance/Yahoo Finance; research only, may be delayed",
+              "source_status": "HISTORICAL_BAR",
+              "trade_time": "2026-12-29T14:00:00+08:00",
+              "delivery_freshness_pass": false,
+              "rejection_reason": "HISTORICAL_BAR"
+            }
+          ]
+        },
+        "data_kind": "provider_quote",
+        "is_formal_close": false
+      },
+      "KOSPI200": {
+        "price": 800.17,
+        "status": "STALE",
+        "source": "Naver public regional quote",
+        "latest_bar_at_taipei": "2026-12-29T19:15:00+08:00",
+        "trade_time": "2026-12-29T20:15:00+09:00",
+        "source_date": null,
+        "source_url": "https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ,KPI200",
+        "change_pct": 1.94,
+        "provider_time_text": "2026-12-29T20:15:00+09:00",
+        "provider_delay_minutes": 0,
+        "timestamp_basis": "provider localTradedAt with explicit offset",
+        "source_date_inferred": null,
+        "regional_selection": null,
+        "data_kind": "provider_quote",
+        "is_formal_close": false
+      }
+    }
+  },
+  "futures": {
+    "TXFR1": {
+      "price": 38811.0,
+      "trade_time": "2026-12-29T22:52:07.224000+08:00",
+      "source": "Shioaji",
+      "contract_code": "TXFR1",
+      "data_kind": "tick",
+      "delivery_month": null,
+      "status": "PASS",
+      "is_live": true
+    }
+  },
+  "warnings": [
+    "交易日使用 exchange_calendars XTAI；臨時停市以來源實際狀態另行核對。"
+  ],
+  "session_calendar": {
+    "date": "2026-12-29",
+    "closed_at": "2026-12-29T05:30:00+00:00",
+    "calendar": "XTAI",
+    "calendar_library_version": "4.13.4"
+  },
+  "target_session_date": "2026-12-29",
+  "market_context": {
+    "TAIEX": {
+      "status": "PASS",
+      "source_date": "2026-12-29",
+      "source": "FinMind TaiwanStockPrice TAIEX",
+      "open": 38230.33,
+      "high": 38928.34,
+      "low": 38116.57,
+      "close": 38774.44,
+      "volume": 8125323168.0,
+      "turnover": 545197991871.0
+    },
+    "TPEX": {
+      "status": "PASS",
+      "source_date": "2026-12-29",
+      "source": "TPEx tpex_index + tpex_daily_trading_index",
+      "open": 289.79,
+      "high": 301.39,
+      "low": 289.79,
+      "close": 300.75,
+      "volume": 681435112.0,
+      "turnover": 138927165503.0
+    },
+    "breadth": {
+      "status": "PASS",
+      "source_date": "2026-12-29",
+      "source": "TWSE MI_INDEX stock-only breadth",
+      "advances": 832.0,
+      "declines": 167.0,
+      "scope": "TWSE stocks; excludes warrant-heavy all-security counts"
+    },
+    "institutional_totals": {
+      "status": "PASS",
+      "source_date": "2026-12-29",
+      "source": "TWSE BFI82U + TPEx official summary; TWD",
+      "foreign_net_twd": 24741893179.0,
+      "trust_net_twd": 11984951023.0,
+      "dealer_net_twd": 8415194763.0,
+      "total_net_twd": 45142038965.0,
+      "scope": "TWSE + TPEx; foreign dealers not double counted"
+    },
+    "institutional_by_market": {
+      "TWSE": {
+        "status": "PASS",
+        "source_date": "2026-12-29",
+        "source": "TWSE BFI82U TWD; foreign dealer not double counted",
+        "foreign_net_twd": 22444260643.0,
+        "trust_net_twd": 8322582703.0,
+        "dealer_net_twd": 7342760074.0,
+        "total_net_twd": 38109603420.0,
+        "scope": "TWSE; foreign-dealer amounts are already included in dealer/official total"
+      },
+      "TPEx": {
+        "status": "PASS",
+        "source_date": "2026-12-29",
+        "source": "TPEx tpex_3insti_summary TWD",
+        "foreign_net_twd": 2297632536.0,
+        "trust_net_twd": 3662368320.0,
+        "dealer_net_twd": 1072434689.0,
+        "total_net_twd": 7032435545.0
+      }
+    },
+    "margin_totals": {
+      "status": "PASS",
+      "source_date": "2026-12-29",
+      "source": "TWSE MI_MARGN credit statistics",
+      "margin_balance": 8497933.0,
+      "margin_change": -45259.0,
+      "short_balance": 217803.0,
+      "short_change": -521.0,
+      "units": "provider trading units (lots); no second division by 1000",
+      "scope": "TWSE"
+    },
+    "breadth_by_market": {
+      "TWSE": {
+        "status": "PASS",
+        "source_date": "2026-12-29",
+        "source": "TWSE MI_INDEX stock-only breadth",
+        "advances": 832.0,
+        "declines": 167.0,
+        "scope": "TWSE stocks; excludes warrant-heavy all-security counts"
+      },
+      "TPEx": {
+        "status": "PASS",
+        "source_date": "2026-12-29",
+        "source": "TPEx daily close; derived four-digit stock breadth",
+        "advances": 623,
+        "declines": 183,
+        "scope": "TPEx four-digit stocks; ETFs/warrants excluded",
+        "not_comparable": 29,
+        "pool_size": 904
+      }
+    },
+    "margin_by_market": {
+      "TWSE": {
+        "status": "PASS",
+        "source_date": "2026-12-29",
+        "source": "TWSE MI_MARGN credit statistics",
+        "margin_balance": 8497933.0,
+        "margin_change": -45259.0,
+        "short_balance": 217803.0,
+        "short_change": -521.0,
+        "units": "provider trading units (lots); no second division by 1000",
+        "scope": "TWSE"
+      },
+      "TPEx": {
+        "status": "MISSING_OR_WRONG_SESSION",
+        "source_date": null,
+        "source": "TPEx margin balances, unique instrument rows summed",
+        "margin_balance": null,
+        "margin_change": null,
+        "short_balance": null,
+        "short_change": null,
+        "units": "TPEx provider-native balance units; reported separately, not combined with differently scoped totals"
+      }
+    },
+    "futures_positioning": {
+      "status": "PASS",
+      "source_date": "2026-12-29",
+      "source": "TAIFEX TX foreign net open interest, dated official API/CSV",
+      "foreign_net_contracts": -101994.0
+    },
+    "sector_performance": {
+      "source_date": "2026-12-29",
+      "source": "TWSE official price-index board; price performance is not capital flow",
+      "items": [
+        {
+          "name": "寶島股價指數",
+          "close": 42689.72,
+          "change_pct": 2.49
+        },
+        {
+          "name": "發行量加權股價指數",
+          "close": 38774.44,
+          "change_pct": 2.39
+        },
+        {
+          "name": "臺灣公司治理100指數",
+          "close": 24602.76,
+          "change_pct": 2.18
+        },
+        {
+          "name": "臺灣50指數",
+          "close": 36145.11,
+          "change_pct": 2.17
+        },
+        {
+          "name": "臺灣50權重上限30%指數",
+          "close": 29519.82,
+          "change_pct": 3.09
+        },
+        {
+          "name": "臺灣中型100指數",
+          "close": 30050.96,
+          "change_pct": 2.78
+        },
+        {
+          "name": "臺灣資訊科技指數",
+          "close": 75787.71,
+          "change_pct": 2.12
+        },
+        {
+          "name": "臺灣發達指數",
+          "close": 14827.98,
+          "change_pct": 3.55
+        },
+        {
+          "name": "臺灣高股息指數",
+          "close": 13452.49,
+          "change_pct": 2.6
+        },
+        {
+          "name": "臺灣就業99指數",
+          "close": 24538.33,
+          "change_pct": 2.92
+        },
+        {
+          "name": "臺灣高薪100指數",
+          "close": 20410.33,
+          "change_pct": 2.05
+        },
+        {
+          "name": "未含金融指數",
+          "close": 34545.91,
+          "change_pct": 2.47
+        },
+        {
+          "name": "未含電子指數",
+          "close": 22638.99,
+          "change_pct": 1.95
+        },
+        {
+          "name": "未含金融電子指數",
+          "close": 15222.04,
+          "change_pct": 2.28
+        },
+        {
+          "name": "小型股300指數",
+          "close": 11852.66,
+          "change_pct": 2.31
+        },
+        {
+          "name": "水泥窯製類指數",
+          "close": 578.54,
+          "change_pct": 1.51
+        },
+        {
+          "name": "塑膠化工類指數",
+          "close": 1013.7,
+          "change_pct": 3.09
+        },
+        {
+          "name": "機電類指數",
+          "close": 13313.21,
+          "change_pct": 2.53
+        },
+        {
+          "name": "水泥類指數",
+          "close": 116.51,
+          "change_pct": 0.15
+        },
+        {
+          "name": "食品類指數",
+          "close": 1896.82,
+          "change_pct": 0.12
+        },
+        {
+          "name": "塑膠類指數",
+          "close": 327.24,
+          "change_pct": 4.69
+        },
+        {
+          "name": "紡織纖維類指數",
+          "close": 475.85,
+          "change_pct": -0.62
+        },
+        {
+          "name": "電機機械類指數",
+          "close": 476.01,
+          "change_pct": 4.6
+        },
+        {
+          "name": "電器電纜類指數",
+          "close": 86.06,
+          "change_pct": 2.05
+        },
+        {
+          "name": "化學生技醫療類指數",
+          "close": 155.8,
+          "change_pct": 1.2
+        },
+        {
+          "name": "化學類指數",
+          "close": 147.58,
+          "change_pct": 1.84
+        },
+        {
+          "name": "生技醫療類指數",
+          "close": 95.21,
+          "change_pct": 1.0
+        },
+        {
+          "name": "玻璃陶瓷類指數",
+          "close": 121.65,
+          "change_pct": 4.39
+        },
+        {
+          "name": "造紙類指數",
+          "close": 223.77,
+          "change_pct": 0.23
+        },
+        {
+          "name": "鋼鐵類指數",
+          "close": 113.03,
+          "change_pct": 0.95
+        },
+        {
+          "name": "橡膠類指數",
+          "close": 166.5,
+          "change_pct": 0.44
+        },
+        {
+          "name": "汽車類指數",
+          "close": 282.48,
+          "change_pct": 1.23
+        },
+        {
+          "name": "電子工業類指數",
+          "close": 2417.64,
+          "change_pct": 2.5
+        },
+        {
+          "name": "半導體類指數",
+          "close": 1326.22,
+          "change_pct": 1.88
+        },
+        {
+          "name": "電腦及週邊設備類指數",
+          "close": 387.73,
+          "change_pct": 2.89
+        },
+        {
+          "name": "光電類指數",
+          "close": 54.07,
+          "change_pct": 4.2
+        },
+        {
+          "name": "通信網路類指數",
+          "close": 236.72,
+          "change_pct": 2.57
+        },
+        {
+          "name": "電子零組件類指數",
+          "close": 590.94,
+          "change_pct": 6.39
+        },
+        {
+          "name": "電子通路類指數",
+          "close": 324.08,
+          "change_pct": -1.08
+        },
+        {
+          "name": "資訊服務類指數",
+          "close": 289.21,
+          "change_pct": 2.75
+        },
+        {
+          "name": "其他電子類指數",
+          "close": 220.1,
+          "change_pct": 2.98
+        },
+        {
+          "name": "建材營造類指數",
+          "close": 432.07,
+          "change_pct": 0.79
+        },
+        {
+          "name": "航運類指數",
+          "close": 210.68,
+          "change_pct": 1.35
+        },
+        {
+          "name": "觀光餐旅類指數",
+          "close": 92.02,
+          "change_pct": 0.46
+        },
+        {
+          "name": "金融保險類指數",
+          "close": 2940.55,
+          "change_pct": 1.5
+        },
+        {
+          "name": "貿易百貨類指數",
+          "close": 212.84,
+          "change_pct": 0.43
+        },
+        {
+          "name": "油電燃氣類指數",
+          "close": 105.54,
+          "change_pct": 5.6
+        },
+        {
+          "name": "綠能環保類指數",
+          "close": 96.62,
+          "change_pct": 2.59
+        },
+        {
+          "name": "數位雲端類指數",
+          "close": 43.95,
+          "change_pct": 7.83
+        },
+        {
+          "name": "運動休閒類指數",
+          "close": 52.41,
+          "change_pct": 2.28
+        },
+        {
+          "name": "居家生活類指數",
+          "close": 96.45,
+          "change_pct": 1.01
+        },
+        {
+          "name": "其他類指數",
+          "close": 255.57,
+          "change_pct": 1.29
+        },
+        {
+          "name": "臺指日報酬兩倍指數",
+          "close": 149295.77,
+          "change_pct": 4.77
+        },
+        {
+          "name": "臺指反向一倍指數",
+          "close": 1401.28,
+          "change_pct": -2.39
+        },
+        {
+          "name": "電子類兩倍槓桿指數",
+          "close": 234434.42,
+          "change_pct": 5.0
+        },
+        {
+          "name": "電子類反向指數",
+          "close": 867.17,
+          "change_pct": -2.5
+        }
+      ]
+    },
+    "_diagnostics": [
+      {
+        "name": "mi",
+        "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261229&type=ALL&response=json",
+        "status": "FETCHED",
+        "error": null
+      },
+      {
+        "name": "taiex",
+        "url": "https://openapi.twse.com.tw/v1/indicesReport/MI_5MINS_HIST",
+        "status": "FETCHED",
+        "error": null
+      },
+      {
+        "name": "otc",
+        "url": "https://www.tpex.org.tw/openapi/v1/tpex_index",
+        "status": "FETCHED",
+        "error": null
+      },
+      {
+        "name": "otc_volume",
+        "url": "https://www.tpex.org.tw/openapi/v1/tpex_daily_trading_index",
+        "status": "FETCHED",
+        "error": null
+      },
+      {
+        "name": "otc_quotes",
+        "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+        "status": "FETCHED",
+        "error": null
+      },
+      {
+        "name": "otc_margin",
+        "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance",
+        "status": "FAIL",
+        "error": "HTTPError: 525 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
+      },
+      {
+        "name": "otc_institutional",
+        "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_summary",
+        "status": "FETCHED",
+        "error": null
+      },
+      {
+        "name": "institutional",
+        "url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20261229&type=day&response=json",
+        "status": "FETCHED",
+        "error": null
+      },
+      {
+        "name": "margin",
+        "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date=20261229&selectType=MS&response=json",
+        "status": "FETCHED",
+        "error": null
+      },
+      {
+        "name": "futures",
+        "url": "https://openapi.taifex.com.tw/v1/MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate",
+        "status": "FETCHED",
+        "error": null
+      },
+      {
+        "name": "futures_dated_csv",
+        "status": "FETCHED",
+        "target": "2026-12-29"
+      }
+    ],
+    "_collected_at_taipei": "2026-12-29T22:50:44.274870+08:00"
+  },
+  "security_identity": {
+    "status": "UNVERIFIABLE",
+    "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.sec.gov/files/company_tickers.json"
+  },
+  "regional_source_errors": [],
+  "us_regular_close": {},
+  "completed_night_input": null,
+  "coverage": {
+    "stocks_total": 9,
+    "daily_ohlcv_target_session": 9,
+    "institutional_target_session": 9,
+    "margin_target_session": 9
+  },
+  "stock_data_status": "COMPLETE",
+  "readiness": {
+    "version": "report-contract-v2",
+    "data_readiness": "DATA_READY",
+    "required_stocks": [
+      "0050",
+      "006208",
+      "00631L",
+      "2330",
+      "3707",
+      "5483"
+    ],
+    "sections": {
+      "required_stock_data": {
+        "status": "PASS",
+        "items": {
+          "0050": "PASS",
+          "006208": "PASS",
+          "00631L": "PASS",
+          "2330": "PASS",
+          "3707": "PASS",
+          "5483": "PASS"
+        },
+        "diagnostics": {}
+      },
+      "market_context": {
+        "status": "PASS",
+        "items": {
+          "TAIEX": "PASS",
+          "TPEX": "PASS",
+          "breadth": "PASS",
+          "institutional_totals": "PASS",
+          "margin_totals": "PASS",
+          "futures_positioning": "PASS"
+        }
+      },
+      "us_intraday": {
+        "status": "PASS",
+        "items": {
+          "SP500": "PASS",
+          "NASDAQ": "PASS",
+          "SOX": "PASS",
+          "VIX": "DELAYED",
+          "TSM_ADR": "PASS",
+          "NVDA": "PASS",
+          "AMD": "PASS",
+          "AVGO": "PASS",
+          "MU": "PASS"
+        },
+        "nonblocking_delayed": [
+          "VIX"
+        ]
+      },
+      "tx_live": {
+        "status": "PASS",
+        "items": {
+          "TXFR1": "PASS"
+        }
+      },
+      "cutoff": {
+        "status": "PASS",
+        "items": {
+          "market": "PASS",
+          "cross": "PASS",
+          "collection_window": "PASS",
+          "generation": "PASS"
+        }
+      }
+    },
+    "cutoff_taipei": "2026-12-29T22:58:00+08:00",
+    "delivery_target_taipei": "2026-12-29T23:00:00+08:00",
+    "execution_kind": "SCHEDULED_PREPARATION",
+    "parent_ledger_status": "NOT_CHECKED",
+    "delivery_status": "NOT_ACKNOWLEDGED",
+    "limitations": [
+      "GitHub/ChatGPT schedules are best effort; completion is not user delivery acknowledgment.",
+      "TOPIX_ETF_PROXY is an ETF proxy, not TOPIX index points.",
+      "Exchange calendars may omit ad-hoc closures; missing expected source data stays partial."
+    ]
+  },
+  "status": "DATA_READY",
+  "delivery_status": "NOT_ACKNOWLEDGED",
+  "required_stocks": [
+    "0050",
+    "006208",
+    "00631L",
+    "2330",
+    "3707",
+    "5483"
+  ],
+  "watch_stocks": [
+    "2313",
+    "2367",
+    "3491"
+  ],
+  "stock_close_table_markdown": "| 代號 | 收盤 |\n|---|---:|\n| 0050 | 90.80 |\n| 006208 | 204.30 |\n| 00631L | 24.34 |\n| 2330 | 2140.00 |\n| 3707 | 46.50 |\n| 5483 | 163.00 |",
+  "input_fingerprints": {
+    "market/evening": {
+      "snapshot": "2026-12-29/evening.json",
+      "sha256": "7393f17d38ebfbe8ad1d1a0c145984ed0517d341a957cc8c015a6da82d0c5d0e"
+    },
+    "current/cross-evening": {
+      "snapshot": "2026-12-29/cross-evening.json",
+      "sha256": "688424abbeff071e29f5adfaca9da8ec85f96ebd6759f6ce82a134ebd9b7777b"
+    }
+  },
+  "execution_evidence": {
+    "run_id": "52545334100",
+    "run_attempt": "1",
+    "commit": "35c5c2bb228e3f0a92123a4b04da42021937985b",
+    "event": "push",
+    "started_at_taipei": "2026-12-29T22:50:00.000259+08:00"
+  },
+  "data_report_id": "DATA-2026-12-29-evening-52545334100"
+}
