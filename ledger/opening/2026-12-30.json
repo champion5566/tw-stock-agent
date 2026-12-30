@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-30",
+  "generated_at_taipei": "2026-12-30T08:28:16.982563+08:00",
+  "previous_close": 38774.44,
+  "models": {
+    "V0-CARRY": {
+      "center": 38774.44
+    },
+    "V1-TX-ZERO-BASIS": {
+      "center": 38407.32357429822
+    },
+    "V2-CROSS-BLEND": {
+      "center": 38328.170806989365
+    },
+    "V3-SHRINK-075": {
+      "center": 38439.73810524202
+    }
+  },
+  "run_id": "52645263881",
+  "model_revision": "tx-day-settlement-sp500-40-30-15-10-5"
+}
