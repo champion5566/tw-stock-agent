@@ -1,7 +1,7 @@
 {
   "date": "2026-12-30",
-  "generated_at_taipei": "2026-12-30T05:38:20.121939+08:00",
-  "data_revision": "ff74f67bf048ae90f27496831fce3d39c849bac9",
+  "generated_at_taipei": "2026-12-30T08:29:02.743147+08:00",
+  "data_revision": "ed8d2bdf315d93c39867c5007ace56271394fba0",
   "stock_close_regression": {
     "status": "NOT_DUE",
     "target_session_date": "2026-12-30",
@@ -224,9 +224,9 @@
   },
   "report_timing": {
     "morning": {
-      "status": "NOT_DUE",
+      "status": "PASS",
       "report": "reports/2026-12-30/morning.json",
-      "due_at": "2026-12-30T08:40:00+08:00"
+      "published_at_taipei": "2026-12-30T08:28:21+08:00"
     },
     "evening": {
       "status": "NOT_DUE",
@@ -236,9 +236,11 @@
   },
   "mechanical_facts": {
     "morning": {
-      "status": "NOT_EXPECTED",
+      "status": "PASS",
       "path": "facts/2026-12-30/morning.json",
-      "reason": "SOURCE_NOT_DUE"
+      "published_commit": "ed8d2bdf315d93c39867c5007ace56271394fba0",
+      "source_sha256": "c71c4a16d95f0586f65f523ed7afafadbeae883e9f96090992d484ba18276215",
+      "rendered_at_taipei": "2026-12-30T08:28:20.227498+08:00"
     },
     "evening": {
       "status": "NOT_EXPECTED",
@@ -299,21 +301,23 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2026-12-30T05:38:17.269947+08:00",
+      "updated_at": "2026-12-30T08:28:58.696173+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2026-12-30T05:38:17.269947+08:00",
+      "updated_at": "2026-12-30T08:28:58.696173+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
-      "evidence": []
+      "evidence": [
+        "BREADTH-2026-12-30"
+      ]
     },
     "stock-close-regression": {
-      "updated_at": "2026-12-30T05:38:17.269947+08:00",
+      "updated_at": "2026-12-30T08:28:58.696173+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -343,18 +347,30 @@
           "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
         },
         "source_errors": {},
-        "report": "reports/2026-12-29/evening.json"
+        "report": "reports/2026-12-30/morning.json"
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2026-12-30T05:38:17.269947+08:00",
+      "updated_at": "2026-12-30T08:28:58.696173+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
-      "evidence": null
+      "evidence": {
+        "status": "PARTIAL",
+        "items": {
+          "jp/NIKKEI225": "DELAYED",
+          "jp/TOPIX": "PASS",
+          "jp/ADVANTEST": "PASS",
+          "jp/TOKYO_ELECTRON": "PASS",
+          "kr/KOSPI": "PASS",
+          "kr/KOSDAQ": "PASS",
+          "kr/SAMSUNG": "PASS",
+          "kr/SK_HYNIX": "PASS"
+        }
+      }
     },
     "evening-publication-gap": {
-      "updated_at": "2026-12-30T05:38:17.269947+08:00",
+      "updated_at": "2026-12-30T08:28:58.696173+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -392,7 +408,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2026-12-30T05:38:17.269947+08:00",
+      "updated_at": "2026-12-30T08:28:58.696173+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
@@ -405,7 +421,7 @@
       }
     },
     "us-regular-close-table-adoption": {
-      "updated_at": "2026-12-30T05:38:17.269947+08:00",
+      "updated_at": "2026-12-30T08:28:58.696173+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
