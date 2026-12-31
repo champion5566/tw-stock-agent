@@ -1,9 +1,9 @@
 {
   "date": "2026-12-31",
-  "generated_at_taipei": "2026-12-31T09:53:56.699902+08:00",
-  "data_revision": "f5845e119bc34002f8de8d860237d3725d0bfb03",
+  "generated_at_taipei": "2026-12-31T15:01:22.228925+08:00",
+  "data_revision": "249a4d17cbb042058a4c6da9bf9d205744447429",
   "formal": {
-    "n": 20,
+    "n": 21,
     "dates": [
       "2026-12-02",
       "2026-12-03",
@@ -24,7 +24,8 @@
       "2026-12-24",
       "2026-12-28",
       "2026-12-29",
-      "2026-12-30"
+      "2026-12-30",
+      "2026-12-31"
     ],
     "windows": {
       "5": {
@@ -32,31 +33,31 @@
         "models": {
           "V0-CARRY": {
             "n": 5,
-            "mae": 137.70800000000162,
-            "bias": -82.02800000000279,
+            "mae": 170.30200000000187,
+            "bias": -49.43400000000256,
             "direction_rate": 0,
             "mae_vs_v0": 0.0
           },
           "V1-TX-ZERO-BASIS": {
             "n": 5,
-            "mae": 349.1071846952676,
-            "bias": 6.39937048934662,
+            "mae": 393.7375946076412,
+            "bias": -38.23103942302696,
             "direction_rate": 1,
-            "mae_vs_v0": 211.399184695266
+            "mae_vs_v0": 223.43559460763936
           },
           "V2-CROSS-BLEND": {
             "n": 5,
-            "mae": 332.3686162088794,
-            "bias": -125.00448950088757,
+            "mae": 312.93161084662717,
+            "bias": -105.56748413863534,
             "direction_rate": 1,
-            "mae_vs_v0": 194.66061620887777
+            "mae_vs_v0": 142.6296108466253
           },
           "V3-SHRINK-075": {
             "n": 5,
-            "mae": 224.26791083054704,
-            "bias": -114.2603671256671,
+            "mae": 201.5416568088578,
+            "bias": -91.53411310397787,
             "direction_rate": 1,
-            "mae_vs_v0": 86.55991083054542
+            "mae_vs_v0": 31.239656808855944
           }
         },
         "leading_model": "INSUFFICIENT_SAMPLE",
@@ -67,70 +68,70 @@
         "models": {
           "V0-CARRY": {
             "n": 20,
-            "mae": 381.35300000000024,
-            "bias": -57.3440000000006,
+            "mae": 353.8345000000005,
+            "bias": -12.628500000000713,
             "direction_rate": 0,
             "mae_vs_v0": 0.0
           },
           "V1-TX-ZERO-BASIS": {
-            "n": 18,
-            "mae": 312.1533788906579,
-            "bias": 175.29554446377207,
-            "direction_rate": 0.8888888888888888,
-            "mae_vs_v0": -59.211621109342865
+            "n": 19,
+            "mae": 324.4576186688975,
+            "bias": 137.33609819319406,
+            "direction_rate": 0.8947368421052632,
+            "mae_vs_v0": -36.412907646892755
           },
           "V2-CROSS-BLEND": {
             "n": 20,
-            "mae": 335.3578283173254,
-            "bias": 81.69440437000557,
+            "mae": 331.25359552321095,
+            "bias": 31.044294592960796,
             "direction_rate": 1,
-            "mae_vs_v0": -45.995171682674844
+            "mae_vs_v0": -22.58090447678951
           },
           "V3-SHRINK-075": {
             "n": 20,
-            "mae": 185.03452922900289,
-            "bias": 46.93480327750403,
+            "mae": 188.83597963341708,
+            "bias": 20.12609594472051,
             "direction_rate": 1,
-            "mae_vs_v0": -196.31847077099738
+            "mae_vs_v0": -164.9985203665834
           }
         },
         "leading_model": "INSUFFICIENT_SAMPLE",
-        "leading_model_paired_n": 18
+        "leading_model_paired_n": 19
       },
       "all": {
-        "n": 20,
+        "n": 21,
         "models": {
           "V0-CARRY": {
-            "n": 20,
-            "mae": 381.35300000000024,
-            "bias": -57.3440000000006,
+            "n": 21,
+            "mae": 371.38238095238125,
+            "bias": -46.42428571428623,
             "direction_rate": 0,
             "mae_vs_v0": 0.0
           },
           "V1-TX-ZERO-BASIS": {
-            "n": 18,
-            "mae": 312.1533788906579,
-            "bias": 175.29554446377207,
-            "direction_rate": 0.8888888888888888,
-            "mae_vs_v0": -59.211621109342865
+            "n": 19,
+            "mae": 324.4576186688975,
+            "bias": 137.33609819319406,
+            "direction_rate": 0.8947368421052632,
+            "mae_vs_v0": -36.412907646892755
           },
           "V2-CROSS-BLEND": {
-            "n": 20,
-            "mae": 335.3578283173254,
-            "bias": 81.69440437000557,
+            "n": 21,
+            "mae": 341.5531112464672,
+            "bias": 55.63949131289562,
             "direction_rate": 1,
-            "mae_vs_v0": -45.995171682674844
+            "mae_vs_v0": -29.829269705914026
           },
           "V3-SHRINK-075": {
-            "n": 20,
-            "mae": 185.03452922900289,
-            "bias": 46.93480327750403,
+            "n": 21,
+            "mae": 190.7996267596207,
+            "bias": 30.123547056100158,
             "direction_rate": 1,
-            "mae_vs_v0": -196.31847077099738
+            "mae_vs_v0": -180.58275419276055
           }
         },
         "leading_model": "INSUFFICIENT_SAMPLE",
-        "leading_model_paired_n": 18
+        "leading_model_paired_n": 19
       }
     },
     "leading_model": "INSUFFICIENT_SAMPLE",
@@ -252,7 +253,7 @@
         "leading_model": "INSUFFICIENT_SAMPLE"
       },
       "tx-day-settlement-sp500-40-30-15-10-5": {
-        "n": 20,
+        "n": 21,
         "dates": [
           "2026-12-02",
           "2026-12-03",
@@ -273,7 +274,8 @@
           "2026-12-24",
           "2026-12-28",
           "2026-12-29",
-          "2026-12-30"
+          "2026-12-30",
+          "2026-12-31"
         ],
         "windows": {
           "5": {
@@ -281,31 +283,31 @@
             "models": {
               "V0-CARRY": {
                 "n": 5,
-                "mae": 137.70800000000162,
-                "bias": -82.02800000000279,
+                "mae": 170.30200000000187,
+                "bias": -49.43400000000256,
                 "direction_rate": 0,
                 "mae_vs_v0": 0.0
               },
               "V1-TX-ZERO-BASIS": {
                 "n": 5,
-                "mae": 349.1071846952676,
-                "bias": 6.39937048934662,
+                "mae": 393.7375946076412,
+                "bias": -38.23103942302696,
                 "direction_rate": 1,
-                "mae_vs_v0": 211.399184695266
+                "mae_vs_v0": 223.43559460763936
               },
               "V2-CROSS-BLEND": {
                 "n": 5,
-                "mae": 332.3686162088794,
-                "bias": -125.00448950088757,
+                "mae": 312.93161084662717,
+                "bias": -105.56748413863534,
                 "direction_rate": 1,
-                "mae_vs_v0": 194.66061620887777
+                "mae_vs_v0": 142.6296108466253
               },
               "V3-SHRINK-075": {
                 "n": 5,
-                "mae": 224.26791083054704,
-                "bias": -114.2603671256671,
+                "mae": 201.5416568088578,
+                "bias": -91.53411310397787,
                 "direction_rate": 1,
-                "mae_vs_v0": 86.55991083054542
+                "mae_vs_v0": 31.239656808855944
               }
             },
             "leading_model": "INSUFFICIENT_SAMPLE",
@@ -316,79 +318,78 @@
             "models": {
               "V0-CARRY": {
                 "n": 20,
-                "mae": 381.35300000000024,
-                "bias": -57.3440000000006,
+                "mae": 353.8345000000005,
+                "bias": -12.628500000000713,
                 "direction_rate": 0,
                 "mae_vs_v0": 0.0
               },
               "V1-TX-ZERO-BASIS": {
-                "n": 18,
-                "mae": 312.1533788906579,
-                "bias": 175.29554446377207,
-                "direction_rate": 0.8888888888888888,
-                "mae_vs_v0": -59.211621109342865
+                "n": 19,
+                "mae": 324.4576186688975,
+                "bias": 137.33609819319406,
+                "direction_rate": 0.8947368421052632,
+                "mae_vs_v0": -36.412907646892755
               },
               "V2-CROSS-BLEND": {
                 "n": 20,
-                "mae": 335.3578283173254,
-                "bias": 81.69440437000557,
+                "mae": 331.25359552321095,
+                "bias": 31.044294592960796,
                 "direction_rate": 1,
-                "mae_vs_v0": -45.995171682674844
+                "mae_vs_v0": -22.58090447678951
               },
               "V3-SHRINK-075": {
                 "n": 20,
-                "mae": 185.03452922900289,
-                "bias": 46.93480327750403,
+                "mae": 188.83597963341708,
+                "bias": 20.12609594472051,
                 "direction_rate": 1,
-                "mae_vs_v0": -196.31847077099738
+                "mae_vs_v0": -164.9985203665834
               }
             },
             "leading_model": "INSUFFICIENT_SAMPLE",
-            "leading_model_paired_n": 18
+            "leading_model_paired_n": 19
           },
           "all": {
-            "n": 20,
+            "n": 21,
             "models": {
               "V0-CARRY": {
-                "n": 20,
-                "mae": 381.35300000000024,
-                "bias": -57.3440000000006,
+                "n": 21,
+                "mae": 371.38238095238125,
+                "bias": -46.42428571428623,
                 "direction_rate": 0,
                 "mae_vs_v0": 0.0
               },
               "V1-TX-ZERO-BASIS": {
-                "n": 18,
-                "mae": 312.1533788906579,
-                "bias": 175.29554446377207,
-                "direction_rate": 0.8888888888888888,
-                "mae_vs_v0": -59.211621109342865
+                "n": 19,
+                "mae": 324.4576186688975,
+                "bias": 137.33609819319406,
+                "direction_rate": 0.8947368421052632,
+                "mae_vs_v0": -36.412907646892755
               },
               "V2-CROSS-BLEND": {
-                "n": 20,
-                "mae": 335.3578283173254,
-                "bias": 81.69440437000557,
+                "n": 21,
+                "mae": 341.5531112464672,
+                "bias": 55.63949131289562,
                 "direction_rate": 1,
-                "mae_vs_v0": -45.995171682674844
+                "mae_vs_v0": -29.829269705914026
               },
               "V3-SHRINK-075": {
-                "n": 20,
-                "mae": 185.03452922900289,
-                "bias": 46.93480327750403,
+                "n": 21,
+                "mae": 190.7996267596207,
+                "bias": 30.123547056100158,
                 "direction_rate": 1,
-                "mae_vs_v0": -196.31847077099738
+                "mae_vs_v0": -180.58275419276055
               }
             },
             "leading_model": "INSUFFICIENT_SAMPLE",
-            "leading_model_paired_n": 18
+            "leading_model_paired_n": 19
           }
         },
         "leading_model": "INSUFFICIENT_SAMPLE"
       }
     },
-    "total_n": 22,
+    "total_n": 23,
     "pending_dates": [
-      "2026-12-25",
-      "2026-12-31"
+      "2026-12-25"
     ],
     "rows": [
       {
@@ -1018,6 +1019,35 @@
             "direction_match": true
           }
         }
+      },
+      {
+        "date": "2026-12-31",
+        "actual": 38903.94,
+        "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json#session=2026-12-31",
+        "original_ref": "29d5a6cd4ba4aa6a66a804e1dc9a15c491a48f2c:ledger/opening/2026-12-31.json",
+        "model_revision": "tx-day-settlement-sp500-40-30-15-10-5",
+        "scores": {
+          "V0-CARRY": {
+            "signed_error": 171.97000000000116,
+            "absolute_error": 171.97000000000116,
+            "direction_match": false
+          },
+          "V1-TX-ZERO-BASIS": {
+            "signed_error": -545.9339346772103,
+            "absolute_error": 545.9339346772103,
+            "direction_match": true
+          },
+          "V2-CROSS-BLEND": {
+            "signed_error": -465.4587698293035,
+            "absolute_error": 465.4587698293035,
+            "direction_match": true
+          },
+          "V3-SHRINK-075": {
+            "signed_error": -306.1015773719773,
+            "absolute_error": 306.1015773719773,
+            "direction_match": true
+          }
+        }
       }
     ]
   },
@@ -1258,7 +1288,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "f5845e119bc34002f8de8d860237d3725d0bfb03:ledger/replay/2026-11-24.json",
+        "original_ref": "249a4d17cbb042058a4c6da9bf9d205744447429:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
