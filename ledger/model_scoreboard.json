@@ -1,7 +1,7 @@
 {
-  "date": "2027-01-01",
-  "generated_at_taipei": "2027-01-01T15:31:40.040855+08:00",
-  "data_revision": "c66aac46cb134aa5dcd3ca4cab0921745b902c22",
+  "date": "2027-01-02",
+  "generated_at_taipei": "2027-01-02T02:23:27.887609+08:00",
+  "data_revision": "71903da6e5da23dff364f8fda2fedbd18da8a576",
   "formal": {
     "n": 21,
     "dates": [
@@ -1288,7 +1288,7 @@
         "date": "2026-11-24",
         "actual": 39148.91,
         "actual_ref": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
-        "original_ref": "c66aac46cb134aa5dcd3ca4cab0921745b902c22:ledger/replay/2026-11-24.json",
+        "original_ref": "71903da6e5da23dff364f8fda2fedbd18da8a576:ledger/replay/2026-11-24.json",
         "model_revision": "legacy-unversioned",
         "scores": {
           "V0-CARRY": {
@@ -1317,7 +1317,7 @@
   },
   "stock_close_regression": {
     "status": "MARKET_CLOSED",
-    "target_session_date": "2027-01-01",
+    "target_session_date": "2027-01-02",
     "symbols": {
       "0050": {
         "status": "MARKET_CLOSED"
