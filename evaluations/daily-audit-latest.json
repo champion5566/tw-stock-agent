@@ -1,7 +1,7 @@
 {
   "date": "2027-01-01",
-  "generated_at_taipei": "2027-01-01T05:06:23.330285+08:00",
-  "data_revision": "91e27eca0075a81fe779857d43b8c5680eef6e58",
+  "generated_at_taipei": "2027-01-01T10:04:31.192572+08:00",
+  "data_revision": "4626d588a7cc48a3b26807615761c4bee12d385d",
   "stock_close_regression": {
     "status": "MARKET_CLOSED",
     "target_session_date": "2027-01-01",
@@ -308,21 +308,21 @@
   },
   "checkpoints": {
     "opening-producer": {
-      "updated_at": "2027-01-01T05:06:19.770447+08:00",
+      "updated_at": "2027-01-01T10:04:28.461741+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": null
     },
     "extreme-event-research": {
-      "updated_at": "2027-01-01T05:06:19.770447+08:00",
+      "updated_at": "2027-01-01T10:04:28.461741+08:00",
       "last_action": "verify_production",
       "blocker": null,
       "next_step": "verify_production",
       "evidence": []
     },
     "stock-close-regression": {
-      "updated_at": "2027-01-01T05:06:19.770447+08:00",
+      "updated_at": "2027-01-01T10:04:28.461741+08:00",
       "last_action": "check_exact_head_ci",
       "blocker": null,
       "next_step": "check_exact_head_ci",
@@ -348,22 +348,22 @@
           }
         },
         "sources": {
-          "006208": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=006208&response=json",
-          "00631L": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=00631L&response=json"
+          "006208": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+          "00631L": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
         },
         "source_errors": {},
         "report": "reports/2026-12-31/evening.json"
       }
     },
     "nikkei-fresh-fallback": {
-      "updated_at": "2027-01-01T05:06:19.770447+08:00",
+      "updated_at": "2027-01-01T10:04:28.461741+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
       "evidence": null
     },
     "evening-publication-gap": {
-      "updated_at": "2027-01-01T05:06:19.770447+08:00",
+      "updated_at": "2027-01-01T10:04:28.461741+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
@@ -401,7 +401,7 @@
       }
     },
     "private-draft-validation": {
-      "updated_at": "2027-01-01T05:06:19.770447+08:00",
+      "updated_at": "2027-01-01T10:04:28.461741+08:00",
       "last_action": "Confirmed public/private boundary from repository contracts",
       "blocker": "GitHub Actions has no access to private ChatGPT drafts",
       "next_step": "Keep private draft verification in ChatGPT",
@@ -414,7 +414,7 @@
       }
     },
     "us-regular-close-table-adoption": {
-      "updated_at": "2027-01-01T05:06:19.770447+08:00",
+      "updated_at": "2027-01-01T10:04:28.461741+08:00",
       "last_action": "reproduce_and_patch",
       "blocker": null,
       "next_step": "reproduce_and_patch",
