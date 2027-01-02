@@ -7,14 +7,14 @@ from unittest.mock import patch
 
 from external_radar import asset_url
 from paper_actions import evaluate
-from private_paper import (TW, digest, freeze, settle, summarize_private,
+from private_paper import (TW, VERSION, digest, freeze, settle, summarize_private,
                            verify, window, main, session_close)
 from session_calendar import completed_session, calendar
 
 
 class PrivatePaperTest(unittest.TestCase):
     def setUp(self):
-        self.now = datetime(2026, 12, 30, 8, 20, tzinfo=TW)
+        self.now = datetime(2027, 1, 4, 8, 20, tzinfo=TW)
         self.target = completed_session("XTAI", self.now)["date"]
         self.entry, self.exit, self.cutoff = window(self.target)
         self.frozen = self.now + timedelta(minutes=1)
@@ -128,19 +128,49 @@ class PrivatePaperTest(unittest.TestCase):
         self.assertIsNone(settle(d, self.receipt(d), self.after, self.prices)["net_return"])
 
     def test_overlap_not_selected_by_outcome(self):
-        first = {"entry_day": "2026-12-01", "exit_day": "2026-12-04", "status": "INDEPENDENT_DATA_GAP",
+        first = {"version":VERSION, "formal_sample_eligible":False, "freeze_sha256":"a"*64, "entry_day": "2027-01-04", "exit_day": "2027-01-07", "status": "INDEPENDENT_DATA_GAP",
                  "net_return": None, "benchmark_net_return": None}
-        second = {"entry_day": "2026-12-02", "exit_day": "2026-12-07", "status": "SIMULATED",
+        second = {"version":VERSION, "formal_sample_eligible":False, "freeze_sha256":"b"*64, "entry_day": "2027-01-05", "exit_day": "2027-01-08", "status": "SIMULATED",
                   "net_return": 0.2, "benchmark_net_return": .05}
-        third = {**second, "entry_day": "2026-12-07", "exit_day": "2026-12-10", "status": "NOT_TRIGGERED_CASH",
+        third = {**second, "entry_day": "2027-01-08", "exit_day": "2027-01-13", "status": "NOT_TRIGGERED_CASH",
                  "net_return": 0}
         s = summarize_private([second, third, first])
-        self.assertEqual(s["overlapping_excluded"], ["2026-12-02"])
+        self.assertEqual(s["overlapping_excluded"], ["2027-01-05"])
         self.assertEqual(s["distinct_settled_windows"], 1)
         self.assertEqual(s["simulated_executions"], 0)
         self.assertEqual(s["cash_windows"], 1)
         with self.assertRaises(ValueError):
             summarize_private([first, first])
+
+    def test_sequential_overlap_before_fetch(self):
+        # Separate calls - even missing Jan 4 permanently reserves its cohort.
+        d = self.record()
+        self.assertEqual(d["entry_day"], "2027-01-04")
+        self.assertEqual(d["exit_day"], "2027-01-07")
+        def forbidden(*a): self.fail("overlap fetched")
+        later = self.now + timedelta(days=1)
+        self.assertEqual(freeze(later, lambda: later, forbidden, forbidden)["status"], "OVERLAPPING_EXCLUDED")
+        next_day = self.now + timedelta(days=4)
+        self.assertEqual(freeze(next_day, lambda: next_day, self.daily, self.radar)["entry_day"], "2027-01-08")
+        bogus = {"version":VERSION, "formal_sample_eligible":False, "freeze_sha256":"a"*64, "entry_day": "2027-01-04", "exit_day": "2027-01-07", "status": "INDEPENDENT_DATA_GAP",
+                 "net_return": 0.5, "benchmark_net_return": 0.1}
+        with self.assertRaises(ValueError): summarize_private([bogus])
+        bogus.update(status="SIMULATED", net_return=float("nan"))
+        with self.assertRaises(ValueError): summarize_private([bogus])
+
+    def test_pinned_benchmark_no_refetch(self):
+        d = self.record()
+        proofs = {}
+        for day, x in ((self.entry,100), (self.exit,103)):
+            proofs[day] = {"revision": "a"*40, "path": f"reports/{day}/evening.json",
+                           "section": {"status":"PASS", "source_date":day, "data": {"date":day,
+                               "stock_id":"0050", "open":x, "max":x+1, "min":x-1, "Trading_Volume":1000}}}
+        def only_stock(dataset, code, start, end):
+            self.assertEqual(code, "9998")
+            return self.prices(dataset, code, start, end)
+        result = settle(d, self.receipt(d), self.after, only_stock, proofs)
+        self.assertEqual(result["status"], "SIMULATED")
+        self.assertTrue(result["benchmark_refs"][0].startswith("a"*40))
 
     def test_cli_ci_denies_and_private_stdout(self):
         with patch.dict(os.environ, {"CI": "true"}), patch("sys.stdout", new_callable=StringIO) as out:
