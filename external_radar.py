@@ -25,7 +25,8 @@ IO_SECONDS = 4.0
 PRESET = "vol_break"
 DEFINITION = "fbfc233831e9b741"
 SCORE = "volume_breakthrough_score"
-SYMBOL = re.compile(r"([0-9]{4,6}[A-Z]{0,2})\.(?:TW|TWO)")
+SYMBOL = re.compile(r"([1-9][0-9]{3})\.(?:TW|TWO)")
+MIN_TURNOVER = 30_000_000
 
 
 class RadarError(ValueError):
@@ -113,7 +114,8 @@ def parse_asset(blob, day, closed, cutoff, started, fetched):
     cols, rows, presets = d.get("columns"), d.get("rows"), d.get("presets")
     if (not isinstance(cols, list) or not 1 <= len(cols) <= 256
             or not all(isinstance(c, str) for c in cols)
-            or cols != sorted(set(cols)) or "symbol" not in cols or SCORE not in cols
+            or cols != sorted(set(cols))
+            or not {"symbol", SCORE, "volume", "opportunity_state"}.issubset(cols)
             or not isinstance(rows, list) or not 1 <= len(rows) <= 5000
             or not isinstance(presets, dict)):
         raise RadarError("MALFORMED_SCHEMA")
@@ -124,26 +126,42 @@ def parse_asset(blob, day, closed, cutoff, started, fetched):
     if (not isinstance(matches, list) or not all(isinstance(s, str) for s in matches)
             or matches != sorted(set(matches)) or len(matches) > len(rows)):
         raise RadarError("MALFORMED_PRESET")
-    si, vi = cols.index("symbol"), cols.index(SCORE)
+    si, vi, mi, oi = (cols.index(c) for c in ("symbol", SCORE, "volume", "opportunity_state"))
     scores = {}
     all_symbols = []
+    ordinary_codes = set()
     selected = set(matches)
     for row in rows:
         if not isinstance(row, list) or len(row) != len(cols) or not isinstance(row[si], str):
             raise RadarError("MALFORMED_ROWS")
         symbol, score = row[si], row[vi]
         all_symbols.append(symbol)
-        if symbol in selected:
-            if (not SYMBOL.fullmatch(symbol) or isinstance(score, bool)
-                    or not isinstance(score, (int, float)) or abs(score) > 1e100
-                    or not math.isfinite(score)):
-                raise RadarError("INVALID_MATCH")
-            scores[symbol] = score
-    if all_symbols != sorted(set(all_symbols)) or set(scores) != selected:
+        if symbol not in selected:
+            continue
+        match = SYMBOL.fullmatch(symbol)
+        # The evaluated research universe used ordinary four-digit Taiwan codes,
+        # the same-day opportunity state, and >=30M TWD upstream average turnover.
+        if match is None:
+            continue
+        code = match.group(1)
+        if code in ordinary_codes:
+            raise RadarError("AMBIGUOUS_CODE")
+        ordinary_codes.add(code)
+        turnover, state = row[mi], row[oi]
+        if turnover is None or state is None:
+            continue
+        if (isinstance(turnover, bool) or not isinstance(turnover, (int, float))
+                or abs(turnover) > 1e100 or not math.isfinite(turnover) or turnover < 0
+                or not isinstance(state, dict)):
+            raise RadarError("INVALID_ELIGIBILITY")
+        if turnover < MIN_TURNOVER or state.get("as_of_date") != day:
+            continue
+        if (isinstance(score, bool) or not isinstance(score, (int, float))
+                or abs(score) > 1e100 or not math.isfinite(score)):
+            raise RadarError("INVALID_MATCH")
+        scores[symbol] = score
+    if all_symbols != sorted(set(all_symbols)) or not selected.issubset(all_symbols):
         raise RadarError("MALFORMED_SYMBOLS")
-    codes = [SYMBOL.fullmatch(s).group(1) for s in matches]
-    if len(codes) != len(set(codes)):
-        raise RadarError("AMBIGUOUS_CODE")
     # Existing upstream score ordering only; no new factor, blended score or strategy.
     top = sorted(scores, key=lambda s: (-scores[s], s))[:3]
     return published, [SYMBOL.fullmatch(s).group(1) for s in top]

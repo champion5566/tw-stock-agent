@@ -22,8 +22,9 @@ def document():
     # Synthetic symbols only; do not store third-party archives or signal outputs.
     return {"schema_version": "market-history-v1", "market": "TW", "as_of_date": DAY,
             "origin": "live", "published_at": "2026-12-30T18:10:20Z",
-            "columns": ["symbol", "volume_breakthrough_score"],
-            "rows": [["9001.TW", 2], ["9002.TWO", 4], ["9003.TW", 1], ["9004.TWO", 4]],
+            "columns": ["opportunity_state", "symbol", "volume", "volume_breakthrough_score"],
+            "rows": [[{"as_of_date": DAY}, symbol, 40_000_000, score]
+                     for symbol, score in (("9001.TW", 2), ("9002.TWO", 4), ("9003.TW", 1), ("9004.TWO", 4))],
             "presets": {"vol_break": {"definition": ext.DEFINITION,
                        "symbols": ["9001.TW", "9002.TWO", "9003.TW", "9004.TWO"]}}}
 
@@ -112,7 +113,7 @@ class RadarTest(unittest.TestCase):
         d["presets"]["vol_break"]["symbols"].append("9004.TWO")
         cases.append((d, "MALFORMED_PRESET"))
         d = document()
-        d["rows"][1][1] = float("nan")
+        d["rows"][1][3] = float("nan")
         cases.append((d, "INVALID_MATCH"))
         d = document()
         d["rows"].pop(0)
@@ -124,6 +125,32 @@ class RadarTest(unittest.TestCase):
             result, _ = self.run_radar(data)
             self.assertEqual(result["status"], expected)
             self.assertEqual(result["candidate_codes"], [])
+
+    def test_exact_research_universe_eligibility(self):
+        d = document()
+        # Exclude nonordinary symbols and rows with stale opportunity date or
+        # insufficient turnover, regardless of scores.
+        d["rows"].extend([[{"as_of_date": DAY}, "0099.TW", 80_000_000, 100],
+                          [{"as_of_date": "2026-12-29"}, "9005.TW", 80_000_000, 100],
+                          [{"as_of_date": DAY}, "9006.TWO", 29_999_999, 100],
+                          [{"as_of_date": DAY}, "9007.TW", 30_000_000, 10],
+                          [{"as_of_date": DAY}, "90088.TW", 80_000_000, 100]])
+        d["rows"].sort(key=lambda row: row[1])
+        d["presets"]["vol_break"]["symbols"] = [row[1] for row in d["rows"]]
+        result, _ = self.run_radar(d)
+        self.assertEqual(result["candidate_codes"], ["9007", "9002", "9004"])
+        d["rows"][1][2] = "not numeric"
+        result, _ = self.run_radar(d)
+        self.assertEqual(result["status"], "INVALID_ELIGIBILITY")
+
+    def test_ambiguous_cross_exchange_ordinary_code(self):
+        d = document()
+        d["rows"].append([{"as_of_date": DAY}, "9001.TWO", 40_000_000, 3])
+        d["rows"].sort(key=lambda row: row[1])
+        d["presets"]["vol_break"]["symbols"] = [row[1] for row in d["rows"]]
+        result, _ = self.run_radar(d)
+        self.assertEqual(result["status"], "AMBIGUOUS_CODE")
+        self.assertEqual(result["candidate_codes"], [])
 
     def test_byte_budget(self):
         for raw, expected in [(b"not a gzip", "MALFORMED_ARCHIVE"),
