@@ -13,6 +13,17 @@ This repository collects public market observations. Broker access is quote-only
 
 Workflow references and upstream revision: `docs/ECC_ADOPTION.md`. No runtime plugin or self-learning hook installation is implied by these project rules.
 
+## Stock 研究前提（所有選股、策略、架構與重大討論）
+
+1. **目的**：在全市場找可重複、扣成本後有價值的決策，以少維護、零新增支出、少人工搬運為約束；不與高頻／極端量化拼資源。持股風險另管，不把持股當市場母體。選股池、模擬研究及正式報告／ACT 分離；未證明優勢前不擴建產品、不交易。
+2. **第一性與槓桿**：先問要解決哪個決策、不可缺的輸入、現有成果與可刪項；依序比較直接使用成熟成果、串接接口、授權重用／替換單層、窄範圍自建。不是既有越好或新工具越好。比較實際適配、證據、授權、費用、穩定、總維護／重工；改選必須有新證據或約束改變。
+3. **搜尋與查核**：重大選擇由 Dot 先盤 repo、官方／開源、實際使用者與反例、現有 MCP／Skills；Muse 補 Meta／Threads 社群實例，Gemini 補學術／官方／開源研究，各自獨立帶原始可查來源。社群熱度、repo stars、模型自述與三席同意不等於成效。例行小事不開會；未取得或未能複驗的來源標明。
+4. **工具最小化**：先讀 `CONTINUITY.md`、`NEXT_ACTION.md` 與現有接口；可用歷史資料補齊所需窗，不等本地累積。驗實際輸出、資料時點／標的／單位、費率／授權與客戶端能力；MCP 能讀不代表能寫、訂閱或喚醒。直接 API／公開快照足夠不裝服務；Skills 按需載入、長資料保留引用，不複製規則或全天重跑。
+5. **市場驗收**：歷史先做低成本否證；記錄假說 ID、策略版本／試驗數、公布可得時點、當時全市場資格、成交假設與退出條件。固定樣本外及前向封存，禁止前視、倖存者偏差與挑日期／最佳參數；分未成交、現金、缺證、待結算。手續費、稅、滑價、流動性／漲跌停、同本金同全期含息基準及空手、最大回撤、樣本量／重疊與極端值敏感度分開報。輸贏、命中率與開盤預測誤差不互相冒充；不因單日結果改規則，不強制每天交易。
+6. **日常閉環**：機械資料與帳本唯一真相；三方獨立研究、互評及 Dot 收斂，每日有新證據才提一項可驗改進（或無增量），拒絕已否證、重複或無法驗證之提議。先跑通研究與驗收，再做可搜尋平台及同條件模擬競賽；正式下單、費用、權限及合併皆保留原核准邊界。新功能須證明決策／淨績效、風險或人工工作量有增益，否則停或回滾。
+
+參考（按需，不作必裝清單）：[既有上游與接口](docs/PROVIDER_POLICY.md) · [ECC 工作流](docs/ECC_ADOPTION.md) · [stock-screener 公開快照與評分](https://github.com/xang1234/stock-screener/blob/main/docs/STATIC_SITE.md) · [FinMind](https://finmind.github.io/quickstart/) · [FinLab 回測（注意預設可能成交於不可交易情形）](https://studio.finlab.finance/docs/reference/backtest) · [台灣交易成本研究](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1331871) · [回測過擬合](https://escholarship.org/uc/item/4w1110bb) · [MCP 規格](https://modelcontextprotocol.io/specification/2026-07-28) · [Agent Skills 按需載入](https://agentskills.io/specification)。
+
 ## Multi-Agent Supervision & Guardrails
 
 - **禁止隱匿錯誤**：任何工具失敗、檔案遺失、API 斷網或權限不足，立即停止並如實回報。保留工具錯誤與實際上下文，嚴禁用假資料、腦補數值或推測的測試結果繞過。若原始輸出含敏感資料，遮蔽該部分並明示。
