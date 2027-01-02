@@ -8,6 +8,7 @@ import argparse
 from datetime import datetime, time
 import hashlib
 import json
+from math import isfinite
 import os
 import re
 from statistics import mean
@@ -21,6 +22,15 @@ from tw_market_friction import cost_assumptions
 VERSION = "private-vol-break-limit-h3-v1"
 CODE = re.compile(r"[1-9][0-9]{3}")
 HOLD_SESSIONS = 3
+COHORT_ANCHOR = "2027-01-04"
+
+
+def is_cohort(entry):
+    # Fixed calendar phase, including absent / no-trade / missing windows.
+    # Never begin another window on the prior exit date.
+    cal = calendar("XTAI")
+    return (entry >= COHORT_ANCHOR and cal.is_session(entry)
+            and (len(cal.sessions_in_range(COHORT_ANCHOR, entry)) - 1) % (HOLD_SESSIONS + 1) == 0)
 
 
 def stamp(value):
@@ -68,6 +78,9 @@ def freeze(now, clock, daily, read_radar=radar):
          "source": None, "frozen_at": now.isoformat()}
     # Only today's actual pre-open window; never retrospectively freeze.
     if now.astimezone(TW).date().isoformat() != entry or now >= cutoff:
+        return d
+    if not is_cohort(entry):
+        d["status"] = "OVERLAPPING_EXCLUDED"
         return d
     r = read_radar(target, session_close("XTAI", target), cutoff, now, clock)
     d["source"] = {k: r.get(k) for k in ("source_url", "target_session_date", "status",
@@ -139,7 +152,7 @@ def verify(record, receipt, now):
             or record["formal_sample_eligible"] is not False or receipt["sha256"] != digest(record)):
         raise ValueError("record or readback hash mismatch")
     entry, exit_day, cutoff = window(record["target_session_date"])
-    if (record["entry_day"], record["exit_day"], stamp(record["cutoff_taipei"])) != (entry, exit_day, cutoff):
+    if (not is_cohort(entry) or (record["entry_day"], record["exit_day"], stamp(record["cutoff_taipei"])) != (entry, exit_day, cutoff)):
         raise ValueError("wrong session window")
     created = stamp(receipt["created_at"])
     started, frozen = stamp(record["requested_at"]), stamp(record["frozen_at"])
@@ -213,7 +226,25 @@ def benchmark_return(buy, sell):
     return sell * (1-slip) * (1-fee-rate["sell_tax_rate"]) / (buy * (1+slip) * (1+fee)) - 1
 
 
-def settle(record, receipt, now, reader):
+def snapshot_benchmark(proof, day):
+    # Caller must read exact pinned canonical file before supplying this compact
+    # 0050-only section; avoid querying an existing completed daily bar again.
+    if not isinstance(proof, dict):
+        return None
+    revision, path, item = proof.get("revision"), proof.get("path"), proof.get("section")
+    if (not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision)
+            or path != f"reports/{day}/evening.json" or not isinstance(item, dict)
+            or item.get("status") != "PASS" or item.get("source_date") != day):
+        return None
+    row = item.get("data") or {}
+    if row.get("date") != day or row.get("stock_id") != "0050":
+        return None
+    bar = {"open": row.get("open"), "high": row.get("max"), "low": row.get("min"),
+           "volume": row.get("Trading_Volume"), "ref": f"{revision}:{path}"}
+    return bar if opening(bar) is not None else None
+
+
+def settle(record, receipt, now, reader, benchmark_quotes=None):
     created = verify(record, receipt, now)
     entry, exit_day = record["entry_day"], record["exit_day"]
     d = {"version": VERSION, "formal_sample_eligible": False, "entry_day": entry,
@@ -224,7 +255,12 @@ def settle(record, receipt, now, reader):
     if record["status"] in ("RADAR_UNAVAILABLE", "INDEPENDENT_DATA_GAP"):
         return d  # missing evidence is NOT a zero return or qualifying cash result
     action = record["action"]
-    quote = quote_reader(["0050"] + ([action["symbol"]] if action else []), entry, exit_day, reader)
+    proofs = benchmark_quotes or {}
+    pinned = {day: snapshot_benchmark(proofs.get(day), day) for day in (entry, exit_day)}
+    benchmark_symbols = [] if all(pinned.values()) else ["0050"]
+    read = quote_reader(benchmark_symbols + ([action["symbol"]] if action else []), entry, exit_day, reader)
+    def quote(code, day):
+        return pinned.get(day) if code == "0050" and not benchmark_symbols else read(code, day)
     buy_bar, sell_bar = quote("0050", entry), quote("0050", exit_day)
     buy, sell = opening(buy_bar), opening(sell_bar)
     if None in (buy, sell):
@@ -247,13 +283,35 @@ def summarize_private(rows):
     # overlaps even if the earlier trade did not execute or lacked evidence.
     settled, end, seen = [], "", set()
     included, excluded = [], []
+    good = {"SIMULATED", "NOT_TRIGGERED_CASH", "NO_ELIGIBLE_CASH"}
+    missing = {"PENDING_WINDOW", "RADAR_UNAVAILABLE", "INDEPENDENT_DATA_GAP", "NO_BENCHMARK_EVIDENCE",
+               "NO_EXECUTION_EVIDENCE", "FILL_UNCERTAIN_AT_LIMIT", "FILL_UNCERTAIN_AFTER_SLIPPAGE",
+               "NO_EXIT_OR_BENCHMARK_EVIDENCE", "INVALID_RULE", "OVERLAPPING_EXCLUDED"}
+    def valid_return(value):
+        return type(value) in (int, float) and isfinite(value) and value > -1
     for row in sorted(rows, key=lambda r: r["entry_day"]):
         if row["entry_day"] in seen:
             raise ValueError("duplicate entry cohort")
+        if (row.get("version") != VERSION or row.get("formal_sample_eligible") is not False
+                or not re.fullmatch(r"[0-9a-f]{64}", row.get("freeze_sha256", ""))):
+            raise ValueError("invalid private settlement identity")
+        if row["status"] not in good | missing:
+            raise ValueError("unknown settlement status")
+        if row["status"] in good:
+            if (not valid_return(row["net_return"]) or not valid_return(row["benchmark_net_return"])
+                    or row["status"] != "SIMULATED" and row["net_return"] != 0):
+                raise ValueError("invalid settlement returns")
+        elif row["net_return"] is not None:
+            raise ValueError("missing outcome cannot count as return")
         seen.add(row["entry_day"])
-        if row["entry_day"] <= end:
+        if not is_cohort(row["entry_day"]) or row["entry_day"] <= end:
             excluded.append(row["entry_day"])
             continue
+        expected_exit = row["entry_day"]
+        for _ in range(HOLD_SESSIONS):
+            expected_exit = calendar("XTAI").next_session(expected_exit).date().isoformat()
+        if expected_exit != row["exit_day"]:
+            raise ValueError("settlement window differs")
         end = row["exit_day"]
         included.append(row)
         if row["net_return"] is not None and row["benchmark_net_return"] is not None:
@@ -262,13 +320,21 @@ def summarize_private(rows):
     for row in settled:
         equity *= 1 + row["net_return"]
         benchmark *= 1 + row["benchmark_net_return"]
-    executions = sum(r["status"] == "SIMULATED" for r in settled)
+    trades = [r for r in settled if r["status"] == "SIMULATED"]
+    executions = len(trades)
+    best = {r["entry_day"] for r in sorted(trades, key=lambda r: (-r["net_return"], r["entry_day"]))[:3]}
+    trimmed = [r for r in settled if r["entry_day"] not in best]
     return {"distinct_settled_windows": len(settled), "simulated_executions": executions,
             "cash_windows": len(settled)-executions, "unsettled_or_missing": len(included)-len(settled),
             "overlapping_excluded": excluded,
             "net_return": equity-1 if settled else None,
             "benchmark_net_return": benchmark-1 if settled else None,
             "cash_return": 0.0 if settled else None,
+            "mean_net_return": mean(r["net_return"] for r in settled) if settled else None,
+            "mean_matched_excess": mean(r["net_return"] - r["benchmark_net_return"] for r in settled) if settled else None,
+            "exclude_best3_executions": {"n": len(trimmed),
+                 "mean_net_return": mean(r["net_return"] for r in trimmed) if trimmed else None,
+                 "mean_matched_excess": mean(r["net_return"] - r["benchmark_net_return"] for r in trimmed) if trimmed else None},
             "stage": ("COLLECT_LT20" if executions < 20 else "DIAGNOSTIC_ONLY"
                       if executions < 60 else "REVIEW_GATE_NOT_PROOF")}
 
@@ -312,10 +378,11 @@ def main():
                 seen.add(entry)
                 if entry <= end:
                     rows.append({"entry_day": entry, "exit_day": exit_day, "status": "OVERLAPPING_EXCLUDED",
+                                 "version": VERSION, "formal_sample_eligible": False,
                                  "freeze_sha256": digest(record), "net_return": None, "benchmark_net_return": None})
                     continue
                 end = exit_day
-                rows.append(settle(record, receipt, now, finmind))
+                rows.append(settle(record, receipt, now, finmind, x.get("benchmark_quotes")))
             out = {"rows": rows, "summary": summarize_private(rows)}
         except (KeyError, TypeError, ValueError, IndexError):
             raise SystemExit("Invalid private record/receipt; no result")
