@@ -1,26 +1,35 @@
-"""Deterministic, read-only market briefing for a manually requested snapshot."""
+"""Deterministic, read-only market briefing for a manually requested snapshot.
+
+Optional --candidates accepts 1–3 codes for a separate candidate-only sandbox,
+without US/futures/broker calls. Existing report/watchlist stays unchanged.
+Optional --filing CODE=https://... is a user reference, not verified evidence.
+"""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time, timedelta
 import json
 from pathlib import Path
+from statistics import mean
 import re
 import subprocess
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 
 from alpaca_quotes import fetch_iex_snapshots
 from calibration_tracker import track
 from collect_cross_market import ASSETS, observe, regular_close
-from factor_scoring import factor_cards
+from collect_market import latest
+from factor_scoring import (factor_card, factor_cards, history, qualified_factor_stocks,
+                            snapshot_clock, snapshot_factor_session, window_closes)
 from futures_settlement import OPENAPI_SOURCE, reference
 from instruments import REPORT_STOCKS, WATCH_STOCKS
 from intraday_verify import atomic_json, taipei
-from market_sources import http_json
+from market_sources import FINMIND_URL, finmind, http_json
 from opening_baseline import forecast
 from quote_quality import TW, positive_price, quote_status
 from session_calendar import calendar, completed_session
 from shioaji_quotes import collect_quotes
-from stock_metrics import number, rows_to
+from stock_metrics import delta, flows, metrics, number, rows_to
 
 WATERMARK = "⚠️ AD_HOC_SANDBOX_ONLY｜非正式帳本，僅供盤前／週末戰略參考"
 US_NAMES = ("SP500", "NASDAQ", "SOX", "VIX", "TSM_ADR", "NVDA", "AMD", "AVGO",
@@ -417,13 +426,221 @@ def render(data):
     return "\n".join(lines) + "\n"
 
 
+# Explicit research candidates are independent of the scheduled nine-stock list.
+CANDIDATE_DATASETS = {
+    "daily_ohlcv": "TaiwanStockPrice",
+    "institutional": "TaiwanStockInstitutionalInvestorsBuySellWide",
+    "margin": "TaiwanStockMarginPurchaseShortSale",
+}
+
+
+def candidate_symbols(values):
+    codes = tuple(raw.upper() for raw in values)
+    if (not 1 <= len(codes) <= 3 or len(set(codes)) != len(codes)
+            or any(not re.fullmatch(r"[0-9]{4,6}[A-Z]{0,2}", code) for code in codes)):
+        raise ValueError("Specify 1–3 distinct Taiwanese stock/ETF codes")
+    return codes
+
+
+def candidate_filings(values, codes):
+    result = {code: [] for code in codes}
+    for value in values:
+        code, separator, url = value.partition("=")
+        code = code.upper()
+        parsed = urlsplit(url)
+        if (not separator or code not in result or parsed.scheme != "https" or not parsed.hostname
+                or parsed.username or parsed.password or any(ch.isspace() for ch in url)):
+            raise ValueError("Use --filing CODE=https://... for a requested candidate")
+        result[code].append(url)
+    return result
+
+
+def candidate_section_complete(section, kind, minimum):
+    rows = section.get("history") or []
+    if len(rows) < minimum:
+        return False
+    if kind == "daily_ohlcv":
+        return window_closes(rows, minimum) is not None
+    if kind == "institutional":
+        return all(flows(row)["total_net_shares"] is not None for row in rows[-minimum:])
+    return all(delta(row, "MarginPurchaseTodayBalance", "MarginPurchaseYesterdayBalance") is not None
+               for row in rows[-minimum:])
+
+
+def candidate_requirements(codes):
+    required = {code: {"daily_ohlcv": 60, "institutional": 5, "margin": 5} for code in codes}
+    required.setdefault("0050", {"daily_ohlcv": 21})
+    return required
+
+
+def candidate_cached_sections(paths, read, now, target, required):
+    if not target or not read:
+        return {}
+    # Bound archive reads: recent raw completed-day inputs, not full historical
+    # report/observation replay. A validated complete section avoids that fetch.
+    matching = sorted((p for p in paths if re.fullmatch(
+        r"\d{4}-\d{2}-\d{2}/(?:observations/(?:evening|morning)/[^/]+|evening|morning)\.json", p)
+        and target <= p.split("/")[0] <= now.date().isoformat()), reverse=True)
+    primary = [p for p in matching if "/observations/" not in p]
+    observations = [p for p in matching if "/observations/" in p]
+    cache = {}
+    for path in primary[:6] + observations[:6]:
+        try:
+            data = read(path)
+            started = snapshot_clock(data, "fetched_at_taipei")
+            received = snapshot_clock(data, "collection_completed_at_taipei")
+            if not (started and received and started <= received <= now
+                    and snapshot_factor_session(data) == target):
+                continue
+            relevant = {code: data.get("stocks", {}).get(code, {}) for code in required}
+            qualified = qualified_factor_stocks({**data, "stocks": relevant}, target)
+        except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError):
+            continue
+        for code, sections in required.items():
+            for kind, minimum in sections.items():
+                section = qualified.get(code, {}).get(kind, {})
+                if not candidate_section_complete(section, kind, minimum):
+                    continue
+                item = relevant[code][kind]
+                if item.get("dataset") != CANDIDATE_DATASETS[kind]:
+                    continue
+                key = (code, kind)
+                if key not in cache or received > cache[key][0]:
+                    evidence = {"source": "FinMind dated archived snapshot", "dataset": item.get("dataset", CANDIDATE_DATASETS[kind]),
+                                "source_url": FINMIND_URL, "snapshot_path": path, "status": "QUALIFIED",
+                                "source_date": target, "qualified_rows": len(section["history"]),
+                                "received_at_taipei": received.isoformat(), "provider_status": item.get("status")}
+                    cache[key] = (received, section, evidence)
+    return cache
+
+
+def candidate_fetch_section(code, kind, minimum, target, clock):
+    dataset = CANDIDATE_DATASETS[kind]
+    start = (datetime.fromisoformat(target).date() - timedelta(days=120 if kind == "daily_ohlcv" else 60)).isoformat()
+    requested = clock()
+    rows, error = call(finmind, dataset, code, start, target)
+    evidence = {"source": "FinMind historical daily", "source_url": FINMIND_URL, "dataset": dataset,
+                "query_start": start, "query_end": target, "requested_at_taipei": requested.isoformat(),
+                "received_at_taipei": clock().isoformat(), "snapshot_path": None, "status": "FETCH_FAILED",
+                "source_date": None, "qualified_rows": 0, "error": error}
+    if not isinstance(rows, list):
+        return {}, evidence
+    # Exclude malformed/wrong-symbol/out-of-window rows. Conflicting duplicates
+    # remain visible to the shared strict qualification routine, never merged.
+    clean = [row for row in rows if isinstance(row, dict) and row.get("stock_id") == code
+             and isinstance(row.get("date"), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["date"])
+             and start <= row["date"] <= target]
+    evidence["discarded_rows"] = len(rows) - len(clean)
+    last = latest(clean)
+    evidence["source_date"] = last.get("date") if last else None
+    if not last or last["date"] != target:
+        evidence["status"] = "MISSING_TARGET_SESSION"
+        return {}, evidence
+    item = {"status": "PASS", "source_date": target, "data_kind": "daily", "is_live": False,
+            "data": last, "history": clean}
+    scoped = qualified_factor_stocks({"trade_date_requested": target, "stocks": {code: {kind: item}}}, target)[code][kind]
+    evidence["qualified_rows"] = len(scoped.get("history") or [])
+    evidence["status"] = "QUALIFIED" if candidate_section_complete(scoped, kind, minimum) else "INCOMPLETE_OR_CONFLICTING_HISTORY"
+    return scoped, evidence
+
+
+def candidate_briefing(now, codes, paths=(), read=None, revision=None, filings=None, clock=None):
+    codes = candidate_symbols(codes)
+    clock = clock or (lambda: datetime.now(TW))
+    filings = filings or {code: [] for code in codes}
+    target = completed_session("XTAI", now)["date"]
+    required = candidate_requirements(codes)
+    cache = candidate_cached_sections(paths, read, now, target, required)
+    stocks, evidence = {}, {}
+    # One request per missing dataset, plus comparator's daily history only.
+    for code, sections in required.items():
+        stocks[code], evidence[code] = {}, {}
+        for kind, minimum in sections.items():
+            key = (code, kind)
+            if key in cache:
+                _, section, proof = cache[key]
+            else:
+                section, proof = candidate_fetch_section(code, kind, minimum, target, clock)
+            stocks[code][kind], evidence[code][kind] = section, proof
+    benchmark = history(stocks["0050"], "daily_ohlcv", target)
+    output = {}
+    for code in codes:
+        stock = stocks[code]
+        rows = history(stock, "daily_ohlcv", target)
+        card = factor_card(stock, benchmark, target)
+        # Reuse the shared window/positive-close logic; compatible with older
+        # factor-card schemas as well as the canonical SMA value fields.
+        for n in (20, 60):
+            values = window_closes(rows, n)
+            card["trend"].setdefault(f"sma{n}_twd", mean(values) if values else None)
+        daily = metrics(stock, target)
+        volume_values = [number(row.get("Trading_Volume")) for row in rows[-20:]]
+        avg_volume = mean(volume_values) if (len(volume_values) == 20 and None not in volume_values
+                                             and min(volume_values) >= 0) else None
+        output[code] = {"close": positive_price(rows[-1].get("close")) if rows else None,
+                        "card": card, "liquidity": {"volume_shares": daily["volume_shares"],
+                        "turnover_twd": daily["turnover_twd"], "average_volume_20d_shares": avg_volume},
+                        "source_evidence": evidence[code],
+                        "user_supplied_filing_references": [{"url": url, "status": "USER_REFERENCE_NOT_VERIFIED"}
+                                                             for url in filings.get(code, [])]}
+    return {"watermark": WATERMARK, "mode": "EXPLICIT_CANDIDATES", "formal_sample_eligible": False,
+            "target_session_date": target, "requested_at_taipei": now.isoformat(),
+            "generated_at_taipei": clock().isoformat(), "snapshot_revision": revision,
+            "requested_codes": list(codes), "stocks": output,
+            "benchmark": {"code": "0050", "source_evidence": evidence["0050"]["daily_ohlcv"]}}
+
+
+def render_candidates(data):
+    lines = ["# 自選候選股比較", "", data["watermark"], "",
+             f"完成交易日：{data['target_session_date']}；產出：{data['generated_at_taipei']}", "",
+             "同一未還原收盤口徑；空值不補造，五日法人為股數，20日相對強弱對照0050。",
+             "", "| 代號 | 收盤 | SMA20 | SMA60 | 成交量(股) | 成交金額(TWD) | 20日平均量(股) | 法人5日淨股 | 外資5日淨股 | 20日RS(pp) |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for code, stock in data["stocks"].items():
+        card, liquidity = stock["card"], stock["liquidity"]
+        values = (stock["close"], card["trend"]["sma20_twd"], card["trend"]["sma60_twd"],
+                  liquidity["volume_shares"], liquidity["turnover_twd"], liquidity["average_volume_20d_shares"],
+                  card["chip_flow"]["inst_net_5d_shares"], card["chip_flow"]["foreign_net_5d_shares"], card["relative_strength"]["rs_vs_0050_20d_pct"])
+        lines.append("| " + " | ".join([code, *(display(v) for v in values)]) + " |")
+    lines.extend(["", "資料證據（未驗證使用者附註不視為公告事實）："])
+    for code, stock in data["stocks"].items():
+        for kind, item in stock["source_evidence"].items():
+            source = item.get("snapshot_path") or item["source_url"]
+            lines.append(f"- {code} {kind}: {item['status']}｜{item.get('source_date')}｜連續日線 {item['qualified_rows']}｜{source}")
+        for ref in stock["user_supplied_filing_references"]:
+            lines.append(f"- {code} 使用者提供公告參考（未驗證）：{ref['url']}")
+    item = data["benchmark"]["source_evidence"]
+    lines.append(f"- 0050 比對日線：{item['status']}｜{item.get('source_date')}｜{item['qualified_rows']}日")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot-root", type=Path)
     parser.add_argument("--snapshot-ref", default="origin/data/snapshots")
     parser.add_argument("--out", type=Path, default=Path("out/adhoc"))
+    parser.add_argument("--candidates", nargs="+", help="1–3 explicit Taiwan stock/ETF codes; candidate-only sandbox")
+    parser.add_argument("--filing", action="append", default=[], metavar="CODE=URL",
+                        help="Optional user-supplied HTTPS filing reference (not fetched or verified)")
     args = parser.parse_args()
     now = datetime.now(TW)
+    if args.filing and not args.candidates:
+        parser.error("--filing requires --candidates")
+    if args.candidates:
+        try:
+            codes = candidate_symbols(args.candidates)
+            filings = candidate_filings(args.filing, codes)
+        except ValueError as exc:
+            parser.error(str(exc))
+        try:
+            paths, read, revision = snapshot_reader(args.snapshot_root, args.snapshot_ref)
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            paths, read, revision = (), None, None
+        result = candidate_briefing(now, codes, paths, read, revision, filings)
+        atomic_json(args.out / "candidates-latest.json", result)
+        (args.out / "candidates-latest.md").write_text(render_candidates(result), encoding="utf-8")
+        print(args.out / "candidates-latest.md")
+        return
     tw_day = completed_session("XTAI", now)["date"]
     us_date = completed_session("XNYS", now)["date"]
     us_open = calendar("XNYS").is_open_on_minute(now.replace(second=0, microsecond=0))
