@@ -14,6 +14,7 @@ from instruments import STOCKS, REPORT_STOCKS, WATCH_STOCKS
 from quote_quality import TW, quote_status
 from session_calendar import completed_session
 from stock_metrics import metrics
+from factor_scoring import factor_cards, qualified_factor_stocks, snapshot_clock, snapshot_factor_session
 from report_contract import evaluate, DELIVERY_TIMES
 
 
@@ -80,6 +81,22 @@ def build_report(mode, market=None, intraday=None, cross=None, *, checked_at=Non
                                       for key in ("daily_ohlcv", "institutional", "margin")}
             report["stocks"][code]["metrics"] = metrics(stock, target)
             report["stocks"][code]["role"] = "report_required" if code in REPORT_STOCKS else "watch_only"
+        # Reuse the very same strict completed-session input validation as the
+        # research ledger. Publish only the small derived cards, not raw bars.
+        started = snapshot_clock(market, "fetched_at_taipei")
+        finished = snapshot_clock(market, "collection_completed_at_taipei")
+        source_matches = (market.get("slot") == mode and started and finished
+                          and started.date() == checked.date()
+                          and started <= finished <= checked
+                          and snapshot_factor_session(market) == target)
+        cards = factor_cards(qualified_factor_stocks(market, target) if source_matches else {}, target)
+        report["factor_cards"] = cards
+        report["factor_coverage"] = {
+            "target_session": target,
+            "source_session_matches": bool(source_matches),
+            "sma60_available": sum(card["trend"]["sma60_twd"] is not None for card in cards.values()),
+            "stocks_total": len(cards),
+        }
         for area, assets in cross.get("assets", {}).items():
             report["cross_market"][area] = {}
             for name, observation in assets.items():
@@ -185,6 +202,14 @@ def render_markdown(report):
                      *[inst.get(k) for k in ("foreign_net_shares", "trust_net_shares", "dealer_net_shares", "net_5d_shares")],
                      credit.get("margin_change"), credit.get("short_change")]
             lines.append("| " + " | ".join(display(v) for v in cells) + " |")
+        if report.get("factor_cards"):
+            lines += ["", "完成交易日收盤均線（未還原 FinMind 日線；缺交易日不補造）：", "",
+                      "| 股票 | 均線基準日 | 有效連續日線數 | SMA20 TWD | SMA60 TWD |",
+                      "|---|---|---:|---:|---:|"]
+            for code, card in report["factor_cards"].items():
+                trend = card["trend"]
+                cells = [code, card["source_date"], card["bars_available"], trend["sma20_twd"], trend["sma60_twd"]]
+                lines.append("| " + " | ".join(display(v) for v in cells) + " |")
         if report["scenario"] == "morning" and report.get("us_regular_close_table_markdown"):
             us = report["readiness"]["sections"].get("us_regular_close", {})
             returns = us.get("return_coverage", {}).get("items", {})
