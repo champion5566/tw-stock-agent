@@ -1,7 +1,7 @@
 """Regression coverage for previous-session research cards and timing evidence."""
 from contextlib import redirect_stdout
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime, timedelta
 import hashlib
 import io
 import json
@@ -142,6 +142,69 @@ class ResearchFactorSessionTests(unittest.TestCase):
         self.assertFalse(early["formal_sample_eligible"])
         self.assertFalse(late["formal_sample_eligible"])
         self.assertEqual(late["publication_evidence"],"NOT_CHECKED")
+
+    def test_report_collector_to_canonical_sma60(self):
+        import collect_market
+        from report_scenarios import build_report, render_markdown
+
+        # Reproduce 60 calendar days being insufficient; provider returns historical
+        # rows from one query per dataset, no dependence on a local accumulation.
+        calls = []
+        datasets = {"TaiwanStockPrice": "daily_ohlcv",
+                    "TaiwanStockInstitutionalInvestorsBuySellWide": "institutional",
+                    "TaiwanStockMarginPurchaseShortSale": "margin"}
+
+        def finmind(dataset, code, start, end):
+            calls.append((dataset, code, start, end))
+            # Return the latest 80 actual completed sessions, filtered to query dates.
+            return [r for r in supplied_stock(code, PREVIOUS, count=80)[datasets[dataset]]["history"]
+                    if start <= r["date"] <= end]
+
+        with TemporaryDirectory() as tmp:
+            previous = Path.cwd()
+            try:
+                os.chdir(tmp)
+                with patch.dict(os.environ, {"REPORT_SLOT": "morning", "COLLECTION_PROFILE": "report"}), \
+                     patch.object(collect_market, "STOCKS", {"2330": "TWSE", "0050": "TWSE"}), \
+                     patch.object(collect_market, "finmind", side_effect=finmind), \
+                     patch.object(collect_market, "mcp", side_effect=OSError("offline fixture")), \
+                     patch.object(collect_market.time, "sleep"), \
+                     patch.object(collect_market, "datetime", wraps=datetime) as clock, \
+                     redirect_stdout(io.StringIO()):
+                    clock.now.return_value = datetime(2026, 12, 21, 8, 23, tzinfo=TW)
+                    collect_market.main()
+                raw = json.loads(Path(f"out/{DAY}/morning.json").read_text())
+            finally:
+                os.chdir(previous)
+        self.assertEqual(len(calls), 6)
+        for dataset, code, start, end in calls:
+            days = 120 if dataset == "TaiwanStockPrice" else 60
+            self.assertEqual(start, (datetime.fromisoformat(DAY).date() - timedelta(days=days)).isoformat())
+            self.assertEqual(end, DAY)
+        self.assertGreater(raw["stocks"]["2330"]["daily_ohlcv"]["row_count"], 60)
+        self.assertLess(raw["stocks"]["2330"]["institutional"]["row_count"], 60)
+        at = datetime(2026, 12, 21, 8, 30, tzinfo=TW)
+        report = build_report("morning", raw, checked_at=at)
+        self.assertEqual(report["factor_coverage"]["sma60_available"], 2)
+        card = report["factor_cards"]["2330"]
+        self.assertEqual(card["source_date"], PREVIOUS)
+        self.assertEqual(card["trend"]["sma60_twd"], 149.5)
+        self.assertIn("SMA60 TWD", render_markdown(report))
+        self.assertFalse(report["point_in_time_verified"])
+        self.assertNotIn("history", report["stocks"]["2330"]["daily_ohlcv"])
+        # Future observations and incomplete windows never manufacture an average.
+        future = {**raw["stocks"]["2330"]["daily_ohlcv"]["data"], "date": DAY, "close": 99999}
+        raw["stocks"]["2330"]["daily_ohlcv"]["history"].append(future)
+        unchanged = build_report("morning", raw, checked_at=at)
+        self.assertEqual(unchanged["factor_cards"]["2330"], card)
+        raw["stocks"]["2330"]["daily_ohlcv"]["history"].pop(-4)
+        gap = build_report("morning", raw, checked_at=at)
+        self.assertIsNone(gap["factor_cards"]["2330"]["trend"]["sma60_twd"])
+        self.assertEqual(gap["factor_coverage"]["sma60_available"], 1)
+        raw["collection_completed_at_taipei"] = f"{DAY}T08:31:00+08:00"
+        unavailable = build_report("morning", raw, checked_at=at)
+        self.assertFalse(unavailable["factor_coverage"]["source_session_matches"])
+        self.assertEqual(unavailable["factor_coverage"]["sma60_available"], 0)
 
     def test_factor_cli_uses_same_default_date(self):
         with TemporaryDirectory() as tmp:

@@ -15,6 +15,7 @@
 - COLLAB-05：鏡像應標 main_head、data_head 與 audit_data_revision，實際稽核 JSON 同一固定 data/snapshots 視證；若 audit 不可用保留 core 及舊 audit、標 UNVERIFIABLE。同步不等於交接當前或手機送達，INBOX 僅未處理項，不存長期活文件，保留 MAIN_FILES 的兩份研究規格。參見 [鏡像部署](drive-mirror-deployment.md)；新程式須在既有 Apps Script 實際部署及讀回後才可說閉合。
 
 ## 研究與範圍
+- SMA60：12/31 08:20 report 原始日線9檔各42筆，另份04:47 full 原始日線9檔各177筆，重疊收盤逐筆一致；不必等待本機累積。此修復 PR 只延長 report 的 OHLCV 查詢窗、沿用嚴格完成日因子校驗，將衍生卡寫入同次 canonical bundle；不改原始 ledger／時程／既有 readiness。合併與首個合法晨包仍須驗收。
 - 12/26 scoreboard 正式 n=17（12/02–24），V0 MAE419.82、V3 MAE192.59、signed bias +80.31；最近5日 V0 340.09、V3 303.60。INSUFFICIENT_SAMPLE、未校準，不調權重。
 - Base A 42日中34日已驗證時點，204可用訊號194結果，同族群正式配對0，缺當時有效產業／資格及對照。12/23 一日真實前向 shadow 僅 pipeline smoke；Base A 開收盤不代表 Flow-in VWAP/ORB 的交易結果。禁止用今天分類回填；處置等歷史公告需有效時間和可得時間，TPEx全額交割及正向當沖資格缺證標 DATA_GAP。SMA60 補洞未正式，缺失不補造，不為加資料源而增加複雜度。以既有前向封存及獨立盤後評分累積。
 - 老師 19:00：RC-20261223-SOX-TX-01 / R-SOX-TX-INTRADAY-v1 HOLD（13日5暖機8回放，MAE1.7834pp，大於均值1.6408、零1.7464；SOX1.7588、TX1.6933）。RETROSPECTIVE_EXPLORATORY，非正式否證；無新證據不重複派工。持續保留真實研究增量，1/9 複查。

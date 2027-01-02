@@ -40,8 +40,11 @@ def main():
     if slot not in ("morning", "evening"):
         raise ValueError("REPORT_SLOT must be morning/evening")
     asof = now.date()
-    history_days = 60 if os.getenv("COLLECTION_PROFILE") == "report" else 260
+    report_profile = os.getenv("COLLECTION_PROFILE") == "report"
+    history_days = 60 if report_profile else 260
     start = (asof - timedelta(days=history_days)).isoformat()
+    # SMA60 needs 60 completed trading sessions, not 60 calendar days.
+    ohlcv_start = (asof - timedelta(days=120)).isoformat() if report_profile else start
     end = asof.isoformat()
     result = {
         "schema_version": "1.1",
@@ -90,7 +93,8 @@ def main():
         for key, dataset in (("daily_ohlcv", "TaiwanStockPrice"),
                              ("institutional", "TaiwanStockInstitutionalInvestorsBuySellWide"),
                              ("margin", "TaiwanStockMarginPurchaseShortSale")):
-            rows = attempt(lambda d=dataset, c=code: finmind(d, c, start, end))
+            dataset_start = ohlcv_start if key == "daily_ohlcv" else start
+            rows = attempt(lambda d=dataset, c=code, begin=dataset_start: finmind(d, c, begin, end))
             if rows["status"] == "PASS":
                 last = latest(rows["data"])
                 history = sorted(rows["data"], key=lambda r: str(r.get("date", "")))

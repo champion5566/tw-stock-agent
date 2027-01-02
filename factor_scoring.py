@@ -202,7 +202,8 @@ def factor_card(stock, benchmark_rows, target):
     stop_pct = 2 * atr_pct if atr_pct is not None else None
     card = {
         "source_date": current.get("date"), "bars_available": len(rows),
-        "trend": {"close_vs_sma20_pct": change(close, sma20), "close_vs_sma60_pct": change(close, sma60),
+        "trend": {"sma20_twd": sma20, "sma60_twd": sma60,
+                  "close_vs_sma20_pct": change(close, sma20), "close_vs_sma60_pct": change(close, sma60),
                   "sma20_above_sma60": above, "ma_alignment": alignment},
         "relative_strength": relative,
         "volume_price": {"volume_ratio_5d": daily_metrics["volume_ratio_5d"],

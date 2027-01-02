@@ -25,8 +25,12 @@ pushes start `cross-market.yml`. Each report run collects its own Taiwan input, 
 cross-market observations and quote-only TX. Morning can reuse the previously collected
 nightclose observation only if the original trade timestamp matches the completed night.
 
-The `report` collection profile excludes annual US history and limits Taiwan history to
-60 calendar days (still validated for actual 5/20-session features). The default `full`
+The `report` collection profile excludes annual US history and requests 120 calendar
+days of Taiwan OHLCV (enough room for 60 completed trading sessions), but keeps
+institutional and margin at 60 calendar days. No new requests or providers; exact
+contiguous completed-session validation still decides whether a factor is available.
+The canonical morning/evening bundle contains derived `factor_cards` and
+`factor_coverage`, independently of existing report readiness. The default `full`
 CLI profile preserves the prior long-history research behavior. `market-data.yml` still
 publishes ingestion separately from its existing research/backtesting job.
 
