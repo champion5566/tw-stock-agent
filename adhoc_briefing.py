@@ -3,6 +3,7 @@
 Optional --candidates accepts 1–3 codes for a separate candidate-only sandbox,
 without archive scans or US/futures/broker calls. Existing report/watchlist stays unchanged.
 Optional --filing CODE=https://... is a user reference, not verified evidence.
+Optional --radar gives a private stdout-only external research candidate list; no report writing.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -27,7 +28,8 @@ from intraday_verify import atomic_json, taipei
 from market_sources import FINMIND_URL, finmind, http_json
 from opening_baseline import forecast
 from quote_quality import TW, positive_price, quote_status
-from session_calendar import calendar, completed_session
+from session_calendar import calendar, completed_session, session_close
+from external_radar import radar
 from shioaji_quotes import collect_quotes
 from stock_metrics import delta, flows, metrics, number, rows_to
 
@@ -573,11 +575,32 @@ def main():
     parser.add_argument("--snapshot-root", type=Path)
     parser.add_argument("--snapshot-ref", default="origin/data/snapshots")
     parser.add_argument("--out", type=Path, default=Path("out/adhoc"))
-    parser.add_argument("--candidates", nargs="+", help="1–3 explicit Taiwan stock/ETF codes; candidate-only sandbox")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--candidates", nargs="+", help="1–3 explicit Taiwan stock/ETF codes; candidate-only sandbox")
+    modes.add_argument("--radar", action="store_true", help="Private stdout-only research radar; no archive writes")
+    parser.add_argument("--radar-date", help="Explicit completed XTAI date for retrospective inspection only")
     parser.add_argument("--filing", action="append", default=[], metavar="CODE=URL",
                         help="Optional user-supplied HTTPS filing reference (not fetched or verified)")
     args = parser.parse_args()
     now = datetime.now(TW)
+    if args.radar_date is not None and not args.radar:
+        parser.error("--radar-date requires --radar")
+    if args.radar:
+        if args.filing or args.snapshot_root or args.snapshot_ref != "origin/data/snapshots" or args.out != Path("out/adhoc"):
+            parser.error("--radar is stdout-only and does not use filings, snapshots or output directories")
+        target = completed_session("XTAI", now)["date"]
+        day = args.radar_date if args.radar_date is not None else target
+        cal = calendar("XTAI")
+        try:
+            if datetime.fromisoformat(day).date().isoformat() != day or day > target or not cal.is_session(day):
+                raise ValueError
+            closed = session_close("XTAI", day)
+            cutoff = datetime.combine(cal.next_session(day).date(), time(8, 38), tzinfo=TW)
+        except ValueError:
+            parser.error("--radar-date must be an ISO date of a completed XTAI session")
+        print(json.dumps(radar(day, closed, cutoff, now, lambda: datetime.now(TW),
+                               retrospective=args.radar_date is not None), ensure_ascii=False))
+        return
     if args.filing and not args.candidates:
         parser.error("--filing requires --candidates")
     if args.candidates:
