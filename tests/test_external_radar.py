@@ -1,6 +1,7 @@
 from contextlib import redirect_stdout
 from datetime import datetime, timedelta
 import gzip
+import http.client
 import io
 import json
 import unittest
@@ -55,6 +56,7 @@ class RadarTest(unittest.TestCase):
         for error, state in [
             (HTTPError("ignored", 404, "not found", None, None), "MISSING"),
             (URLError("failure"), "FETCH_FAILED"),
+            (http.client.IncompleteRead(b"partial"), "FETCH_FAILED"),
             (HTTPError("ignored", 503, "unavailable", None, None), "HTTP_503"),
         ]:
             with self.subTest(state=state):
@@ -147,8 +149,9 @@ class RadarTest(unittest.TestCase):
         with patch.object(ext, "build_opener", return_value=opener), patch.object(ext, "monotonic", side_effect=[0, 9]):
             with self.assertRaisesRegex(ext.RadarError, "TIME_BUDGET"):
                 ext.fetch_asset(DAY)
-        with self.assertRaisesRegex(ext.RadarError, "UNEXPECTED_REDIRECT"):
-            ext.AssetRedirect().redirect_request(None, None, 302, "", {}, "https://example.invalid/file")
+        for url in ("https://example.invalid/file", "https://release-assets.githubusercontent.com:bad/file"):
+            with self.assertRaisesRegex(ext.RadarError, "UNEXPECTED_REDIRECT"):
+                ext.AssetRedirect().redirect_request(None, None, 302, "", {}, url)
 
 
 class RadarCLI(unittest.TestCase):

@@ -4,6 +4,7 @@ Upstream contract: https://github.com/xang1234/stock-screener/blob/main/docs/run
 Never run upstream code, persist its rows, or publish its candidate list.
 """
 import gzip
+import http.client
 import io
 import json
 import math
@@ -36,9 +37,14 @@ class AssetRedirect(HTTPRedirectHandler):
     max_repeats = 0
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        target = urlsplit(newurl)
-        if (target.scheme != "https" or target.hostname not in HOSTS or target.username
-                or target.password or target.port not in (None, 443)):
+        try:
+            target = urlsplit(newurl)
+            allowed = (target.scheme == "https" and target.hostname in HOSTS
+                       and not target.username and not target.password
+                       and target.port in (None, 443))
+        except ValueError:
+            allowed = False
+        if not allowed:
             raise RadarError("UNEXPECTED_REDIRECT")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -165,6 +171,6 @@ def radar(day, closed, cutoff, now, clock, read=fetch_asset, retrospective=False
         out["status"] = "MISSING" if exc.code == 404 else f"HTTP_{exc.code}"
     except RadarError as exc:
         out["status"] = str(exc)
-    except (OSError, URLError, TimeoutError):
+    except (OSError, URLError, TimeoutError, http.client.HTTPException):
         out["status"] = "FETCH_FAILED"
     return out
