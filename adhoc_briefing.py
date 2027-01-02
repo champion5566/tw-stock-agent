@@ -1,7 +1,7 @@
 """Deterministic, read-only market briefing for a manually requested snapshot.
 
 Optional --candidates accepts 1–3 codes for a separate candidate-only sandbox,
-without US/futures/broker calls. Existing report/watchlist stays unchanged.
+without archive scans or US/futures/broker calls. Existing report/watchlist stays unchanged.
 Optional --filing CODE=https://... is a user reference, not verified evidence.
 """
 import argparse
@@ -20,7 +20,7 @@ from calibration_tracker import track
 from collect_cross_market import ASSETS, observe, regular_close
 from collect_market import latest
 from factor_scoring import (factor_card, factor_cards, history, qualified_factor_stocks,
-                            snapshot_clock, snapshot_factor_session, window_closes)
+                            window_closes)
 from futures_settlement import OPENAPI_SOURCE, reference
 from instruments import REPORT_STOCKS, WATCH_STOCKS
 from intraday_verify import atomic_json, taipei
@@ -473,47 +473,6 @@ def candidate_requirements(codes):
     return required
 
 
-def candidate_cached_sections(paths, read, now, target, required):
-    if not target or not read:
-        return {}
-    # Bound archive reads: recent raw completed-day inputs, not full historical
-    # report/observation replay. A validated complete section avoids that fetch.
-    matching = sorted((p for p in paths if re.fullmatch(
-        r"\d{4}-\d{2}-\d{2}/(?:observations/(?:evening|morning)/[^/]+|evening|morning)\.json", p)
-        and target <= p.split("/")[0] <= now.date().isoformat()), reverse=True)
-    primary = [p for p in matching if "/observations/" not in p]
-    observations = [p for p in matching if "/observations/" in p]
-    cache = {}
-    for path in primary[:6] + observations[:6]:
-        try:
-            data = read(path)
-            started = snapshot_clock(data, "fetched_at_taipei")
-            received = snapshot_clock(data, "collection_completed_at_taipei")
-            if not (started and received and started <= received <= now
-                    and snapshot_factor_session(data) == target):
-                continue
-            relevant = {code: data.get("stocks", {}).get(code, {}) for code in required}
-            qualified = qualified_factor_stocks({**data, "stocks": relevant}, target)
-        except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError):
-            continue
-        for code, sections in required.items():
-            for kind, minimum in sections.items():
-                section = qualified.get(code, {}).get(kind, {})
-                if not candidate_section_complete(section, kind, minimum):
-                    continue
-                item = relevant[code][kind]
-                if item.get("dataset") != CANDIDATE_DATASETS[kind]:
-                    continue
-                key = (code, kind)
-                if key not in cache or received > cache[key][0]:
-                    evidence = {"source": "FinMind dated archived snapshot", "dataset": item.get("dataset", CANDIDATE_DATASETS[kind]),
-                                "source_url": FINMIND_URL, "snapshot_path": path, "status": "QUALIFIED",
-                                "source_date": target, "qualified_rows": len(section["history"]),
-                                "received_at_taipei": received.isoformat(), "provider_status": item.get("status")}
-                    cache[key] = (received, section, evidence)
-    return cache
-
-
 def candidate_fetch_section(code, kind, minimum, target, clock):
     dataset = CANDIDATE_DATASETS[kind]
     start = (datetime.fromisoformat(target).date() - timedelta(days=120 if kind == "daily_ohlcv" else 60)).isoformat()
@@ -544,23 +503,18 @@ def candidate_fetch_section(code, kind, minimum, target, clock):
     return scoped, evidence
 
 
-def candidate_briefing(now, codes, paths=(), read=None, revision=None, filings=None, clock=None):
+def candidate_briefing(now, codes, filings=None, clock=None):
     codes = candidate_symbols(codes)
     clock = clock or (lambda: datetime.now(TW))
     filings = filings or {code: [] for code in codes}
     target = completed_session("XTAI", now)["date"]
     required = candidate_requirements(codes)
-    cache = candidate_cached_sections(paths, read, now, target, required)
     stocks, evidence = {}, {}
-    # One request per missing dataset, plus comparator's daily history only.
+    # One exact dated request per dataset, plus comparator's daily history only.
     for code, sections in required.items():
         stocks[code], evidence[code] = {}, {}
         for kind, minimum in sections.items():
-            key = (code, kind)
-            if key in cache:
-                _, section, proof = cache[key]
-            else:
-                section, proof = candidate_fetch_section(code, kind, minimum, target, clock)
+            section, proof = candidate_fetch_section(code, kind, minimum, target, clock)
             stocks[code][kind], evidence[code][kind] = section, proof
     benchmark = history(stocks["0050"], "daily_ohlcv", target)
     output = {}
@@ -585,7 +539,7 @@ def candidate_briefing(now, codes, paths=(), read=None, revision=None, filings=N
                                                              for url in filings.get(code, [])]}
     return {"watermark": WATERMARK, "mode": "EXPLICIT_CANDIDATES", "formal_sample_eligible": False,
             "target_session_date": target, "requested_at_taipei": now.isoformat(),
-            "generated_at_taipei": clock().isoformat(), "snapshot_revision": revision,
+            "generated_at_taipei": clock().isoformat(),
             "requested_codes": list(codes), "stocks": output,
             "benchmark": {"code": "0050", "source_evidence": evidence["0050"]["daily_ohlcv"]}}
 
@@ -632,11 +586,9 @@ def main():
             filings = candidate_filings(args.filing, codes)
         except ValueError as exc:
             parser.error(str(exc))
-        try:
-            paths, read, revision = snapshot_reader(args.snapshot_root, args.snapshot_ref)
-        except (OSError, ValueError, subprocess.CalledProcessError):
-            paths, read, revision = (), None, None
-        result = candidate_briefing(now, codes, paths, read, revision, filings)
+        if args.snapshot_root or args.snapshot_ref != "origin/data/snapshots":
+            parser.error("--snapshot-root/--snapshot-ref are for the legacy briefing; candidates query the exact completed day")
+        result = candidate_briefing(now, codes, filings)
         atomic_json(args.out / "candidates-latest.json", result)
         (args.out / "candidates-latest.md").write_text(render_candidates(result), encoding="utf-8")
         print(args.out / "candidates-latest.md")

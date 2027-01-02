@@ -196,7 +196,7 @@ class ExplicitCandidatesTest(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             out = Path(tmp) / "out" / "adhoc"
             with patch("adhoc_briefing.datetime", wraps=datetime) as clock, \
-                 patch("adhoc_briefing.snapshot_reader", return_value=(set(), None, "fixture")), \
+                 patch("adhoc_briefing.snapshot_reader") as archive, \
                  patch("adhoc_briefing.finmind", side_effect=self.provider) as source, \
                  patch("adhoc_briefing.collect_us") as us, patch("adhoc_briefing.http_json") as tx, \
                  patch("adhoc_briefing.collect_quotes") as broker, patch("sys.argv", [
@@ -209,6 +209,7 @@ class ExplicitCandidatesTest(unittest.TestCase):
                              {(dataset, code) for dataset in adhoc.CANDIDATE_DATASETS.values() for code in self.CODES}
                              | {("TaiwanStockPrice", "0050")})
             self.assertTrue(all(c.args[-1] == self.TARGET for c in source.call_args_list))
+            archive.assert_not_called()
             us.assert_not_called()
             tx.assert_not_called()
             broker.assert_not_called()
@@ -229,31 +230,6 @@ class ExplicitCandidatesTest(unittest.TestCase):
             self.assertIn("外資5日淨股", md)
             self.assertFalse((out / "briefing-latest.json").exists())
             self.assertFalse((out.parent / "ledger").exists())
-
-    def test_cache_reuses_only_valid_dated_sections_and_fetches_missing_ones(self):
-        # All valid 0050 rows, plus one candidate's prices; one stale or
-        # incomplete section cannot masquerade as complete.
-        day = self.TARGET
-        data = {"trade_date_requested": day, "slot": "evening",
-                "fetched_at_taipei": day + "T22:00:00+08:00",
-                "collection_completed_at_taipei": day + "T22:01:00+08:00", "stocks": {}}
-        for code in ("6667", "0050"):
-            dataset = "TaiwanStockPrice"
-            rows = self.provider(dataset, code, "2026-09-01", day)
-            data["stocks"][code] = {"daily_ohlcv": {"status": "PASS", "dataset": dataset,
-                "data_kind": "daily", "is_live": False, "source_date": day, "data": rows[-1], "history": rows}}
-        path = day + "/evening.json"
-        with patch("adhoc_briefing.finmind", side_effect=self.provider) as source:
-            report = adhoc.candidate_briefing(self.NOW, self.CODES, {path}, lambda p: data, "archive",
-                                             clock=lambda: self.NOW)
-        self.assertEqual(source.call_count, 5)
-        self.assertEqual(report["stocks"]["6667"]["source_evidence"]["daily_ohlcv"]["snapshot_path"], path)
-        self.assertEqual(report["benchmark"]["source_evidence"]["snapshot_path"], path)
-        # Exact source but future receipt cannot be reused.
-        data["collection_completed_at_taipei"] = "2027-01-01T00:00:00+08:00"
-        with patch("adhoc_briefing.finmind", side_effect=self.provider) as source:
-            adhoc.candidate_briefing(self.NOW, self.CODES, {path}, lambda p: data, "archive", clock=lambda: self.NOW)
-        self.assertEqual(source.call_count, 7)
 
     def test_gap_conflict_future_and_missing_flow_remain_explicit(self):
         def provider(dataset, code, start, end):
