@@ -21,7 +21,7 @@ def opening(bar):
     return bar["open"]
 
 
-def evaluate(action, published, quote, as_of):
+def evaluate(action, published, quote, as_of, *, private_symbol=None):
     result = {"id": action.get("id"), "entry_day": action.get("entry_day"),
               "exit_day": action.get("exit_day"), "status": "INVALID_RULE"}
     try:
@@ -38,14 +38,16 @@ def evaluate(action, published, quote, as_of):
         symbol = action["symbol"]
         if (not action["id"] or action["rule"] != "PREPLACED_BUY_LIMIT_OPEN_TO_OPEN"
                 or not published <= start <= opening_time or published >= opening_time
-                or exit_day <= entry or symbol not in ("0050", "006208", "00631L", "2330", "3707", "5483")
+                or exit_day <= entry or (symbol not in ("0050", "006208", "00631L", "2330", "3707", "5483")
+                    and not (private_symbol == symbol and isinstance(symbol, str)
+                             and len(symbol) == 4 and symbol.isascii() and symbol.isdigit() and symbol[0] != "0"))
                 or not positive(action["limit"])
                 or action["invalidation"] != "CANCEL_IF_ENTRY_AUCTION_MISSED"
                 or action["benchmark"] != "0050"):
             return result
         costs = action["costs"]
         if (not costs.get("version") or costs.get("trade_method") != "cash_swing"
-                or costs.get("instrument_type") != ("stock" if symbol in ("2330", "3707", "5483") else "etf")
+                or costs.get("instrument_type") != ("stock" if symbol in ("2330", "3707", "5483") or private_symbol == symbol else "etf")
                 or any(type(costs[k]) not in (int, float) or not isfinite(costs[k]) or not 0 <= costs[k] < 10000
                        for k in ("fee_bps_per_side", "sell_tax_bps", "slippage_bps_per_side"))):
             return result
